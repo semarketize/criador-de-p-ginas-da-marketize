@@ -12,9 +12,10 @@ import { LogoBarSection } from './sections/LogoBarSection';
 
 interface Props {
   section: Section;
+  onUpdateContent?: (content: SectionContent) => void;
 }
 
-export function SectionRenderer({ section }: Props) {
+export function SectionRenderer({ section, onUpdateContent }: Props) {
   if (!section.visible) return null;
 
   const sectionStyle: React.CSSProperties = {};
@@ -32,16 +33,16 @@ export function SectionRenderer({ section }: Props) {
 
   const renderSection = () => {
     switch (section.type) {
-      case 'hero': return <HeroSection content={section.content as HeroContent} />;
-      case 'features': return <FeaturesSection content={section.content as FeaturesContent} />;
-      case 'cta': return <CtaSection content={section.content as CtaContent} />;
-      case 'testimonials': return <TestimonialsSection content={section.content as TestimonialsContent} />;
-      case 'faq': return <FaqSection content={section.content as FaqContent} />;
-      case 'footer': return <FooterSection content={section.content as FooterContent} />;
-      case 'pricing': return <PricingSection content={section.content as PricingContent} />;
-      case 'contact': return <ContactSection content={section.content as ContactContent} />;
-      case 'stats': return <StatsSection content={section.content as StatsContent} />;
-      case 'logobar': return <LogoBarSection content={section.content as LogoBarContent} />;
+      case 'hero': return <HeroSection content={section.content as HeroContent} onUpdate={onUpdateContent as any} />;
+      case 'features': return <FeaturesSection content={section.content as FeaturesContent} onUpdate={onUpdateContent as any} />;
+      case 'cta': return <CtaSection content={section.content as CtaContent} onUpdate={onUpdateContent as any} />;
+      case 'testimonials': return <TestimonialsSection content={section.content as TestimonialsContent} onUpdate={onUpdateContent as any} />;
+      case 'faq': return <FaqSection content={section.content as FaqContent} onUpdate={onUpdateContent as any} />;
+      case 'footer': return <FooterSection content={section.content as FooterContent} onUpdate={onUpdateContent as any} />;
+      case 'pricing': return <PricingSection content={section.content as PricingContent} onUpdate={onUpdateContent as any} />;
+      case 'contact': return <ContactSection content={section.content as ContactContent} onUpdate={onUpdateContent as any} />;
+      case 'stats': return <StatsSection content={section.content as StatsContent} onUpdate={onUpdateContent as any} />;
+      case 'logobar': return <LogoBarSection content={section.content as LogoBarContent} onUpdate={onUpdateContent as any} />;
       default: return null;
     }
   };

@@ -221,7 +221,7 @@ export default function Editor() {
                       }`}
                       onClick={() => setActiveSection(section.id)}
                     >
-                      <SectionRenderer section={section} />
+                      <SectionRenderer section={section} onUpdateContent={(content) => handleUpdateSection(section.id, content)} />
                     </motion.div>
 
                     {/* Add section divider */}
