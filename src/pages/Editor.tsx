@@ -107,6 +107,7 @@ export default function Editor() {
         onViewModeChange={setViewMode}
         onSave={handleSave}
         onPublish={handlePublish}
+        onExport={() => downloadHtml(title, sections, theme)}
         isSaving={updatePage.isPending}
         isPublished={page.status === 'published'}
         theme={theme}
