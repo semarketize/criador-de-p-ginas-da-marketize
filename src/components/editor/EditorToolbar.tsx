@@ -65,6 +65,8 @@ export function EditorToolbar({
         </button>
       </div>
 
+      <ThemeSelector theme={theme} onChange={onThemeChange} />
+
       <div className="h-5 w-px bg-border mx-1" />
 
       <Button
