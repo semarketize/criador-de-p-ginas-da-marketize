@@ -48,6 +48,9 @@ export function TestimonialsProperties({ content, onUpdate }: Props) {
             <SelectItem value="cards">Cartões</SelectItem>
             <SelectItem value="carousel">Carrossel</SelectItem>
             <SelectItem value="simple">Simples</SelectItem>
+            <SelectItem value="large-quote">Citação Grande</SelectItem>
+            <SelectItem value="minimal">Minimalista</SelectItem>
+            <SelectItem value="grid">Grelha</SelectItem>
           </SelectContent>
         </Select>
       </div>

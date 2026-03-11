@@ -13,7 +13,7 @@ export interface HeroContent {
   ctaText: string;
   ctaLink: string;
   imageUrl?: string;
-  variant: 'centered' | 'split' | 'minimal';
+  variant: 'centered' | 'split' | 'minimal' | 'gradient' | 'full-image' | 'video-bg';
 }
 
 export interface FeatureItem {
@@ -26,7 +26,7 @@ export interface FeaturesContent {
   title: string;
   subtitle: string;
   items: FeatureItem[];
-  variant: 'grid' | 'list' | 'cards';
+  variant: 'grid' | 'list' | 'cards' | 'icon-left' | 'bordered' | 'alternating';
   columns?: number;
 }
 
@@ -35,7 +35,7 @@ export interface CtaContent {
   subtitle: string;
   buttonText: string;
   buttonLink: string;
-  variant: 'banner' | 'card' | 'minimal';
+  variant: 'banner' | 'card' | 'minimal' | 'split-image' | 'gradient' | 'floating';
 }
 
 export interface TestimonialItem {
@@ -48,7 +48,7 @@ export interface TestimonialItem {
 export interface TestimonialsContent {
   title: string;
   items: TestimonialItem[];
-  variant: 'cards' | 'carousel' | 'simple';
+  variant: 'cards' | 'carousel' | 'simple' | 'large-quote' | 'minimal' | 'grid';
 }
 
 export interface FaqItem {
@@ -60,7 +60,7 @@ export interface FaqContent {
   title: string;
   subtitle: string;
   items: FaqItem[];
-  variant: 'accordion' | 'two-column';
+  variant: 'accordion' | 'two-column' | 'cards' | 'minimal';
 }
 
 export interface FooterLink {
@@ -73,7 +73,7 @@ export interface FooterContent {
   description: string;
   links: FooterLink[];
   socialLinks: { platform: string; url: string }[];
-  variant: 'simple' | 'columns' | 'minimal';
+  variant: 'simple' | 'columns' | 'minimal' | 'centered' | 'dark-gradient';
 }
 
 export type SectionContent =

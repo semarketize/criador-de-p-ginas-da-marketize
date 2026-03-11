@@ -66,6 +66,9 @@ export function FeaturesProperties({ content, onUpdate }: Props) {
             <SelectItem value="grid">Grelha</SelectItem>
             <SelectItem value="list">Lista</SelectItem>
             <SelectItem value="cards">Cartões</SelectItem>
+            <SelectItem value="icon-left">Ícone à Esquerda</SelectItem>
+            <SelectItem value="bordered">Com Bordas</SelectItem>
+            <SelectItem value="alternating">Alternado</SelectItem>
           </SelectContent>
         </Select>
       </div>

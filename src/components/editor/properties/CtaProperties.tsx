@@ -43,6 +43,9 @@ export function CtaProperties({ content, onUpdate }: Props) {
             <SelectItem value="banner">Banner</SelectItem>
             <SelectItem value="card">Cartão</SelectItem>
             <SelectItem value="minimal">Minimalista</SelectItem>
+            <SelectItem value="gradient">Gradiente</SelectItem>
+            <SelectItem value="split-image">Dividido</SelectItem>
+            <SelectItem value="floating">Flutuante</SelectItem>
           </SelectContent>
         </Select>
       </div>
