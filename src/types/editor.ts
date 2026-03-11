@@ -60,7 +60,7 @@ export interface FaqContent {
   title: string;
   subtitle: string;
   items: FaqItem[];
-  variant: 'accordion' | 'two-column';
+  variant: 'accordion' | 'two-column' | 'cards' | 'minimal';
 }
 
 export interface FooterLink {
