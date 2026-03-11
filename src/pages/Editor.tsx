@@ -39,9 +39,9 @@ export default function Editor() {
 
   const handleSave = useCallback(async () => {
     if (!id) return;
-    await updatePage.mutateAsync({ id, title, content: sections });
+    await updatePage.mutateAsync({ id, title, content: sections, theme });
     toast.success('Página guardada!');
-  }, [id, title, sections, updatePage]);
+  }, [id, title, sections, theme, updatePage]);
 
   const handlePublish = useCallback(async () => {
     if (!id) return;
