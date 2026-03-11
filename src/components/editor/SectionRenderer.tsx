@@ -8,27 +8,42 @@ import { FooterSection } from './sections/FooterSection';
 
 interface Props {
   section: Section;
-  isEditing?: boolean;
-  onUpdate?: (content: SectionContent) => void;
 }
 
-export function SectionRenderer({ section, isEditing, onUpdate }: Props) {
+export function SectionRenderer({ section }: Props) {
   if (!section.visible) return null;
 
-  switch (section.type) {
-    case 'hero':
-      return <HeroSection content={section.content as HeroContent} isEditing={isEditing} onUpdate={onUpdate as any} />;
-    case 'features':
-      return <FeaturesSection content={section.content as FeaturesContent} isEditing={isEditing} onUpdate={onUpdate as any} />;
-    case 'cta':
-      return <CtaSection content={section.content as CtaContent} isEditing={isEditing} onUpdate={onUpdate as any} />;
-    case 'testimonials':
-      return <TestimonialsSection content={section.content as TestimonialsContent} isEditing={isEditing} onUpdate={onUpdate as any} />;
-    case 'faq':
-      return <FaqSection content={section.content as FaqContent} isEditing={isEditing} onUpdate={onUpdate as any} />;
-    case 'footer':
-      return <FooterSection content={section.content as FooterContent} isEditing={isEditing} onUpdate={onUpdate as any} />;
-    default:
-      return null;
+  const sectionStyle: React.CSSProperties = {};
+  if (section.style?.backgroundColor) sectionStyle.backgroundColor = section.style.backgroundColor;
+  if (section.style?.paddingY !== undefined) {
+    sectionStyle.paddingTop = `${section.style.paddingY}px`;
+    sectionStyle.paddingBottom = `${section.style.paddingY}px`;
   }
+
+  const wrapperProps = {
+    style: sectionStyle,
+    id: section.style?.anchorId || undefined,
+    className: section.style?.customClass || undefined,
+  };
+
+  const renderSection = () => {
+    switch (section.type) {
+      case 'hero': return <HeroSection content={section.content as HeroContent} />;
+      case 'features': return <FeaturesSection content={section.content as FeaturesContent} />;
+      case 'cta': return <CtaSection content={section.content as CtaContent} />;
+      case 'testimonials': return <TestimonialsSection content={section.content as TestimonialsContent} />;
+      case 'faq': return <FaqSection content={section.content as FaqContent} />;
+      case 'footer': return <FooterSection content={section.content as FooterContent} />;
+      default: return null;
+    }
+  };
+
+  // If style overrides exist, wrap in a div
+  const hasStyleOverrides = section.style?.backgroundColor || section.style?.paddingY !== undefined || section.style?.anchorId || section.style?.customClass;
+
+  if (hasStyleOverrides) {
+    return <div {...wrapperProps}>{renderSection()}</div>;
+  }
+
+  return renderSection();
 }
