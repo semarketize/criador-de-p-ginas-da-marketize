@@ -1,6 +1,7 @@
 import { useParams } from 'react-router-dom';
 import { usePublicPage } from '@/hooks/usePages';
 import { SectionRenderer } from '@/components/editor/SectionRenderer';
+import { getThemeCSSVars } from '@/components/editor/ThemeSelector';
 import { Loader2 } from 'lucide-react';
 
 export default function PublicPage() {
@@ -27,7 +28,7 @@ export default function PublicPage() {
   }
 
   return (
-    <div className="min-h-screen bg-card">
+    <div className="min-h-screen bg-card" style={getThemeCSSVars(page.theme)}>
       {page.content.map((section) => (
         <SectionRenderer key={section.id} section={section} />
       ))}
