@@ -108,6 +108,8 @@ export default function Editor() {
         onPublish={handlePublish}
         isSaving={updatePage.isPending}
         isPublished={page.status === 'published'}
+        theme={theme}
+        onThemeChange={setTheme}
       />
 
       <div className="flex flex-1 overflow-hidden">
