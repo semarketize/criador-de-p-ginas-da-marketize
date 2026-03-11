@@ -1,0 +1,152 @@
+import { PricingContent } from '@/types/editor';
+import { CheckCircle } from 'lucide-react';
+
+interface Props {
+  content: PricingContent;
+}
+
+export function PricingSection({ content }: Props) {
+  switch (content.variant) {
+    case 'comparison':
+      return (
+        <section className="py-20 px-6">
+          <div className="mx-auto max-w-5xl">
+            <div className="text-center mb-12">
+              <h2 className="text-3xl md:text-4xl font-bold" style={{ fontFamily: 'var(--theme-font-display, inherit)' }}>{content.title}</h2>
+              <p className="mt-4 text-muted-foreground text-lg" style={{ fontFamily: 'var(--theme-font-body, inherit)' }}>{content.subtitle}</p>
+            </div>
+            <div className="overflow-x-auto">
+              <table className="w-full border-collapse">
+                <thead>
+                  <tr>
+                    <th className="p-4 text-left text-sm font-medium text-muted-foreground border-b border-border">Funcionalidade</th>
+                    {content.plans.map((plan, i) => (
+                      <th key={i} className={`p-4 text-center border-b border-border ${plan.highlighted ? 'bg-primary/5' : ''}`}>
+                        <div className="font-bold text-lg">{plan.name}</div>
+                        <div className="mt-1"><span className="text-2xl font-bold">€{plan.price}</span><span className="text-muted-foreground text-sm">{plan.period}</span></div>
+                      </th>
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {(() => {
+                    const allFeatures = [...new Set(content.plans.flatMap(p => p.features))];
+                    return allFeatures.map((feat, fi) => (
+                      <tr key={fi} className="border-b border-border">
+                        <td className="p-4 text-sm">{feat}</td>
+                        {content.plans.map((plan, pi) => (
+                          <td key={pi} className={`p-4 text-center ${plan.highlighted ? 'bg-primary/5' : ''}`}>
+                            {plan.features.includes(feat) ? (
+                              <CheckCircle className="h-5 w-5 mx-auto" style={{ color: 'hsl(var(--theme-primary))' }} />
+                            ) : (
+                              <span className="text-muted-foreground">—</span>
+                            )}
+                          </td>
+                        ))}
+                      </tr>
+                    ));
+                  })()}
+                </tbody>
+                <tfoot>
+                  <tr>
+                    <td className="p-4" />
+                    {content.plans.map((plan, i) => (
+                      <td key={i} className={`p-4 text-center ${plan.highlighted ? 'bg-primary/5' : ''}`}>
+                        <a href={plan.ctaLink} className="inline-flex items-center justify-center h-10 px-6 text-sm font-medium rounded-lg transition-colors hover:opacity-90" style={{ background: plan.highlighted ? 'hsl(var(--theme-primary))' : 'transparent', color: plan.highlighted ? 'hsl(var(--theme-primary-fg))' : 'hsl(var(--theme-primary))', border: plan.highlighted ? 'none' : '1px solid hsl(var(--theme-primary))' }}>
+                          {plan.ctaText}
+                        </a>
+                      </td>
+                    ))}
+                  </tr>
+                </tfoot>
+              </table>
+            </div>
+          </div>
+        </section>
+      );
+
+    case 'minimal':
+      return (
+        <section className="py-16 px-6">
+          <div className="mx-auto max-w-4xl text-center">
+            <h2 className="text-2xl md:text-3xl font-bold" style={{ fontFamily: 'var(--theme-font-display, inherit)' }}>{content.title}</h2>
+            <p className="mt-3 text-muted-foreground" style={{ fontFamily: 'var(--theme-font-body, inherit)' }}>{content.subtitle}</p>
+            <div className="mt-10 flex flex-wrap justify-center gap-6">
+              {content.plans.map((plan, i) => (
+                <div key={i} className={`px-8 py-6 rounded-lg border ${plan.highlighted ? 'border-2' : 'border-border'}`} style={plan.highlighted ? { borderColor: 'hsl(var(--theme-primary))' } : {}}>
+                  <div className="font-semibold text-lg">{plan.name}</div>
+                  <div className="mt-2"><span className="text-3xl font-bold">€{plan.price}</span><span className="text-muted-foreground text-sm">{plan.period}</span></div>
+                  <a href={plan.ctaLink} className="mt-4 inline-block text-sm font-medium hover:opacity-80" style={{ color: 'hsl(var(--theme-primary))' }}>{plan.ctaText} →</a>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      );
+
+    case 'gradient':
+      return (
+        <section className="relative py-20 px-6 overflow-hidden">
+          <div className="absolute inset-0" style={{ background: 'linear-gradient(135deg, hsl(var(--theme-primary) / 0.05), hsl(var(--theme-primary) / 0.15))' }} />
+          <div className="relative mx-auto max-w-6xl">
+            <div className="text-center mb-14">
+              <h2 className="text-3xl md:text-4xl font-bold" style={{ fontFamily: 'var(--theme-font-display, inherit)' }}>{content.title}</h2>
+              <p className="mt-4 text-muted-foreground text-lg" style={{ fontFamily: 'var(--theme-font-body, inherit)' }}>{content.subtitle}</p>
+            </div>
+            <div className={`grid gap-8 ${content.plans.length <= 3 ? `grid-cols-1 md:grid-cols-${content.plans.length}` : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-4'}`}>
+              {content.plans.map((plan, i) => (
+                <div key={i} className={`rounded-2xl p-8 ${plan.highlighted ? 'text-white shadow-xl scale-105' : 'bg-card border border-border shadow-sm'}`} style={plan.highlighted ? { background: 'hsl(var(--theme-primary))' } : {}}>
+                  <h3 className="text-xl font-bold">{plan.name}</h3>
+                  <p className={`mt-1 text-sm ${plan.highlighted ? 'opacity-80' : 'text-muted-foreground'}`}>{plan.description}</p>
+                  <div className="mt-4"><span className="text-4xl font-bold">€{plan.price}</span><span className={`text-sm ${plan.highlighted ? 'opacity-70' : 'text-muted-foreground'}`}>{plan.period}</span></div>
+                  <ul className="mt-6 space-y-2">
+                    {plan.features.map((f, fi) => (
+                      <li key={fi} className="flex items-center gap-2 text-sm"><CheckCircle className="h-4 w-4 shrink-0" />{f}</li>
+                    ))}
+                  </ul>
+                  <a href={plan.ctaLink} className={`mt-6 block text-center h-10 leading-10 rounded-lg font-medium text-sm transition-colors ${plan.highlighted ? 'bg-white text-foreground hover:bg-white/90' : 'hover:opacity-90'}`} style={!plan.highlighted ? { background: 'hsl(var(--theme-primary))', color: 'hsl(var(--theme-primary-fg))' } : {}}>
+                    {plan.ctaText}
+                  </a>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      );
+
+    case 'cards':
+    default:
+      return (
+        <section className="py-20 px-6">
+          <div className="mx-auto max-w-6xl">
+            <div className="text-center mb-14">
+              <h2 className="text-3xl md:text-4xl font-bold" style={{ fontFamily: 'var(--theme-font-display, inherit)' }}>{content.title}</h2>
+              <p className="mt-4 text-muted-foreground text-lg" style={{ fontFamily: 'var(--theme-font-body, inherit)' }}>{content.subtitle}</p>
+            </div>
+            <div className={`grid gap-8 ${content.plans.length <= 3 ? `grid-cols-1 md:grid-cols-${content.plans.length}` : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-4'}`}>
+              {content.plans.map((plan, i) => (
+                <div key={i} className={`rounded-xl p-8 border ${plan.highlighted ? 'border-2 shadow-lg relative' : 'border-border shadow-sm'}`} style={plan.highlighted ? { borderColor: 'hsl(var(--theme-primary))' } : {}}>
+                  {plan.highlighted && (
+                    <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full text-xs font-semibold text-white" style={{ background: 'hsl(var(--theme-primary))' }}>
+                      Popular
+                    </div>
+                  )}
+                  <h3 className="text-xl font-bold" style={{ fontFamily: 'var(--theme-font-display, inherit)' }}>{plan.name}</h3>
+                  <p className="mt-1 text-sm text-muted-foreground">{plan.description}</p>
+                  <div className="mt-4"><span className="text-4xl font-bold">€{plan.price}</span><span className="text-muted-foreground text-sm">{plan.period}</span></div>
+                  <ul className="mt-6 space-y-3">
+                    {plan.features.map((f, fi) => (
+                      <li key={fi} className="flex items-center gap-2 text-sm"><CheckCircle className="h-4 w-4 shrink-0" style={{ color: 'hsl(var(--theme-primary))' }} />{f}</li>
+                    ))}
+                  </ul>
+                  <a href={plan.ctaLink} className="mt-8 block text-center h-10 leading-10 rounded-lg font-medium text-sm transition-colors hover:opacity-90" style={{ background: plan.highlighted ? 'hsl(var(--theme-primary))' : 'transparent', color: plan.highlighted ? 'hsl(var(--theme-primary-fg))' : 'hsl(var(--theme-primary))', border: plan.highlighted ? 'none' : '1px solid hsl(var(--theme-primary))' }}>
+                    {plan.ctaText}
+                  </a>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+      );
+  }
+}

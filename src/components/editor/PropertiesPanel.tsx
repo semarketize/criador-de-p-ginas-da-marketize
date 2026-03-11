@@ -1,4 +1,4 @@
-import { Section, SectionContent, SectionStyle, SectionType, SECTION_LABELS } from '@/types/editor';
+import { Section, SectionContent, SectionStyle, SECTION_LABELS } from '@/types/editor';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { X } from 'lucide-react';
 import { HeroProperties } from './properties/HeroProperties';
@@ -7,6 +7,10 @@ import { CtaProperties } from './properties/CtaProperties';
 import { TestimonialsProperties } from './properties/TestimonialsProperties';
 import { FaqProperties } from './properties/FaqProperties';
 import { FooterProperties } from './properties/FooterProperties';
+import { PricingProperties } from './properties/PricingProperties';
+import { ContactProperties } from './properties/ContactProperties';
+import { StatsProperties } from './properties/StatsProperties';
+import { LogoBarProperties } from './properties/LogoBarProperties';
 import { StyleProperties } from './properties/StyleProperties';
 import { AdvancedProperties } from './properties/AdvancedProperties';
 import { ScrollArea } from '@/components/ui/scroll-area';
@@ -28,6 +32,10 @@ export function PropertiesPanel({ section, onUpdateContent, onUpdateStyle, onClo
       case 'testimonials': return <TestimonialsProperties {...props} />;
       case 'faq': return <FaqProperties {...props} />;
       case 'footer': return <FooterProperties {...props} />;
+      case 'pricing': return <PricingProperties {...props} />;
+      case 'contact': return <ContactProperties {...props} />;
+      case 'stats': return <StatsProperties {...props} />;
+      case 'logobar': return <LogoBarProperties {...props} />;
       default: return null;
     }
   };

@@ -1,4 +1,4 @@
-export type SectionType = 'hero' | 'features' | 'cta' | 'testimonials' | 'faq' | 'footer';
+export type SectionType = 'hero' | 'features' | 'cta' | 'testimonials' | 'faq' | 'footer' | 'pricing' | 'contact' | 'stats' | 'logobar';
 
 export interface SectionStyle {
   backgroundColor?: string;
@@ -76,13 +76,65 @@ export interface FooterContent {
   variant: 'simple' | 'columns' | 'minimal' | 'centered' | 'dark-gradient';
 }
 
+// New section types
+
+export interface PricingPlan {
+  name: string;
+  price: string;
+  period: string;
+  description: string;
+  features: string[];
+  ctaText: string;
+  ctaLink: string;
+  highlighted: boolean;
+}
+
+export interface PricingContent {
+  title: string;
+  subtitle: string;
+  plans: PricingPlan[];
+  variant: 'cards' | 'comparison' | 'minimal' | 'gradient';
+}
+
+export interface ContactContent {
+  title: string;
+  subtitle: string;
+  fields: { label: string; type: 'text' | 'email' | 'textarea'; required: boolean }[];
+  buttonText: string;
+  variant: 'simple' | 'split' | 'card' | 'minimal';
+}
+
+export interface StatItem {
+  value: string;
+  label: string;
+  prefix?: string;
+  suffix?: string;
+}
+
+export interface StatsContent {
+  title: string;
+  subtitle: string;
+  items: StatItem[];
+  variant: 'inline' | 'cards' | 'centered' | 'gradient';
+}
+
+export interface LogoBarContent {
+  title: string;
+  logos: { name: string; imageUrl: string }[];
+  variant: 'scroll' | 'grid' | 'minimal';
+}
+
 export type SectionContent =
   | HeroContent
   | FeaturesContent
   | CtaContent
   | TestimonialsContent
   | FaqContent
-  | FooterContent;
+  | FooterContent
+  | PricingContent
+  | ContactContent
+  | StatsContent
+  | LogoBarContent;
 
 export interface Section {
   id: string;
@@ -117,6 +169,10 @@ export const SECTION_LABELS: Record<SectionType, string> = {
   testimonials: 'Testemunhos',
   faq: 'FAQ',
   footer: 'Rodapé',
+  pricing: 'Preços',
+  contact: 'Contacto',
+  stats: 'Estatísticas',
+  logobar: 'Logos',
 };
 
 export const PALETTE_COLORS: Record<PageTheme['palette'], { primary: string; accent: string; name: string }> = {
@@ -190,6 +246,76 @@ export function createDefaultSection(type: SectionType, id: string): Section {
       socialLinks: [],
       variant: 'simple',
     } as FooterContent,
+    pricing: {
+      title: 'Planos e Preços',
+      subtitle: 'Escolha o plano ideal para o seu negócio.',
+      plans: [
+        {
+          name: 'Básico',
+          price: '19',
+          period: '/mês',
+          description: 'Para quem está a começar.',
+          features: ['1 utilizador', '5 projetos', 'Suporte por email'],
+          ctaText: 'Começar',
+          ctaLink: '#',
+          highlighted: false,
+        },
+        {
+          name: 'Profissional',
+          price: '49',
+          period: '/mês',
+          description: 'Para equipas em crescimento.',
+          features: ['5 utilizadores', 'Projetos ilimitados', 'Suporte prioritário', 'Relatórios avançados'],
+          ctaText: 'Começar',
+          ctaLink: '#',
+          highlighted: true,
+        },
+        {
+          name: 'Empresa',
+          price: '99',
+          period: '/mês',
+          description: 'Para grandes organizações.',
+          features: ['Utilizadores ilimitados', 'Projetos ilimitados', 'Suporte dedicado', 'SLA garantido', 'API personalizada'],
+          ctaText: 'Contactar',
+          ctaLink: '#',
+          highlighted: false,
+        },
+      ],
+      variant: 'cards',
+    } as PricingContent,
+    contact: {
+      title: 'Entre em Contacto',
+      subtitle: 'Envie-nos uma mensagem e responderemos o mais breve possível.',
+      fields: [
+        { label: 'Nome', type: 'text', required: true },
+        { label: 'Email', type: 'email', required: true },
+        { label: 'Mensagem', type: 'textarea', required: true },
+      ],
+      buttonText: 'Enviar Mensagem',
+      variant: 'simple',
+    } as ContactContent,
+    stats: {
+      title: 'Os nossos números',
+      subtitle: 'Resultados que falam por si.',
+      items: [
+        { value: '500', label: 'Clientes satisfeitos', suffix: '+' },
+        { value: '10', label: 'Anos de experiência', suffix: '+' },
+        { value: '98', label: 'Taxa de satisfação', suffix: '%' },
+        { value: '24', label: 'Suporte', suffix: '/7' },
+      ],
+      variant: 'inline',
+    } as StatsContent,
+    logobar: {
+      title: 'Empresas que confiam em nós',
+      logos: [
+        { name: 'Empresa 1', imageUrl: '' },
+        { name: 'Empresa 2', imageUrl: '' },
+        { name: 'Empresa 3', imageUrl: '' },
+        { name: 'Empresa 4', imageUrl: '' },
+        { name: 'Empresa 5', imageUrl: '' },
+      ],
+      variant: 'grid',
+    } as LogoBarContent,
   };
 
   return { id, type, content: defaults[type], visible: true, style: {} };

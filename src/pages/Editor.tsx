@@ -15,7 +15,9 @@ import { SECTION_LABELS, SectionType, createDefaultSection } from '@/types/edito
 import { nanoid } from 'nanoid';
 import { motion } from 'framer-motion';
 
-const SECTION_TYPES: SectionType[] = ['hero', 'features', 'cta', 'testimonials', 'faq', 'footer'];
+const SECTION_TYPES: SectionType[] = ['hero', 'features', 'cta', 'testimonials', 'faq', 'footer', 'pricing', 'contact', 'stats', 'logobar'];
+
+const AUTOSAVE_INTERVAL = 30000;
 
 export default function Editor() {
   const { id } = useParams<{ id: string }>();
@@ -28,6 +30,8 @@ export default function Editor() {
   const [theme, setTheme] = useState<PageTheme>({ palette: 'slate', fonts: 'modern' });
   const [activeSection, setActiveSection] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<'desktop' | 'mobile'>('desktop');
+  const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
+  const [autoSaveStatus, setAutoSaveStatus] = useState<'saved' | 'saving' | 'unsaved'>('saved');
   const initialized = useRef(false);
 
   useEffect(() => {
@@ -39,15 +43,45 @@ export default function Editor() {
     }
   }, [page]);
 
+  // Track unsaved changes
+  useEffect(() => {
+    if (initialized.current) {
+      setHasUnsavedChanges(true);
+      setAutoSaveStatus('unsaved');
+    }
+  }, [sections, title, theme]);
+
+  // Autosave every 30s
+  useEffect(() => {
+    if (!id || !initialized.current) return;
+    const interval = setInterval(async () => {
+      if (hasUnsavedChanges && !updatePage.isPending) {
+        setAutoSaveStatus('saving');
+        try {
+          await updatePage.mutateAsync({ id, title, content: sections, theme });
+          setHasUnsavedChanges(false);
+          setAutoSaveStatus('saved');
+        } catch {
+          setAutoSaveStatus('unsaved');
+        }
+      }
+    }, AUTOSAVE_INTERVAL);
+    return () => clearInterval(interval);
+  }, [id, title, sections, theme, hasUnsavedChanges, updatePage]);
+
   const handleSave = useCallback(async () => {
     if (!id) return;
     await updatePage.mutateAsync({ id, title, content: sections, theme });
+    setHasUnsavedChanges(false);
+    setAutoSaveStatus('saved');
     toast.success('Página guardada!');
   }, [id, title, sections, theme, updatePage]);
 
   const handlePublish = useCallback(async () => {
     if (!id) return;
     await updatePage.mutateAsync({ id, title, content: sections, theme, status: 'published' });
+    setHasUnsavedChanges(false);
+    setAutoSaveStatus('saved');
     toast.success('Página publicada!');
   }, [id, title, sections, theme, updatePage]);
 
@@ -77,6 +111,21 @@ export default function Editor() {
   const handleAddSection = useCallback((section: Section) => {
     setSections((prev) => [...prev, section]);
     setActiveSection(section.id);
+  }, []);
+
+  const handleDuplicateSection = useCallback((sectionId: string) => {
+    setSections((prev) => {
+      const index = prev.findIndex((s) => s.id === sectionId);
+      if (index === -1) return prev;
+      const original = prev[index];
+      const duplicate: Section = {
+        ...JSON.parse(JSON.stringify(original)),
+        id: nanoid(8),
+      };
+      const next = [...prev];
+      next.splice(index + 1, 0, duplicate);
+      return next;
+    });
   }, []);
 
   const handleInsertSection = useCallback((index: number, type: SectionType) => {
@@ -121,6 +170,7 @@ export default function Editor() {
         isPublished={page.status === 'published'}
         theme={theme}
         onThemeChange={setTheme}
+        autoSaveStatus={autoSaveStatus}
       />
 
       <div className="flex flex-1 overflow-hidden">
@@ -132,6 +182,7 @@ export default function Editor() {
           onToggleVisibility={handleToggleVisibility}
           onDelete={handleDeleteSection}
           onAdd={handleAddSection}
+          onDuplicate={handleDuplicateSection}
         />
 
         {/* Canvas */}

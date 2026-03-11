@@ -1,10 +1,14 @@
-import { Section, SectionContent, HeroContent, FeaturesContent, CtaContent, TestimonialsContent, FaqContent, FooterContent } from '@/types/editor';
+import { Section, SectionContent, HeroContent, FeaturesContent, CtaContent, TestimonialsContent, FaqContent, FooterContent, PricingContent, ContactContent, StatsContent, LogoBarContent } from '@/types/editor';
 import { HeroSection } from './sections/HeroSection';
 import { FeaturesSection } from './sections/FeaturesSection';
 import { CtaSection } from './sections/CtaSection';
 import { TestimonialsSection } from './sections/TestimonialsSection';
 import { FaqSection } from './sections/FaqSection';
 import { FooterSection } from './sections/FooterSection';
+import { PricingSection } from './sections/PricingSection';
+import { ContactSection } from './sections/ContactSection';
+import { StatsSection } from './sections/StatsSection';
+import { LogoBarSection } from './sections/LogoBarSection';
 
 interface Props {
   section: Section;
@@ -34,11 +38,14 @@ export function SectionRenderer({ section }: Props) {
       case 'testimonials': return <TestimonialsSection content={section.content as TestimonialsContent} />;
       case 'faq': return <FaqSection content={section.content as FaqContent} />;
       case 'footer': return <FooterSection content={section.content as FooterContent} />;
+      case 'pricing': return <PricingSection content={section.content as PricingContent} />;
+      case 'contact': return <ContactSection content={section.content as ContactContent} />;
+      case 'stats': return <StatsSection content={section.content as StatsContent} />;
+      case 'logobar': return <LogoBarSection content={section.content as LogoBarContent} />;
       default: return null;
     }
   };
 
-  // If style overrides exist, wrap in a div
   const hasStyleOverrides = section.style?.backgroundColor || section.style?.paddingY !== undefined || section.style?.anchorId || section.style?.customClass;
 
   if (hasStyleOverrides) {

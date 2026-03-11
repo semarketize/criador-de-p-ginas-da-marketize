@@ -1,4 +1,4 @@
-import { Section, PageTheme, HeroContent, FeaturesContent, CtaContent, TestimonialsContent, FaqContent, FooterContent } from '@/types/editor';
+import { Section, PageTheme, HeroContent, FeaturesContent, CtaContent, TestimonialsContent, FaqContent, FooterContent, PricingContent, ContactContent, StatsContent, LogoBarContent } from '@/types/editor';
 
 interface ThemeVars {
   primary: string;
@@ -33,6 +33,7 @@ const SVG_ICONS: Record<string, string> = {
   Star: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>',
   Heart: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 14c1.49-1.46 3-3.21 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.76 0-3 .5-4.5 2-1.5-1.5-2.74-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4.05 3 5.5l7 7Z"/></svg>',
   Globe: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>',
+  CheckCircle: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>',
 };
 
 function renderHero(c: HeroContent, t: ThemeVars): string {
@@ -141,6 +142,84 @@ function renderFooter(c: FooterContent, t: ThemeVars): string {
 </footer>`;
 }
 
+function renderPricing(c: PricingContent, t: ThemeVars): string {
+  const plans = c.plans.map(plan => {
+    const features = plan.features.map(f => `<li style="display:flex;align-items:center;gap:0.5rem;font-size:0.875rem;">${SVG_ICONS.CheckCircle || '✓'} ${esc(f)}</li>`).join('\n');
+    const bg = plan.highlighted ? `background:${t.primary};color:${t.primaryFg};` : 'background:#fff;border:1px solid #e5e7eb;';
+    const btnStyle = plan.highlighted ? 'background:#fff;color:#111;' : `background:${t.primary};color:${t.primaryFg};`;
+    return `<div style="${bg}border-radius:1rem;padding:2rem;position:relative;">
+      ${plan.highlighted ? '<div style="position:absolute;top:-0.75rem;left:50%;transform:translateX(-50%);padding:0.25rem 0.75rem;border-radius:9999px;font-size:0.75rem;font-weight:600;background:' + t.accent + ';color:#fff;">Popular</div>' : ''}
+      <h3 style="font-family:${t.fontDisplay};font-size:1.25rem;font-weight:700;margin:0;">${esc(plan.name)}</h3>
+      <p style="font-size:0.875rem;opacity:0.7;margin-top:0.25rem;">${esc(plan.description)}</p>
+      <div style="margin-top:1rem;"><span style="font-size:2.5rem;font-weight:700;">€${esc(plan.price)}</span><span style="font-size:0.875rem;opacity:0.6;">${esc(plan.period)}</span></div>
+      <ul style="list-style:none;padding:0;margin-top:1.5rem;display:flex;flex-direction:column;gap:0.75rem;">${features}</ul>
+      <a href="${esc(plan.ctaLink)}" style="display:block;text-align:center;margin-top:1.5rem;padding:0.75rem;border-radius:0.5rem;font-weight:500;text-decoration:none;${btnStyle}">${esc(plan.ctaText)}</a>
+    </div>`;
+  }).join('\n');
+
+  return `<section style="padding:5rem 1.5rem;">
+  <div style="max-width:72rem;margin:0 auto;">
+    <div style="text-align:center;margin-bottom:3.5rem;">
+      <h2 style="font-family:${t.fontDisplay};font-size:2rem;font-weight:700;margin:0;">${esc(c.title)}</h2>
+      <p style="font-family:${t.fontBody};font-size:1.125rem;color:#6b7280;margin-top:1rem;">${esc(c.subtitle)}</p>
+    </div>
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:2rem;align-items:start;">${plans}</div>
+  </div>
+</section>`;
+}
+
+function renderContact(c: ContactContent, t: ThemeVars): string {
+  const fields = c.fields.map(f => {
+    if (f.type === 'textarea') {
+      return `<div><label style="display:block;font-size:0.875rem;font-weight:500;margin-bottom:0.375rem;">${esc(f.label)}${f.required ? ' *' : ''}</label><textarea rows="4" style="width:100%;padding:0.75rem;border:1px solid #e5e7eb;border-radius:0.5rem;font-size:0.875rem;resize:none;" placeholder="${esc(f.label)}"></textarea></div>`;
+    }
+    return `<div><label style="display:block;font-size:0.875rem;font-weight:500;margin-bottom:0.375rem;">${esc(f.label)}${f.required ? ' *' : ''}</label><input type="${f.type}" style="width:100%;padding:0.75rem;border:1px solid #e5e7eb;border-radius:0.5rem;font-size:0.875rem;" placeholder="${esc(f.label)}" /></div>`;
+  }).join('\n');
+
+  return `<section style="padding:5rem 1.5rem;">
+  <div style="max-width:36rem;margin:0 auto;">
+    <div style="text-align:center;margin-bottom:2.5rem;">
+      <h2 style="font-family:${t.fontDisplay};font-size:2rem;font-weight:700;margin:0;">${esc(c.title)}</h2>
+      <p style="font-family:${t.fontBody};font-size:1.125rem;color:#6b7280;margin-top:1rem;">${esc(c.subtitle)}</p>
+    </div>
+    <form style="display:flex;flex-direction:column;gap:1rem;">
+      ${fields}
+      <button type="submit" style="padding:0.75rem 2rem;background:${t.primary};color:${t.primaryFg};border:none;border-radius:0.5rem;font-weight:500;cursor:pointer;font-size:1rem;">${esc(c.buttonText)}</button>
+    </form>
+  </div>
+</section>`;
+}
+
+function renderStats(c: StatsContent, t: ThemeVars): string {
+  const items = c.items.map(item => `<div style="text-align:center;">
+    <div style="font-family:${t.fontDisplay};font-size:2.5rem;font-weight:700;color:${t.primary};">${esc(item.prefix || '')}${esc(item.value)}${esc(item.suffix || '')}</div>
+    <div style="font-size:0.875rem;color:#6b7280;margin-top:0.5rem;">${esc(item.label)}</div>
+  </div>`).join('\n');
+
+  return `<section style="padding:4rem 1.5rem;background:#f9fafb;">
+  <div style="max-width:64rem;margin:0 auto;">
+    ${c.title ? `<div style="text-align:center;margin-bottom:3rem;"><h2 style="font-family:${t.fontDisplay};font-size:2rem;font-weight:700;margin:0;">${esc(c.title)}</h2>${c.subtitle ? `<p style="color:#6b7280;margin-top:0.75rem;">${esc(c.subtitle)}</p>` : ''}</div>` : ''}
+    <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:2rem;">${items}</div>
+  </div>
+</section>`;
+}
+
+function renderLogoBar(c: LogoBarContent, t: ThemeVars): string {
+  const logos = c.logos.map(l => {
+    if (l.imageUrl) {
+      return `<div style="display:flex;align-items:center;justify-content:center;height:4rem;padding:0 1.5rem;"><img src="${esc(l.imageUrl)}" alt="${esc(l.name)}" style="max-height:2.5rem;max-width:7.5rem;object-fit:contain;opacity:0.5;filter:grayscale(1);" /></div>`;
+    }
+    return `<div style="display:flex;align-items:center;justify-content:center;height:4rem;padding:0 1.5rem;color:#9ca3af;font-size:0.875rem;font-weight:500;">${esc(l.name)}</div>`;
+  }).join('\n');
+
+  return `<section style="padding:3rem 1.5rem;background:#fafafa;">
+  <div style="max-width:64rem;margin:0 auto;">
+    ${c.title ? `<p style="text-align:center;font-size:0.875rem;color:#9ca3af;margin-bottom:2rem;text-transform:uppercase;letter-spacing:0.05em;font-weight:500;">${esc(c.title)}</p>` : ''}
+    <div style="display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2rem;">${logos}</div>
+  </div>
+</section>`;
+}
+
 function esc(str: string): string {
   return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
 }
@@ -156,10 +235,13 @@ function renderSection(section: Section, t: ThemeVars): string {
     case 'testimonials': html = renderTestimonials(section.content as TestimonialsContent, t); break;
     case 'faq': html = renderFaq(section.content as FaqContent, t); break;
     case 'footer': html = renderFooter(section.content as FooterContent, t); break;
+    case 'pricing': html = renderPricing(section.content as PricingContent, t); break;
+    case 'contact': html = renderContact(section.content as ContactContent, t); break;
+    case 'stats': html = renderStats(section.content as StatsContent, t); break;
+    case 'logobar': html = renderLogoBar(section.content as LogoBarContent, t); break;
     default: return '';
   }
 
-  // Apply style overrides
   const s = section.style;
   if (s?.backgroundColor || s?.paddingY !== undefined || s?.anchorId) {
     const styles: string[] = [];
