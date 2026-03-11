@@ -27,6 +27,8 @@ export function EditorToolbar({
   onPublish,
   isSaving,
   isPublished,
+  theme,
+  onThemeChange,
 }: Props) {
   const navigate = useNavigate();
 
