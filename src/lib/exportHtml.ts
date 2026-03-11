@@ -147,15 +147,29 @@ function esc(str: string): string {
 
 function renderSection(section: Section, t: ThemeVars): string {
   if (!section.visible) return '';
+
+  let html = '';
   switch (section.type) {
-    case 'hero': return renderHero(section.content as HeroContent, t);
-    case 'features': return renderFeatures(section.content as FeaturesContent, t);
-    case 'cta': return renderCta(section.content as CtaContent, t);
-    case 'testimonials': return renderTestimonials(section.content as TestimonialsContent, t);
-    case 'faq': return renderFaq(section.content as FaqContent, t);
-    case 'footer': return renderFooter(section.content as FooterContent, t);
+    case 'hero': html = renderHero(section.content as HeroContent, t); break;
+    case 'features': html = renderFeatures(section.content as FeaturesContent, t); break;
+    case 'cta': html = renderCta(section.content as CtaContent, t); break;
+    case 'testimonials': html = renderTestimonials(section.content as TestimonialsContent, t); break;
+    case 'faq': html = renderFaq(section.content as FaqContent, t); break;
+    case 'footer': html = renderFooter(section.content as FooterContent, t); break;
     default: return '';
   }
+
+  // Apply style overrides
+  const s = section.style;
+  if (s?.backgroundColor || s?.paddingY !== undefined || s?.anchorId) {
+    const styles: string[] = [];
+    if (s.backgroundColor) styles.push(`background-color:${s.backgroundColor}`);
+    if (s.paddingY !== undefined) styles.push(`padding-top:${s.paddingY}px;padding-bottom:${s.paddingY}px`);
+    const id = s.anchorId ? ` id="${esc(s.anchorId)}"` : '';
+    html = `<div${id} style="${styles.join(';')}">${html}</div>`;
+  }
+
+  return html;
 }
 
 export function exportPageToHtml(title: string, sections: Section[], theme: PageTheme): string {
