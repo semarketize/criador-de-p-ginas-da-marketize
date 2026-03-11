@@ -1,0 +1,174 @@
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/contexts/AuthContext';
+import { Page, Section, PageTheme } from '@/types/editor';
+import { nanoid } from 'nanoid';
+import { toast } from 'sonner';
+
+function parsePageRow(row: any): Page {
+  return {
+    ...row,
+    content: (row.content || []) as Section[],
+    theme: (row.theme || { palette: 'slate', fonts: 'modern' }) as PageTheme,
+  };
+}
+
+export function usePages() {
+  const { user } = useAuth();
+
+  return useQuery({
+    queryKey: ['pages', user?.id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('pages')
+        .select('*')
+        .eq('user_id', user!.id)
+        .order('updated_at', { ascending: false });
+      if (error) throw error;
+      return (data || []).map(parsePageRow);
+    },
+    enabled: !!user,
+  });
+}
+
+export function usePage(id: string | undefined) {
+  return useQuery({
+    queryKey: ['page', id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('pages')
+        .select('*')
+        .eq('id', id!)
+        .single();
+      if (error) throw error;
+      return parsePageRow(data);
+    },
+    enabled: !!id,
+  });
+}
+
+export function usePublicPage(slug: string | undefined) {
+  return useQuery({
+    queryKey: ['public-page', slug],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('pages')
+        .select('*')
+        .eq('slug', slug!)
+        .eq('status', 'published')
+        .single();
+      if (error) throw error;
+      return parsePageRow(data);
+    },
+    enabled: !!slug,
+  });
+}
+
+export function useCreatePage() {
+  const queryClient = useQueryClient();
+  const { user } = useAuth();
+
+  return useMutation({
+    mutationFn: async ({ title, content, theme }: { title: string; content: Section[]; theme?: PageTheme }) => {
+      const slug = nanoid(10);
+      const { data, error } = await supabase
+        .from('pages')
+        .insert({
+          user_id: user!.id,
+          title,
+          slug,
+          content: content as any,
+          theme: (theme || { palette: 'slate', fonts: 'modern' }) as any,
+        })
+        .select()
+        .single();
+      if (error) throw error;
+      return parsePageRow(data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['pages'] });
+    },
+    onError: (err: Error) => {
+      toast.error('Erro ao criar página: ' + err.message);
+    },
+  });
+}
+
+export function useUpdatePage() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({ id, ...updates }: Partial<Page> & { id: string }) => {
+      const payload: any = {};
+      if (updates.title !== undefined) payload.title = updates.title;
+      if (updates.content !== undefined) payload.content = updates.content;
+      if (updates.theme !== undefined) payload.theme = updates.theme;
+      if (updates.status !== undefined) {
+        payload.status = updates.status;
+        if (updates.status === 'published') payload.published_at = new Date().toISOString();
+      }
+
+      const { data, error } = await supabase
+        .from('pages')
+        .update(payload)
+        .eq('id', id)
+        .select()
+        .single();
+      if (error) throw error;
+      return parsePageRow(data);
+    },
+    onSuccess: (data) => {
+      queryClient.invalidateQueries({ queryKey: ['pages'] });
+      queryClient.invalidateQueries({ queryKey: ['page', data.id] });
+    },
+    onError: (err: Error) => {
+      toast.error('Erro ao guardar: ' + err.message);
+    },
+  });
+}
+
+export function useDeletePage() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase.from('pages').delete().eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['pages'] });
+      toast.success('Página eliminada.');
+    },
+    onError: (err: Error) => {
+      toast.error('Erro ao eliminar: ' + err.message);
+    },
+  });
+}
+
+export function useDuplicatePage() {
+  const queryClient = useQueryClient();
+  const { user } = useAuth();
+
+  return useMutation({
+    mutationFn: async (page: Page) => {
+      const slug = nanoid(10);
+      const { data, error } = await supabase
+        .from('pages')
+        .insert({
+          user_id: user!.id,
+          title: page.title + ' (cópia)',
+          slug,
+          content: page.content as any,
+          theme: page.theme as any,
+        })
+        .select()
+        .single();
+      if (error) throw error;
+      return parsePageRow(data);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ['pages'] });
+      toast.success('Página duplicada.');
+    },
+  });
+}
