@@ -32,6 +32,7 @@ export default function Editor() {
     if (page && !initialized.current) {
       setSections(page.content);
       setTitle(page.title);
+      setTheme(page.theme);
       initialized.current = true;
     }
   }, [page]);
