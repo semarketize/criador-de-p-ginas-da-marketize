@@ -35,7 +35,7 @@ export interface CtaContent {
   subtitle: string;
   buttonText: string;
   buttonLink: string;
-  variant: 'banner' | 'card' | 'minimal';
+  variant: 'banner' | 'card' | 'minimal' | 'split-image' | 'gradient' | 'floating';
 }
 
 export interface TestimonialItem {
