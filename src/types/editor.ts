@@ -26,7 +26,7 @@ export interface FeaturesContent {
   title: string;
   subtitle: string;
   items: FeatureItem[];
-  variant: 'grid' | 'list' | 'cards';
+  variant: 'grid' | 'list' | 'cards' | 'icon-left' | 'bordered' | 'alternating';
   columns?: number;
 }
 
