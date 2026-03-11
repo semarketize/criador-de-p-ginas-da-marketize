@@ -1,7 +1,9 @@
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { ArrowLeft, Monitor, Smartphone, Save, Globe, Loader2, Undo2, Redo2 } from 'lucide-react';
+import { ArrowLeft, Monitor, Smartphone, Save, Globe, Loader2 } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
+import { ThemeSelector } from './ThemeSelector';
+import { PageTheme } from '@/types/editor';
 
 interface Props {
   title: string;
@@ -12,6 +14,8 @@ interface Props {
   onPublish: () => void;
   isSaving: boolean;
   isPublished: boolean;
+  theme: PageTheme;
+  onThemeChange: (theme: PageTheme) => void;
 }
 
 export function EditorToolbar({
