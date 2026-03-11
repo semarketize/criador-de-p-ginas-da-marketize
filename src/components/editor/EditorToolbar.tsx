@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { ArrowLeft, Monitor, Smartphone, Save, Globe, Loader2 } from 'lucide-react';
+import { ArrowLeft, Monitor, Smartphone, Save, Globe, Loader2, Download } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { ThemeSelector } from './ThemeSelector';
 import { PageTheme } from '@/types/editor';
