@@ -1,0 +1,179 @@
+export type SectionType = 'hero' | 'features' | 'cta' | 'testimonials' | 'faq' | 'footer';
+
+export interface HeroContent {
+  title: string;
+  subtitle: string;
+  ctaText: string;
+  ctaLink: string;
+  imageUrl?: string;
+  variant: 'centered' | 'split' | 'minimal';
+}
+
+export interface FeatureItem {
+  icon: string;
+  title: string;
+  description: string;
+}
+
+export interface FeaturesContent {
+  title: string;
+  subtitle: string;
+  items: FeatureItem[];
+  variant: 'grid' | 'list' | 'cards';
+}
+
+export interface CtaContent {
+  title: string;
+  subtitle: string;
+  buttonText: string;
+  buttonLink: string;
+  variant: 'banner' | 'card' | 'minimal';
+}
+
+export interface TestimonialItem {
+  quote: string;
+  author: string;
+  role: string;
+  avatarUrl?: string;
+}
+
+export interface TestimonialsContent {
+  title: string;
+  items: TestimonialItem[];
+  variant: 'cards' | 'carousel' | 'simple';
+}
+
+export interface FaqItem {
+  question: string;
+  answer: string;
+}
+
+export interface FaqContent {
+  title: string;
+  subtitle: string;
+  items: FaqItem[];
+  variant: 'accordion' | 'two-column';
+}
+
+export interface FooterLink {
+  label: string;
+  url: string;
+}
+
+export interface FooterContent {
+  companyName: string;
+  description: string;
+  links: FooterLink[];
+  socialLinks: { platform: string; url: string }[];
+  variant: 'simple' | 'columns' | 'minimal';
+}
+
+export type SectionContent =
+  | HeroContent
+  | FeaturesContent
+  | CtaContent
+  | TestimonialsContent
+  | FaqContent
+  | FooterContent;
+
+export interface Section {
+  id: string;
+  type: SectionType;
+  content: SectionContent;
+  visible: boolean;
+}
+
+export interface PageTheme {
+  palette: 'slate' | 'blue' | 'emerald' | 'violet' | 'rose';
+  fonts: 'modern' | 'classic' | 'bold';
+}
+
+export interface Page {
+  id: string;
+  user_id: string;
+  title: string;
+  slug: string;
+  content: Section[];
+  theme: PageTheme;
+  status: 'draft' | 'published';
+  published_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export const SECTION_LABELS: Record<SectionType, string> = {
+  hero: 'Hero',
+  features: 'Funcionalidades',
+  cta: 'Call to Action',
+  testimonials: 'Testemunhos',
+  faq: 'FAQ',
+  footer: 'Rodapé',
+};
+
+export const PALETTE_COLORS: Record<PageTheme['palette'], { primary: string; accent: string; name: string }> = {
+  slate: { primary: 'hsl(220 20% 10%)', accent: 'hsl(220 90% 55%)', name: 'Cinza Profissional' },
+  blue: { primary: 'hsl(220 90% 50%)', accent: 'hsl(200 90% 55%)', name: 'Azul Corporativo' },
+  emerald: { primary: 'hsl(160 70% 40%)', accent: 'hsl(140 60% 45%)', name: 'Verde Natural' },
+  violet: { primary: 'hsl(270 70% 55%)', accent: 'hsl(290 60% 50%)', name: 'Violeta Criativo' },
+  rose: { primary: 'hsl(350 70% 55%)', accent: 'hsl(330 60% 50%)', name: 'Rosa Moderno' },
+};
+
+export function createDefaultSection(type: SectionType, id: string): Section {
+  const defaults: Record<SectionType, SectionContent> = {
+    hero: {
+      title: 'Transforme o seu negócio',
+      subtitle: 'A solução ideal para fazer crescer a sua empresa com eficiência e resultados.',
+      ctaText: 'Começar Agora',
+      ctaLink: '#',
+      variant: 'centered',
+    } as HeroContent,
+    features: {
+      title: 'O que oferecemos',
+      subtitle: 'Descubra as vantagens que fazem a diferença.',
+      items: [
+        { icon: 'Zap', title: 'Rápido', description: 'Resultados em tempo recorde.' },
+        { icon: 'Shield', title: 'Seguro', description: 'Os seus dados sempre protegidos.' },
+        { icon: 'TrendingUp', title: 'Eficiente', description: 'Maximize os seus resultados.' },
+      ],
+      variant: 'grid',
+    } as FeaturesContent,
+    cta: {
+      title: 'Pronto para começar?',
+      subtitle: 'Junte-se a centenas de empresas que já confiam em nós.',
+      buttonText: 'Fale Connosco',
+      buttonLink: '#',
+      variant: 'banner',
+    } as CtaContent,
+    testimonials: {
+      title: 'O que dizem os nossos clientes',
+      items: [
+        { quote: 'Excelente serviço! Recomendo a todos.', author: 'Maria Santos', role: 'CEO, TechCo', avatarUrl: '' },
+        { quote: 'Transformou completamente o nosso negócio.', author: 'João Silva', role: 'Diretor, StartupXYZ', avatarUrl: '' },
+      ],
+      variant: 'cards',
+    } as TestimonialsContent,
+    faq: {
+      title: 'Perguntas Frequentes',
+      subtitle: 'Encontre respostas para as dúvidas mais comuns.',
+      items: [
+        { question: 'Como funciona?', answer: 'É simples e intuitivo. Basta seguir os passos indicados.' },
+        { question: 'Qual o preço?', answer: 'Temos planos acessíveis para todos os tamanhos de empresa.' },
+        { question: 'Posso cancelar a qualquer momento?', answer: 'Sim, sem compromisso ou taxas de cancelamento.' },
+      ],
+      variant: 'accordion',
+    } as FaqContent,
+    footer: {
+      companyName: 'A Sua Empresa',
+      description: 'Soluções inovadoras para o seu negócio.',
+      links: [
+        { label: 'Sobre', url: '#' },
+        { label: 'Serviços', url: '#' },
+        { label: 'Contacto', url: '#' },
+      ],
+      socialLinks: [],
+      variant: 'simple',
+    } as FooterContent,
+  };
+
+  return { id, type, content: defaults[type], visible: true };
+}
