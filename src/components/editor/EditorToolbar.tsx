@@ -12,6 +12,7 @@ interface Props {
   onViewModeChange: (mode: 'desktop' | 'mobile') => void;
   onSave: () => void;
   onPublish: () => void;
+  onExport: () => void;
   isSaving: boolean;
   isPublished: boolean;
   theme: PageTheme;
