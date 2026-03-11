@@ -45,9 +45,9 @@ export default function Editor() {
 
   const handlePublish = useCallback(async () => {
     if (!id) return;
-    await updatePage.mutateAsync({ id, title, content: sections, status: 'published' });
+    await updatePage.mutateAsync({ id, title, content: sections, theme, status: 'published' });
     toast.success('Página publicada!');
-  }, [id, title, sections, updatePage]);
+  }, [id, title, sections, theme, updatePage]);
 
   const handleUpdateSection = useCallback((sectionId: string, content: SectionContent) => {
     setSections((prev) =>
