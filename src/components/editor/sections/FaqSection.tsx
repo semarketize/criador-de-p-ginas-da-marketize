@@ -1,19 +1,48 @@
 import { FaqContent } from '@/types/editor';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { InlineEditable } from '../InlineEditable';
 
 interface Props {
   content: FaqContent;
+  onUpdate?: (content: FaqContent) => void;
 }
 
-export function FaqSection({ content }: Props) {
+export function FaqSection({ content, onUpdate }: Props) {
+  const set = <K extends keyof FaqContent>(key: K, value: FaqContent[K]) =>
+    onUpdate?.({ ...content, [key]: value });
+
+  const updateItem = (index: number, field: string, value: string) => {
+    const items = [...content.items];
+    items[index] = { ...items[index], [field]: value };
+    set('items', items);
+  };
+
+  const editableTitle = onUpdate ? (
+    <InlineEditable value={content.title} onChange={(v) => set('title', v)} as="h2" className="font-display text-3xl md:text-4xl font-bold text-foreground" />
+  ) : (
+    <h2 className="font-display text-3xl md:text-4xl font-bold text-foreground">{content.title}</h2>
+  );
+
+  const editableSubtitle = content.subtitle ? (
+    onUpdate ? (
+      <InlineEditable value={content.subtitle} onChange={(v) => set('subtitle', v)} as="p" className="mt-4 text-lg text-muted-foreground" multiline />
+    ) : (
+      <p className="mt-4 text-lg text-muted-foreground">{content.subtitle}</p>
+    )
+  ) : null;
+
   const header = (
     <div className="text-center mb-14">
-      <h2 className="font-display text-3xl md:text-4xl font-bold text-foreground">{content.title}</h2>
-      {content.subtitle && (
-        <p className="mt-4 text-lg text-muted-foreground">{content.subtitle}</p>
-      )}
+      {editableTitle}
+      {editableSubtitle}
     </div>
   );
+
+  const renderQ = (item: typeof content.items[0], i: number) =>
+    onUpdate ? <InlineEditable value={item.question} onChange={(v) => updateItem(i, 'question', v)} as="span" /> : <>{item.question}</>;
+
+  const renderA = (item: typeof content.items[0], i: number) =>
+    onUpdate ? <InlineEditable value={item.answer} onChange={(v) => updateItem(i, 'answer', v)} as="p" multiline /> : <>{item.answer}</>;
 
   switch (content.variant) {
     case 'two-column':
@@ -24,8 +53,8 @@ export function FaqSection({ content }: Props) {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {content.items.map((item, i) => (
                 <div key={i}>
-                  <h3 className="font-semibold text-foreground">{item.question}</h3>
-                  <p className="mt-2 text-sm text-muted-foreground">{item.answer}</p>
+                  <h3 className="font-semibold text-foreground">{renderQ(item, i)}</h3>
+                  <p className="mt-2 text-sm text-muted-foreground">{renderA(item, i)}</p>
                 </div>
               ))}
             </div>
@@ -41,8 +70,8 @@ export function FaqSection({ content }: Props) {
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               {content.items.map((item, i) => (
                 <div key={i} className="bg-card rounded-xl p-6 border border-border/50 shadow-sm">
-                  <h3 className="font-semibold text-foreground">{item.question}</h3>
-                  <p className="mt-3 text-sm text-muted-foreground">{item.answer}</p>
+                  <h3 className="font-semibold text-foreground">{renderQ(item, i)}</h3>
+                  <p className="mt-3 text-sm text-muted-foreground">{renderA(item, i)}</p>
                 </div>
               ))}
             </div>
@@ -58,8 +87,8 @@ export function FaqSection({ content }: Props) {
             <div className="space-y-8">
               {content.items.map((item, i) => (
                 <div key={i}>
-                  <h3 className="text-lg font-semibold text-foreground">{item.question}</h3>
-                  <p className="mt-2 text-muted-foreground">{item.answer}</p>
+                  <h3 className="text-lg font-semibold text-foreground">{renderQ(item, i)}</h3>
+                  <p className="mt-2 text-muted-foreground">{renderA(item, i)}</p>
                 </div>
               ))}
             </div>
@@ -76,8 +105,8 @@ export function FaqSection({ content }: Props) {
             <Accordion type="single" collapsible className="w-full">
               {content.items.map((item, i) => (
                 <AccordionItem key={i} value={`item-${i}`}>
-                  <AccordionTrigger className="text-left">{item.question}</AccordionTrigger>
-                  <AccordionContent><p>{item.answer}</p></AccordionContent>
+                  <AccordionTrigger className="text-left">{renderQ(item, i)}</AccordionTrigger>
+                  <AccordionContent><p>{renderA(item, i)}</p></AccordionContent>
                 </AccordionItem>
               ))}
             </Accordion>

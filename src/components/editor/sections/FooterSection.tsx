@@ -1,10 +1,23 @@
 import { FooterContent } from '@/types/editor';
+import { InlineEditable } from '../InlineEditable';
 
 interface Props {
   content: FooterContent;
+  onUpdate?: (content: FooterContent) => void;
 }
 
-export function FooterSection({ content }: Props) {
+export function FooterSection({ content, onUpdate }: Props) {
+  const set = <K extends keyof FooterContent>(key: K, value: FooterContent[K]) =>
+    onUpdate?.({ ...content, [key]: value });
+
+  const companyName = onUpdate ? (
+    <InlineEditable value={content.companyName} onChange={(v) => set('companyName', v)} as="span" />
+  ) : <>{content.companyName}</>;
+
+  const description = onUpdate ? (
+    <InlineEditable value={content.description} onChange={(v) => set('description', v)} as="span" multiline />
+  ) : <>{content.description}</>;
+
   const copyright = (
     <div className="mt-8 pt-8 border-t border-background/10 text-center text-xs opacity-50">
       © {new Date().getFullYear()} {content.companyName}. Todos os direitos reservados.
@@ -17,16 +30,14 @@ export function FooterSection({ content }: Props) {
         <footer className="py-12 px-6 bg-foreground text-background">
           <div className="mx-auto max-w-5xl grid grid-cols-1 md:grid-cols-3 gap-8">
             <div>
-              <h3 className="font-display text-lg font-bold">{content.companyName}</h3>
-              <p className="mt-2 text-sm opacity-70 max-w-xs">{content.description}</p>
+              <h3 className="font-display text-lg font-bold">{companyName}</h3>
+              <p className="mt-2 text-sm opacity-70 max-w-xs">{description}</p>
             </div>
             <div>
               <h4 className="font-semibold text-sm mb-3 opacity-80">Links</h4>
               <div className="flex flex-col gap-2">
                 {content.links.map((link, i) => (
-                  <a key={i} href={link.url} className="text-sm opacity-70 hover:opacity-100 transition-opacity">
-                    {link.label}
-                  </a>
+                  <a key={i} href={link.url} className="text-sm opacity-70 hover:opacity-100 transition-opacity">{link.label}</a>
                 ))}
               </div>
             </div>
@@ -34,9 +45,7 @@ export function FooterSection({ content }: Props) {
               <h4 className="font-semibold text-sm mb-3 opacity-80">Redes Sociais</h4>
               <div className="flex flex-col gap-2">
                 {content.socialLinks.map((social, i) => (
-                  <a key={i} href={social.url} className="text-sm opacity-70 hover:opacity-100 transition-opacity">
-                    {social.platform}
-                  </a>
+                  <a key={i} href={social.url} className="text-sm opacity-70 hover:opacity-100 transition-opacity">{social.platform}</a>
                 ))}
               </div>
             </div>
@@ -49,12 +58,10 @@ export function FooterSection({ content }: Props) {
       return (
         <footer className="py-8 px-6 bg-foreground text-background">
           <div className="mx-auto max-w-5xl flex flex-col md:flex-row items-center justify-between gap-4">
-            <p className="text-sm opacity-70">© {new Date().getFullYear()} {content.companyName}</p>
+            <p className="text-sm opacity-70">© {new Date().getFullYear()} {companyName}</p>
             <div className="flex gap-6">
               {content.links.map((link, i) => (
-                <a key={i} href={link.url} className="text-sm opacity-70 hover:opacity-100 transition-opacity">
-                  {link.label}
-                </a>
+                <a key={i} href={link.url} className="text-sm opacity-70 hover:opacity-100 transition-opacity">{link.label}</a>
               ))}
             </div>
           </div>
@@ -65,13 +72,11 @@ export function FooterSection({ content }: Props) {
       return (
         <footer className="py-12 px-6 bg-foreground text-background text-center">
           <div className="mx-auto max-w-3xl">
-            <h3 className="font-display text-xl font-bold">{content.companyName}</h3>
-            <p className="mt-2 text-sm opacity-70">{content.description}</p>
+            <h3 className="font-display text-xl font-bold">{companyName}</h3>
+            <p className="mt-2 text-sm opacity-70">{description}</p>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-6">
               {content.links.map((link, i) => (
-                <a key={i} href={link.url} className="text-sm opacity-70 hover:opacity-100 transition-opacity">
-                  {link.label}
-                </a>
+                <a key={i} href={link.url} className="text-sm opacity-70 hover:opacity-100 transition-opacity">{link.label}</a>
               ))}
             </div>
             {copyright}
@@ -85,14 +90,12 @@ export function FooterSection({ content }: Props) {
           <div className="mx-auto max-w-5xl">
             <div className="flex flex-col md:flex-row items-start justify-between gap-8">
               <div>
-                <h3 className="font-display text-lg font-bold">{content.companyName}</h3>
-                <p className="mt-2 text-sm opacity-60 max-w-xs">{content.description}</p>
+                <h3 className="font-display text-lg font-bold">{companyName}</h3>
+                <p className="mt-2 text-sm opacity-60 max-w-xs">{description}</p>
               </div>
               <div className="flex gap-6">
                 {content.links.map((link, i) => (
-                  <a key={i} href={link.url} className="text-sm opacity-60 hover:opacity-100 transition-opacity">
-                    {link.label}
-                  </a>
+                  <a key={i} href={link.url} className="text-sm opacity-60 hover:opacity-100 transition-opacity">{link.label}</a>
                 ))}
               </div>
             </div>
@@ -110,14 +113,12 @@ export function FooterSection({ content }: Props) {
           <div className="mx-auto max-w-5xl">
             <div className="flex flex-col md:flex-row items-start justify-between gap-8">
               <div>
-                <h3 className="font-display text-lg font-bold">{content.companyName}</h3>
-                <p className="mt-2 text-sm opacity-70 max-w-xs">{content.description}</p>
+                <h3 className="font-display text-lg font-bold">{companyName}</h3>
+                <p className="mt-2 text-sm opacity-70 max-w-xs">{description}</p>
               </div>
               <div className="flex gap-6">
                 {content.links.map((link, i) => (
-                  <a key={i} href={link.url} className="text-sm opacity-70 hover:opacity-100 transition-opacity">
-                    {link.label}
-                  </a>
+                  <a key={i} href={link.url} className="text-sm opacity-70 hover:opacity-100 transition-opacity">{link.label}</a>
                 ))}
               </div>
             </div>

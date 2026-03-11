@@ -1,11 +1,24 @@
 import { LogoBarContent } from '@/types/editor';
 import { Building2 } from 'lucide-react';
+import { InlineEditable } from '../InlineEditable';
 
 interface Props {
   content: LogoBarContent;
+  onUpdate?: (content: LogoBarContent) => void;
 }
 
-export function LogoBarSection({ content }: Props) {
+export function LogoBarSection({ content, onUpdate }: Props) {
+  const set = <K extends keyof LogoBarContent>(key: K, value: LogoBarContent[K]) =>
+    onUpdate?.({ ...content, [key]: value });
+
+  const editableTitle = content.title ? (
+    onUpdate ? (
+      <InlineEditable value={content.title} onChange={(v) => set('title', v)} as="p" className="text-center text-sm text-muted-foreground mb-8 uppercase tracking-wider font-medium" style={{ fontFamily: 'var(--theme-font-body, inherit)' }} />
+    ) : (
+      <p className="text-center text-sm text-muted-foreground mb-8 uppercase tracking-wider font-medium" style={{ fontFamily: 'var(--theme-font-body, inherit)' }}>{content.title}</p>
+    )
+  ) : null;
+
   const renderLogo = (logo: LogoBarContent['logos'][0], i: number) => (
     <div key={i} className="flex items-center justify-center h-16 px-6">
       {logo.imageUrl ? (
@@ -24,9 +37,7 @@ export function LogoBarSection({ content }: Props) {
       return (
         <section className="py-12 px-6 overflow-hidden">
           <div className="mx-auto max-w-6xl">
-            {content.title && (
-              <p className="text-center text-sm text-muted-foreground mb-8 uppercase tracking-wider font-medium" style={{ fontFamily: 'var(--theme-font-body, inherit)' }}>{content.title}</p>
-            )}
+            {editableTitle}
             <div className="flex items-center justify-center gap-12 flex-wrap">
               {content.logos.map((logo, i) => renderLogo(logo, i))}
             </div>
@@ -48,8 +59,10 @@ export function LogoBarSection({ content }: Props) {
       return (
         <section className="py-16 px-6 bg-muted/20">
           <div className="mx-auto max-w-6xl">
-            {content.title && (
-              <p className="text-center text-sm text-muted-foreground mb-10 uppercase tracking-wider font-medium" style={{ fontFamily: 'var(--theme-font-body, inherit)' }}>{content.title}</p>
+            {editableTitle && (
+              <p className="text-center text-sm text-muted-foreground mb-10 uppercase tracking-wider font-medium" style={{ fontFamily: 'var(--theme-font-body, inherit)' }}>
+                {onUpdate ? <InlineEditable value={content.title} onChange={(v) => set('title', v)} as="span" /> : content.title}
+              </p>
             )}
             <div className={`grid gap-4 grid-cols-2 md:grid-cols-${Math.min(content.logos.length, 5)} items-center`}>
               {content.logos.map((logo, i) => (
