@@ -1,0 +1,62 @@
+import { HeroContent } from '@/types/editor';
+import { Input } from '@/components/ui/input';
+import { Label } from '@/components/ui/label';
+import { Textarea } from '@/components/ui/textarea';
+import { ImageUpload } from '@/components/editor/ImageUpload';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+
+interface Props {
+  content: HeroContent;
+  onUpdate: (content: HeroContent) => void;
+}
+
+export function HeroProperties({ content, onUpdate }: Props) {
+  const set = <K extends keyof HeroContent>(key: K, value: HeroContent[K]) =>
+    onUpdate({ ...content, [key]: value });
+
+  return (
+    <div className="space-y-4">
+      <div className="space-y-1.5">
+        <Label className="text-xs">Título</Label>
+        <Input value={content.title} onChange={(e) => set('title', e.target.value)} />
+      </div>
+
+      <div className="space-y-1.5">
+        <Label className="text-xs">Subtítulo</Label>
+        <Textarea value={content.subtitle} onChange={(e) => set('subtitle', e.target.value)} rows={3} />
+      </div>
+
+      <div className="space-y-1.5">
+        <Label className="text-xs">Texto do Botão</Label>
+        <Input value={content.ctaText} onChange={(e) => set('ctaText', e.target.value)} />
+      </div>
+
+      <div className="space-y-1.5">
+        <Label className="text-xs">Link do Botão</Label>
+        <Input value={content.ctaLink} onChange={(e) => set('ctaLink', e.target.value)} placeholder="https://..." />
+      </div>
+
+      <div className="space-y-1.5">
+        <Label className="text-xs">Variante</Label>
+        <Select value={content.variant} onValueChange={(v) => set('variant', v as HeroContent['variant'])}>
+          <SelectTrigger><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="centered">Centrado</SelectItem>
+            <SelectItem value="split">Dividido</SelectItem>
+            <SelectItem value="minimal">Minimalista</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
+
+      <div className="space-y-1.5">
+        <Label className="text-xs">Imagem</Label>
+        <ImageUpload
+          value={content.imageUrl}
+          onChange={(url) => set('imageUrl', url)}
+          placeholder="Imagem do Hero"
+          aspectRatio="4/3"
+        />
+      </div>
+    </div>
+  );
+}

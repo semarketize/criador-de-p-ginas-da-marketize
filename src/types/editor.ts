@@ -1,5 +1,12 @@
 export type SectionType = 'hero' | 'features' | 'cta' | 'testimonials' | 'faq' | 'footer';
 
+export interface SectionStyle {
+  backgroundColor?: string;
+  paddingY?: number;
+  customClass?: string;
+  anchorId?: string;
+}
+
 export interface HeroContent {
   title: string;
   subtitle: string;
@@ -20,6 +27,7 @@ export interface FeaturesContent {
   subtitle: string;
   items: FeatureItem[];
   variant: 'grid' | 'list' | 'cards';
+  columns?: number;
 }
 
 export interface CtaContent {
@@ -81,6 +89,7 @@ export interface Section {
   type: SectionType;
   content: SectionContent;
   visible: boolean;
+  style?: SectionStyle;
 }
 
 export interface PageTheme {
@@ -118,6 +127,13 @@ export const PALETTE_COLORS: Record<PageTheme['palette'], { primary: string; acc
   rose: { primary: 'hsl(350 70% 55%)', accent: 'hsl(330 60% 50%)', name: 'Rosa Moderno' },
 };
 
+export const AVAILABLE_ICONS = [
+  'Zap', 'Shield', 'TrendingUp', 'Star', 'Heart', 'Globe',
+  'Rocket', 'Target', 'Award', 'CheckCircle', 'Clock', 'Users',
+  'BarChart', 'Lock', 'Mail', 'Phone', 'MapPin', 'Settings',
+  'Lightbulb', 'Layers', 'Code', 'Database', 'Cloud', 'Cpu',
+] as const;
+
 export function createDefaultSection(type: SectionType, id: string): Section {
   const defaults: Record<SectionType, SectionContent> = {
     hero: {
@@ -136,6 +152,7 @@ export function createDefaultSection(type: SectionType, id: string): Section {
         { icon: 'TrendingUp', title: 'Eficiente', description: 'Maximize os seus resultados.' },
       ],
       variant: 'grid',
+      columns: 3,
     } as FeaturesContent,
     cta: {
       title: 'Pronto para começar?',
@@ -175,5 +192,5 @@ export function createDefaultSection(type: SectionType, id: string): Section {
     } as FooterContent,
   };
 
-  return { id, type, content: defaults[type], visible: true };
+  return { id, type, content: defaults[type], visible: true, style: {} };
 }
