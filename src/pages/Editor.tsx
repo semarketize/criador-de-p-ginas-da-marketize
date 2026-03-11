@@ -5,8 +5,9 @@ import { usePage, useUpdatePage } from '@/hooks/usePages';
 import { EditorSidebar } from '@/components/editor/EditorSidebar';
 import { EditorToolbar } from '@/components/editor/EditorToolbar';
 import { SectionRenderer } from '@/components/editor/SectionRenderer';
+import { PropertiesPanel } from '@/components/editor/PropertiesPanel';
 import { getThemeCSSVars } from '@/components/editor/ThemeSelector';
-import { Section, SectionContent, PageTheme } from '@/types/editor';
+import { Section, SectionContent, SectionStyle, PageTheme } from '@/types/editor';
 import { Loader2, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -56,6 +57,12 @@ export default function Editor() {
     );
   }, []);
 
+  const handleUpdateSectionStyle = useCallback((sectionId: string, style: SectionStyle) => {
+    setSections((prev) =>
+      prev.map((s) => (s.id === sectionId ? { ...s, style } : s))
+    );
+  }, []);
+
   const handleToggleVisibility = useCallback((sectionId: string) => {
     setSections((prev) =>
       prev.map((s) => (s.id === sectionId ? { ...s, visible: !s.visible } : s))
@@ -81,6 +88,8 @@ export default function Editor() {
     });
     setActiveSection(section.id);
   }, []);
+
+  const activeSectionData = sections.find((s) => s.id === activeSection);
 
   if (isLoading) {
     return (
@@ -161,11 +170,7 @@ export default function Editor() {
                       }`}
                       onClick={() => setActiveSection(section.id)}
                     >
-                      <SectionRenderer
-                        section={section}
-                        isEditing={activeSection === section.id}
-                        onUpdate={(content) => handleUpdateSection(section.id, content)}
-                      />
+                      <SectionRenderer section={section} />
                     </motion.div>
 
                     {/* Add section divider */}
@@ -197,6 +202,16 @@ export default function Editor() {
             </div>
           </div>
         </div>
+
+        {/* Properties Panel */}
+        {activeSectionData && (
+          <PropertiesPanel
+            section={activeSectionData}
+            onUpdateContent={(content) => handleUpdateSection(activeSectionData.id, content)}
+            onUpdateStyle={(style) => handleUpdateSectionStyle(activeSectionData.id, style)}
+            onClose={() => setActiveSection(null)}
+          />
+        )}
       </div>
     </div>
   );
