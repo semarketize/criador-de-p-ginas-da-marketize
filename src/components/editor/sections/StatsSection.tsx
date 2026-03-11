@@ -1,17 +1,46 @@
 import { StatsContent } from '@/types/editor';
+import { InlineEditable } from '../InlineEditable';
 
 interface Props {
   content: StatsContent;
+  onUpdate?: (content: StatsContent) => void;
 }
 
-export function StatsSection({ content }: Props) {
-  const renderItem = (item: StatsContent['items'][0], i: number) => (
+export function StatsSection({ content, onUpdate }: Props) {
+  const set = <K extends keyof StatsContent>(key: K, value: StatsContent[K]) =>
+    onUpdate?.({ ...content, [key]: value });
+
+  const updateItem = (index: number, field: string, value: string) => {
+    const items = [...content.items];
+    items[index] = { ...items[index], [field]: value };
+    set('items', items);
+  };
+
+  const editableTitle = onUpdate && content.title ? (
+    <InlineEditable value={content.title} onChange={(v) => set('title', v)} as="h2" className="text-3xl font-bold" style={{ fontFamily: 'var(--theme-font-display, inherit)' }} />
+  ) : content.title ? (
+    <h2 className="text-3xl font-bold" style={{ fontFamily: 'var(--theme-font-display, inherit)' }}>{content.title}</h2>
+  ) : null;
+
+  const editableSubtitle = onUpdate && content.subtitle ? (
+    <InlineEditable value={content.subtitle} onChange={(v) => set('subtitle', v)} as="p" className="mt-3 text-muted-foreground" multiline />
+  ) : content.subtitle ? (
+    <p className="mt-3 text-muted-foreground">{content.subtitle}</p>
+  ) : null;
+
+  const renderValue = (item: typeof content.items[0], i: number) =>
+    onUpdate ? <InlineEditable value={item.value} onChange={(v) => updateItem(i, 'value', v)} as="span" /> : <>{item.value}</>;
+
+  const renderLabel = (item: typeof content.items[0], i: number) =>
+    onUpdate ? <InlineEditable value={item.label} onChange={(v) => updateItem(i, 'label', v)} as="span" /> : <>{item.label}</>;
+
+  const renderItem = (item: typeof content.items[0], i: number) => (
     <div key={i} className="text-center">
       <div className="text-3xl md:text-4xl font-bold" style={{ fontFamily: 'var(--theme-font-display, inherit)' }}>
-        {item.prefix}{item.value}{item.suffix}
+        {item.prefix}{renderValue(item, i)}{item.suffix}
       </div>
       <div className="mt-2 text-sm text-muted-foreground" style={{ fontFamily: 'var(--theme-font-body, inherit)' }}>
-        {item.label}
+        {renderLabel(item, i)}
       </div>
     </div>
   );
@@ -21,19 +50,16 @@ export function StatsSection({ content }: Props) {
       return (
         <section className="py-20 px-6">
           <div className="mx-auto max-w-6xl">
-            {content.title && (
-              <div className="text-center mb-12">
-                <h2 className="text-3xl font-bold" style={{ fontFamily: 'var(--theme-font-display, inherit)' }}>{content.title}</h2>
-                {content.subtitle && <p className="mt-3 text-muted-foreground">{content.subtitle}</p>}
-              </div>
+            {(editableTitle || editableSubtitle) && (
+              <div className="text-center mb-12">{editableTitle}{editableSubtitle}</div>
             )}
             <div className={`grid gap-6 grid-cols-2 md:grid-cols-${Math.min(content.items.length, 4)}`}>
               {content.items.map((item, i) => (
                 <div key={i} className="bg-card border border-border rounded-xl p-8 text-center shadow-sm">
                   <div className="text-3xl md:text-4xl font-bold" style={{ color: 'hsl(var(--theme-primary))', fontFamily: 'var(--theme-font-display, inherit)' }}>
-                    {item.prefix}{item.value}{item.suffix}
+                    {item.prefix}{renderValue(item, i)}{item.suffix}
                   </div>
-                  <div className="mt-2 text-sm text-muted-foreground">{item.label}</div>
+                  <div className="mt-2 text-sm text-muted-foreground">{renderLabel(item, i)}</div>
                 </div>
               ))}
             </div>
@@ -45,8 +71,8 @@ export function StatsSection({ content }: Props) {
       return (
         <section className="py-20 px-6">
           <div className="mx-auto max-w-4xl text-center">
-            <h2 className="text-3xl font-bold" style={{ fontFamily: 'var(--theme-font-display, inherit)' }}>{content.title}</h2>
-            {content.subtitle && <p className="mt-3 text-muted-foreground text-lg">{content.subtitle}</p>}
+            {editableTitle}
+            {editableSubtitle && <div className="text-lg">{editableSubtitle}</div>}
             <div className="mt-12 flex flex-wrap justify-center gap-12 md:gap-20">
               {content.items.map((item, i) => renderItem(item, i))}
             </div>
@@ -59,15 +85,15 @@ export function StatsSection({ content }: Props) {
         <section className="relative py-20 px-6 overflow-hidden">
           <div className="absolute inset-0" style={{ background: 'linear-gradient(135deg, hsl(var(--theme-primary)), hsl(var(--theme-primary) / 0.7))' }} />
           <div className="relative mx-auto max-w-6xl text-center">
-            <h2 className="text-3xl font-bold" style={{ fontFamily: 'var(--theme-font-display, inherit)', color: 'hsl(var(--theme-primary-fg))' }}>{content.title}</h2>
-            {content.subtitle && <p className="mt-3 text-lg" style={{ color: 'hsl(var(--theme-primary-fg) / 0.8)' }}>{content.subtitle}</p>}
+            {editableTitle && <h2 className="text-3xl font-bold" style={{ fontFamily: 'var(--theme-font-display, inherit)', color: 'hsl(var(--theme-primary-fg))' }}>{onUpdate ? <InlineEditable value={content.title} onChange={(v) => set('title', v)} as="span" /> : content.title}</h2>}
+            {content.subtitle && <p className="mt-3 text-lg" style={{ color: 'hsl(var(--theme-primary-fg) / 0.8)' }}>{onUpdate ? <InlineEditable value={content.subtitle} onChange={(v) => set('subtitle', v)} as="span" multiline /> : content.subtitle}</p>}
             <div className={`mt-12 grid gap-8 grid-cols-2 md:grid-cols-${Math.min(content.items.length, 4)}`}>
               {content.items.map((item, i) => (
                 <div key={i} className="text-center">
                   <div className="text-3xl md:text-5xl font-bold" style={{ color: 'hsl(var(--theme-primary-fg))' }}>
-                    {item.prefix}{item.value}{item.suffix}
+                    {item.prefix}{renderValue(item, i)}{item.suffix}
                   </div>
-                  <div className="mt-2 text-sm" style={{ color: 'hsl(var(--theme-primary-fg) / 0.7)' }}>{item.label}</div>
+                  <div className="mt-2 text-sm" style={{ color: 'hsl(var(--theme-primary-fg) / 0.7)' }}>{renderLabel(item, i)}</div>
                 </div>
               ))}
             </div>
@@ -80,11 +106,8 @@ export function StatsSection({ content }: Props) {
       return (
         <section className="py-16 px-6 bg-muted/30">
           <div className="mx-auto max-w-6xl">
-            {content.title && (
-              <div className="text-center mb-12">
-                <h2 className="text-3xl font-bold" style={{ fontFamily: 'var(--theme-font-display, inherit)' }}>{content.title}</h2>
-                {content.subtitle && <p className="mt-3 text-muted-foreground">{content.subtitle}</p>}
-              </div>
+            {(editableTitle || editableSubtitle) && (
+              <div className="text-center mb-12">{editableTitle}{editableSubtitle}</div>
             )}
             <div className={`grid gap-8 grid-cols-2 md:grid-cols-${Math.min(content.items.length, 4)}`}>
               {content.items.map((item, i) => renderItem(item, i))}

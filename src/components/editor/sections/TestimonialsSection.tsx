@@ -1,8 +1,10 @@
 import { TestimonialsContent } from '@/types/editor';
 import { Quote } from 'lucide-react';
+import { InlineEditable } from '../InlineEditable';
 
 interface Props {
   content: TestimonialsContent;
+  onUpdate?: (content: TestimonialsContent) => void;
 }
 
 function Avatar({ item }: { item: { author: string; avatarUrl?: string } }) {
@@ -10,21 +12,38 @@ function Avatar({ item }: { item: { author: string; avatarUrl?: string } }) {
     return <img src={item.avatarUrl} alt={item.author} className="w-10 h-10 rounded-full object-cover" />;
   }
   return (
-    <div
-      className="w-10 h-10 rounded-full flex items-center justify-center text-sm font-medium shrink-0"
-      style={{ background: 'hsl(var(--theme-primary) / 0.1)', color: 'hsl(var(--theme-primary))' }}
-    >
+    <div className="w-10 h-10 rounded-full flex items-center justify-center text-sm font-medium shrink-0" style={{ background: 'hsl(var(--theme-primary) / 0.1)', color: 'hsl(var(--theme-primary))' }}>
       {item.author.charAt(0)}
     </div>
   );
 }
 
-export function TestimonialsSection({ content }: Props) {
-  const header = (
-    <div className="text-center mb-14">
-      <h2 className="text-3xl md:text-4xl font-bold text-foreground" style={{ fontFamily: 'var(--theme-font-display, inherit)' }}>{content.title}</h2>
-    </div>
+export function TestimonialsSection({ content, onUpdate }: Props) {
+  const set = <K extends keyof TestimonialsContent>(key: K, value: TestimonialsContent[K]) =>
+    onUpdate?.({ ...content, [key]: value });
+
+  const updateItem = (index: number, field: string, value: string) => {
+    const items = [...content.items];
+    items[index] = { ...items[index], [field]: value };
+    set('items', items);
+  };
+
+  const editableTitle = onUpdate ? (
+    <InlineEditable value={content.title} onChange={(v) => set('title', v)} as="h2" className="text-3xl md:text-4xl font-bold text-foreground" style={{ fontFamily: 'var(--theme-font-display, inherit)' }} />
+  ) : (
+    <h2 className="text-3xl md:text-4xl font-bold text-foreground" style={{ fontFamily: 'var(--theme-font-display, inherit)' }}>{content.title}</h2>
   );
+
+  const header = <div className="text-center mb-14">{editableTitle}</div>;
+
+  const renderQuote = (item: typeof content.items[0], i: number) =>
+    onUpdate ? <InlineEditable value={item.quote} onChange={(v) => updateItem(i, 'quote', v)} as="span" multiline /> : <>{item.quote}</>;
+
+  const renderAuthor = (item: typeof content.items[0], i: number) =>
+    onUpdate ? <InlineEditable value={item.author} onChange={(v) => updateItem(i, 'author', v)} as="span" /> : <>{item.author}</>;
+
+  const renderRole = (item: typeof content.items[0], i: number) =>
+    onUpdate ? <InlineEditable value={item.role} onChange={(v) => updateItem(i, 'role', v)} as="span" /> : <>{item.role}</>;
 
   switch (content.variant) {
     case 'simple':
@@ -35,12 +54,12 @@ export function TestimonialsSection({ content }: Props) {
             <div className="space-y-8">
               {content.items.map((item, i) => (
                 <div key={i} className="text-center">
-                  <p className="text-lg italic text-foreground" style={{ fontFamily: 'var(--theme-font-body, inherit)' }}>"{item.quote}"</p>
+                  <p className="text-lg italic text-foreground" style={{ fontFamily: 'var(--theme-font-body, inherit)' }}>"{renderQuote(item, i)}"</p>
                   <div className="mt-4 flex items-center justify-center gap-3">
                     <Avatar item={item} />
                     <div className="text-left">
-                      <p className="text-sm font-medium text-foreground">{item.author}</p>
-                      <p className="text-xs text-muted-foreground">{item.role}</p>
+                      <p className="text-sm font-medium text-foreground">{renderAuthor(item, i)}</p>
+                      <p className="text-xs text-muted-foreground">{renderRole(item, i)}</p>
                     </div>
                   </div>
                 </div>
@@ -59,13 +78,13 @@ export function TestimonialsSection({ content }: Props) {
               <div className="mb-10 text-center">
                 <Quote className="h-10 w-10 mx-auto mb-4" style={{ color: 'hsl(var(--theme-primary) / 0.3)' }} />
                 <p className="text-2xl md:text-3xl italic text-foreground max-w-3xl mx-auto" style={{ fontFamily: 'var(--theme-font-body, inherit)' }}>
-                  "{content.items[0].quote}"
+                  "{renderQuote(content.items[0], 0)}"
                 </p>
                 <div className="mt-6 flex items-center justify-center gap-3">
                   <Avatar item={content.items[0]} />
                   <div className="text-left">
-                    <p className="font-medium text-foreground">{content.items[0].author}</p>
-                    <p className="text-sm text-muted-foreground">{content.items[0].role}</p>
+                    <p className="font-medium text-foreground">{renderAuthor(content.items[0], 0)}</p>
+                    <p className="text-sm text-muted-foreground">{renderRole(content.items[0], 0)}</p>
                   </div>
                 </div>
               </div>
@@ -74,12 +93,12 @@ export function TestimonialsSection({ content }: Props) {
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
                 {content.items.slice(1).map((item, i) => (
                   <div key={i} className="bg-card rounded-xl p-5 border border-border/50">
-                    <p className="text-sm italic text-foreground" style={{ fontFamily: 'var(--theme-font-body, inherit)' }}>"{item.quote}"</p>
+                    <p className="text-sm italic text-foreground" style={{ fontFamily: 'var(--theme-font-body, inherit)' }}>"{renderQuote(item, i + 1)}"</p>
                     <div className="mt-3 flex items-center gap-3">
                       <Avatar item={item} />
                       <div>
-                        <p className="text-sm font-medium text-foreground">{item.author}</p>
-                        <p className="text-xs text-muted-foreground">{item.role}</p>
+                        <p className="text-sm font-medium text-foreground">{renderAuthor(item, i + 1)}</p>
+                        <p className="text-xs text-muted-foreground">{renderRole(item, i + 1)}</p>
                       </div>
                     </div>
                   </div>
@@ -98,8 +117,8 @@ export function TestimonialsSection({ content }: Props) {
             <div className="space-y-6">
               {content.items.map((item, i) => (
                 <div key={i} className="border-l-2 pl-6" style={{ borderColor: 'hsl(var(--theme-primary) / 0.3)' }}>
-                  <p className="text-foreground italic" style={{ fontFamily: 'var(--theme-font-body, inherit)' }}>"{item.quote}"</p>
-                  <p className="mt-2 text-sm text-muted-foreground">— {item.author}, {item.role}</p>
+                  <p className="text-foreground italic" style={{ fontFamily: 'var(--theme-font-body, inherit)' }}>"{renderQuote(item, i)}"</p>
+                  <p className="mt-2 text-sm text-muted-foreground">— {renderAuthor(item, i)}, {renderRole(item, i)}</p>
                 </div>
               ))}
             </div>
@@ -116,12 +135,12 @@ export function TestimonialsSection({ content }: Props) {
               {content.items.map((item, i) => (
                 <div key={i} className="bg-card rounded-xl p-5 shadow-sm border border-border/50">
                   <Quote className="h-4 w-4 mb-2" style={{ color: 'hsl(var(--theme-primary) / 0.4)' }} />
-                  <p className="text-sm text-foreground italic" style={{ fontFamily: 'var(--theme-font-body, inherit)' }}>"{item.quote}"</p>
+                  <p className="text-sm text-foreground italic" style={{ fontFamily: 'var(--theme-font-body, inherit)' }}>"{renderQuote(item, i)}"</p>
                   <div className="mt-3 flex items-center gap-2">
                     <Avatar item={item} />
                     <div>
-                      <p className="text-xs font-medium text-foreground">{item.author}</p>
-                      <p className="text-xs text-muted-foreground">{item.role}</p>
+                      <p className="text-xs font-medium text-foreground">{renderAuthor(item, i)}</p>
+                      <p className="text-xs text-muted-foreground">{renderRole(item, i)}</p>
                     </div>
                   </div>
                 </div>
@@ -141,12 +160,12 @@ export function TestimonialsSection({ content }: Props) {
               {content.items.map((item, i) => (
                 <div key={i} className="bg-card rounded-xl p-6 shadow-sm border border-border/50">
                   <Quote className="h-5 w-5 mb-3" style={{ color: 'hsl(var(--theme-primary) / 0.4)' }} />
-                  <p className="text-foreground italic" style={{ fontFamily: 'var(--theme-font-body, inherit)' }}>"{item.quote}"</p>
+                  <p className="text-foreground italic" style={{ fontFamily: 'var(--theme-font-body, inherit)' }}>"{renderQuote(item, i)}"</p>
                   <div className="mt-4 flex items-center gap-3">
                     <Avatar item={item} />
                     <div>
-                      <p className="text-sm font-medium text-foreground">{item.author}</p>
-                      <p className="text-xs text-muted-foreground">{item.role}</p>
+                      <p className="text-sm font-medium text-foreground">{renderAuthor(item, i)}</p>
+                      <p className="text-xs text-muted-foreground">{renderRole(item, i)}</p>
                     </div>
                   </div>
                 </div>
