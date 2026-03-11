@@ -5,28 +5,125 @@ interface Props {
 }
 
 export function FooterSection({ content }: Props) {
-  return (
-    <footer className="py-12 px-6 bg-foreground text-background">
-      <div className="mx-auto max-w-5xl">
-        <div className="flex flex-col md:flex-row items-start justify-between gap-8">
-          <div>
-            <h3 className="font-display text-lg font-bold">{content.companyName}</h3>
-            <p className="mt-2 text-sm opacity-70 max-w-xs">{content.description}</p>
-          </div>
-
-          <div className="flex gap-6">
-            {content.links.map((link, i) => (
-              <a key={i} href={link.url} className="text-sm opacity-70 hover:opacity-100 transition-opacity">
-                {link.label}
-              </a>
-            ))}
-          </div>
-        </div>
-
-        <div className="mt-8 pt-8 border-t border-background/10 text-center text-xs opacity-50">
-          © {new Date().getFullYear()} {content.companyName}. Todos os direitos reservados.
-        </div>
-      </div>
-    </footer>
+  const copyright = (
+    <div className="mt-8 pt-8 border-t border-background/10 text-center text-xs opacity-50">
+      © {new Date().getFullYear()} {content.companyName}. Todos os direitos reservados.
+    </div>
   );
+
+  switch (content.variant) {
+    case 'columns':
+      return (
+        <footer className="py-12 px-6 bg-foreground text-background">
+          <div className="mx-auto max-w-5xl grid grid-cols-1 md:grid-cols-3 gap-8">
+            <div>
+              <h3 className="font-display text-lg font-bold">{content.companyName}</h3>
+              <p className="mt-2 text-sm opacity-70 max-w-xs">{content.description}</p>
+            </div>
+            <div>
+              <h4 className="font-semibold text-sm mb-3 opacity-80">Links</h4>
+              <div className="flex flex-col gap-2">
+                {content.links.map((link, i) => (
+                  <a key={i} href={link.url} className="text-sm opacity-70 hover:opacity-100 transition-opacity">
+                    {link.label}
+                  </a>
+                ))}
+              </div>
+            </div>
+            <div>
+              <h4 className="font-semibold text-sm mb-3 opacity-80">Redes Sociais</h4>
+              <div className="flex flex-col gap-2">
+                {content.socialLinks.map((social, i) => (
+                  <a key={i} href={social.url} className="text-sm opacity-70 hover:opacity-100 transition-opacity">
+                    {social.platform}
+                  </a>
+                ))}
+              </div>
+            </div>
+          </div>
+          {copyright}
+        </footer>
+      );
+
+    case 'minimal':
+      return (
+        <footer className="py-8 px-6 bg-foreground text-background">
+          <div className="mx-auto max-w-5xl flex flex-col md:flex-row items-center justify-between gap-4">
+            <p className="text-sm opacity-70">© {new Date().getFullYear()} {content.companyName}</p>
+            <div className="flex gap-6">
+              {content.links.map((link, i) => (
+                <a key={i} href={link.url} className="text-sm opacity-70 hover:opacity-100 transition-opacity">
+                  {link.label}
+                </a>
+              ))}
+            </div>
+          </div>
+        </footer>
+      );
+
+    case 'centered':
+      return (
+        <footer className="py-12 px-6 bg-foreground text-background text-center">
+          <div className="mx-auto max-w-3xl">
+            <h3 className="font-display text-xl font-bold">{content.companyName}</h3>
+            <p className="mt-2 text-sm opacity-70">{content.description}</p>
+            <div className="mt-6 flex flex-wrap items-center justify-center gap-6">
+              {content.links.map((link, i) => (
+                <a key={i} href={link.url} className="text-sm opacity-70 hover:opacity-100 transition-opacity">
+                  {link.label}
+                </a>
+              ))}
+            </div>
+            {copyright}
+          </div>
+        </footer>
+      );
+
+    case 'dark-gradient':
+      return (
+        <footer className="py-12 px-6 text-white" style={{ background: 'linear-gradient(135deg, #111 0%, #1a1a2e 100%)' }}>
+          <div className="mx-auto max-w-5xl">
+            <div className="flex flex-col md:flex-row items-start justify-between gap-8">
+              <div>
+                <h3 className="font-display text-lg font-bold">{content.companyName}</h3>
+                <p className="mt-2 text-sm opacity-60 max-w-xs">{content.description}</p>
+              </div>
+              <div className="flex gap-6">
+                {content.links.map((link, i) => (
+                  <a key={i} href={link.url} className="text-sm opacity-60 hover:opacity-100 transition-opacity">
+                    {link.label}
+                  </a>
+                ))}
+              </div>
+            </div>
+            <div className="mt-8 pt-8 border-t border-white/10 text-center text-xs opacity-40">
+              © {new Date().getFullYear()} {content.companyName}. Todos os direitos reservados.
+            </div>
+          </div>
+        </footer>
+      );
+
+    case 'simple':
+    default:
+      return (
+        <footer className="py-12 px-6 bg-foreground text-background">
+          <div className="mx-auto max-w-5xl">
+            <div className="flex flex-col md:flex-row items-start justify-between gap-8">
+              <div>
+                <h3 className="font-display text-lg font-bold">{content.companyName}</h3>
+                <p className="mt-2 text-sm opacity-70 max-w-xs">{content.description}</p>
+              </div>
+              <div className="flex gap-6">
+                {content.links.map((link, i) => (
+                  <a key={i} href={link.url} className="text-sm opacity-70 hover:opacity-100 transition-opacity">
+                    {link.label}
+                  </a>
+                ))}
+              </div>
+            </div>
+            {copyright}
+          </div>
+        </footer>
+      );
+  }
 }

@@ -73,7 +73,7 @@ export interface FooterContent {
   description: string;
   links: FooterLink[];
   socialLinks: { platform: string; url: string }[];
-  variant: 'simple' | 'columns' | 'minimal';
+  variant: 'simple' | 'columns' | 'minimal' | 'centered' | 'dark-gradient';
 }
 
 export type SectionContent =
