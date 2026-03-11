@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { ArrowLeft, Monitor, Smartphone, Save, Globe, Loader2 } from 'lucide-react';
+import { ArrowLeft, Monitor, Smartphone, Save, Globe, Loader2, Download } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { ThemeSelector } from './ThemeSelector';
 import { PageTheme } from '@/types/editor';
@@ -12,6 +12,7 @@ interface Props {
   onViewModeChange: (mode: 'desktop' | 'mobile') => void;
   onSave: () => void;
   onPublish: () => void;
+  onExport: () => void;
   isSaving: boolean;
   isPublished: boolean;
   theme: PageTheme;
@@ -25,6 +26,7 @@ export function EditorToolbar({
   onViewModeChange,
   onSave,
   onPublish,
+  onExport,
   isSaving,
   isPublished,
   theme,
@@ -79,6 +81,17 @@ export function EditorToolbar({
       >
         {isSaving ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Save className="h-3.5 w-3.5" />}
         Guardar
+      </Button>
+
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={onExport}
+        className="h-8 gap-1.5 text-xs"
+        style={{ borderRadius: 'var(--pf-radius-ui)' }}
+      >
+        <Download className="h-3.5 w-3.5" />
+        Exportar
       </Button>
 
       <Button
