@@ -3,7 +3,7 @@ import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragEndEvent } from '@dnd-kit/core';
 import { SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy, arrayMove } from '@dnd-kit/sortable';
-import { GripVertical, Eye, EyeOff, Trash2, Plus } from 'lucide-react';
+import { GripVertical, Eye, EyeOff, Trash2, Plus, Copy } from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { nanoid } from 'nanoid';
@@ -15,9 +15,10 @@ interface SortableItemProps {
   onClick: () => void;
   onToggleVisibility: () => void;
   onDelete: () => void;
+  onDuplicate: () => void;
 }
 
-function SortableItem({ section, isActive, onClick, onToggleVisibility, onDelete }: SortableItemProps) {
+function SortableItem({ section, isActive, onClick, onToggleVisibility, onDelete, onDuplicate }: SortableItemProps) {
   const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id: section.id });
 
   const style = {
@@ -38,6 +39,13 @@ function SortableItem({ section, isActive, onClick, onToggleVisibility, onDelete
         <GripVertical className="h-3.5 w-3.5" />
       </button>
       <span className="flex-1 truncate text-xs font-medium">{SECTION_LABELS[section.type]}</span>
+      <button
+        onClick={(e) => { e.stopPropagation(); onDuplicate(); }}
+        className="opacity-0 group-hover:opacity-100 p-0.5 text-muted-foreground hover:text-foreground transition-opacity"
+        title="Duplicar"
+      >
+        <Copy className="h-3 w-3" />
+      </button>
       <button
         onClick={(e) => { e.stopPropagation(); onToggleVisibility(); }}
         className="opacity-0 group-hover:opacity-100 p-0.5 text-muted-foreground hover:text-foreground transition-opacity"
@@ -62,11 +70,12 @@ interface Props {
   onToggleVisibility: (id: string) => void;
   onDelete: (id: string) => void;
   onAdd: (section: Section) => void;
+  onDuplicate: (id: string) => void;
 }
 
-const SECTION_TYPES: SectionType[] = ['hero', 'features', 'cta', 'testimonials', 'faq', 'footer'];
+const SECTION_TYPES: SectionType[] = ['hero', 'features', 'cta', 'testimonials', 'faq', 'footer', 'pricing', 'contact', 'stats', 'logobar'];
 
-export function EditorSidebar({ sections, activeId, onSelectSection, onReorder, onToggleVisibility, onDelete, onAdd }: Props) {
+export function EditorSidebar({ sections, activeId, onSelectSection, onReorder, onToggleVisibility, onDelete, onAdd, onDuplicate }: Props) {
   const [addOpen, setAddOpen] = useState(false);
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
@@ -122,6 +131,7 @@ export function EditorSidebar({ sections, activeId, onSelectSection, onReorder, 
                 onClick={() => onSelectSection(section.id)}
                 onToggleVisibility={() => onToggleVisibility(section.id)}
                 onDelete={() => onDelete(section.id)}
+                onDuplicate={() => onDuplicate(section.id)}
               />
             ))}
           </SortableContext>

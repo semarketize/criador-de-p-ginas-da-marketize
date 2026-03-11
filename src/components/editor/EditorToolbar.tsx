@@ -1,6 +1,6 @@
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { ArrowLeft, Monitor, Smartphone, Save, Globe, Loader2, Download } from 'lucide-react';
+import { ArrowLeft, Monitor, Smartphone, Save, Globe, Loader2, Download, Check, CloudOff } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { ThemeSelector } from './ThemeSelector';
 import { PageTheme } from '@/types/editor';
@@ -17,6 +17,7 @@ interface Props {
   isPublished: boolean;
   theme: PageTheme;
   onThemeChange: (theme: PageTheme) => void;
+  autoSaveStatus?: 'saved' | 'saving' | 'unsaved';
 }
 
 export function EditorToolbar({
@@ -31,6 +32,7 @@ export function EditorToolbar({
   isPublished,
   theme,
   onThemeChange,
+  autoSaveStatus = 'saved',
 }: Props) {
   const navigate = useNavigate();
 
@@ -48,6 +50,13 @@ export function EditorToolbar({
         className="h-8 w-48 text-sm border-none bg-transparent focus-visible:ring-1 font-medium"
         style={{ borderRadius: 'var(--pf-radius-ui)' }}
       />
+
+      {/* Autosave indicator */}
+      <div className="flex items-center gap-1 text-xs text-muted-foreground">
+        {autoSaveStatus === 'saved' && <><Check className="h-3 w-3 text-green-500" /><span>Guardado</span></>}
+        {autoSaveStatus === 'saving' && <><Loader2 className="h-3 w-3 animate-spin" /><span>A guardar...</span></>}
+        {autoSaveStatus === 'unsaved' && <><CloudOff className="h-3 w-3" /><span>Não guardado</span></>}
+      </div>
 
       <div className="flex-1" />
 
