@@ -23,6 +23,7 @@ export default function Editor() {
 
   const [sections, setSections] = useState<Section[]>([]);
   const [title, setTitle] = useState('');
+  const [theme, setTheme] = useState<PageTheme>({ palette: 'slate', fonts: 'modern' });
   const [activeSection, setActiveSection] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<'desktop' | 'mobile'>('desktop');
   const initialized = useRef(false);
