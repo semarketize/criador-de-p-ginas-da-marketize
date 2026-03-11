@@ -126,7 +126,7 @@ export default function Editor() {
         {/* Canvas */}
         <div className="flex-1 overflow-y-auto bg-muted/20">
           <div className={`mx-auto transition-all duration-300 ${viewMode === 'mobile' ? 'max-w-[375px]' : 'max-w-full'}`}>
-            <div className={`min-h-full bg-card ${viewMode === 'mobile' ? 'shadow-[var(--pf-shadow-lg)] my-6 rounded-2xl overflow-hidden' : ''}`}>
+            <div className={`min-h-full bg-card ${viewMode === 'mobile' ? 'shadow-[var(--pf-shadow-lg)] my-6 rounded-2xl overflow-hidden' : ''}`} style={getThemeCSSVars(theme)}>
               {sections.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-32 text-center">
                   <p className="text-muted-foreground mb-4">Adicione a primeira secção</p>
