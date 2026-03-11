@@ -58,6 +58,8 @@ export function FaqProperties({ content, onUpdate }: Props) {
           <SelectContent>
             <SelectItem value="accordion">Acordeão</SelectItem>
             <SelectItem value="two-column">Duas Colunas</SelectItem>
+            <SelectItem value="cards">Cartões</SelectItem>
+            <SelectItem value="minimal">Minimalista</SelectItem>
           </SelectContent>
         </Select>
       </div>

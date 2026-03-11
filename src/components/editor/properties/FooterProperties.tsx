@@ -4,6 +4,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Plus, Trash2 } from 'lucide-react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 
 interface Props {
   content: FooterContent;
@@ -40,6 +41,20 @@ export function FooterProperties({ content, onUpdate }: Props) {
       <div className="space-y-1.5">
         <Label className="text-xs">Descrição</Label>
         <Textarea value={content.description} onChange={(e) => set('description', e.target.value)} rows={2} />
+      </div>
+
+      <div className="space-y-1.5">
+        <Label className="text-xs">Variante</Label>
+        <Select value={content.variant} onValueChange={(v) => set('variant', v as FooterContent['variant'])}>
+          <SelectTrigger><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="simple">Simples</SelectItem>
+            <SelectItem value="columns">Colunas</SelectItem>
+            <SelectItem value="minimal">Minimalista</SelectItem>
+            <SelectItem value="centered">Centrado</SelectItem>
+            <SelectItem value="dark-gradient">Gradiente Escuro</SelectItem>
+          </SelectContent>
+        </Select>
       </div>
 
       {/* Links */}

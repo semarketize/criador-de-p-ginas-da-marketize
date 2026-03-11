@@ -44,6 +44,9 @@ export function HeroProperties({ content, onUpdate }: Props) {
             <SelectItem value="centered">Centrado</SelectItem>
             <SelectItem value="split">Dividido</SelectItem>
             <SelectItem value="minimal">Minimalista</SelectItem>
+            <SelectItem value="gradient">Gradiente</SelectItem>
+            <SelectItem value="full-image">Imagem de Fundo</SelectItem>
+            <SelectItem value="video-bg">Fundo Escuro</SelectItem>
           </SelectContent>
         </Select>
       </div>
