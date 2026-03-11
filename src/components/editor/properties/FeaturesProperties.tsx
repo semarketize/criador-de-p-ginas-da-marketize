@@ -4,11 +4,12 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Plus, Trash2, GripVertical } from 'lucide-react';
+import { Plus, Trash2 } from 'lucide-react';
 import { icons } from 'lucide-react';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { ChevronDown } from 'lucide-react';
 import { useState } from 'react';
+import { IconPicker } from '../IconPicker';
 
 interface Props {
   content: FeaturesContent;
@@ -124,27 +125,7 @@ export function FeaturesProperties({ content, onUpdate }: Props) {
                 <div className="px-3 pb-3 space-y-2 border-t border-border pt-2">
                   <div className="space-y-1">
                     <Label className="text-xs">Ícone</Label>
-                    <Select value={item.icon} onValueChange={(v) => updateItem(i, { icon: v })}>
-                      <SelectTrigger className="h-8">
-                        <div className="flex items-center gap-2">
-                          {renderIconPreview(item.icon)}
-                          <span className="text-xs">{item.icon}</span>
-                        </div>
-                      </SelectTrigger>
-                      <SelectContent className="max-h-[200px]">
-                        {AVAILABLE_ICONS.map((name) => {
-                          const Icon = (icons as any)[name];
-                          return (
-                            <SelectItem key={name} value={name}>
-                              <div className="flex items-center gap-2">
-                                {Icon && <Icon className="h-4 w-4" />}
-                                <span>{name}</span>
-                              </div>
-                            </SelectItem>
-                          );
-                        })}
-                      </SelectContent>
-                    </Select>
+                    <IconPicker value={item.icon} onChange={(v) => updateItem(i, { icon: v })} />
                   </div>
                   <div className="space-y-1">
                     <Label className="text-xs">Título</Label>
