@@ -26,6 +26,7 @@ export function EditorToolbar({
   onViewModeChange,
   onSave,
   onPublish,
+  onExport,
   isSaving,
   isPublished,
   theme,
