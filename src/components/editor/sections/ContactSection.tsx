@@ -1,0 +1,95 @@
+import { ContactContent } from '@/types/editor';
+import { Mail, Send } from 'lucide-react';
+
+interface Props {
+  content: ContactContent;
+}
+
+export function ContactSection({ content }: Props) {
+  const renderFields = () => (
+    <div className="space-y-4">
+      {content.fields.map((field, i) => (
+        <div key={i}>
+          <label className="block text-sm font-medium mb-1.5" style={{ fontFamily: 'var(--theme-font-body, inherit)' }}>
+            {field.label} {field.required && <span style={{ color: 'hsl(var(--theme-primary))' }}>*</span>}
+          </label>
+          {field.type === 'textarea' ? (
+            <textarea className="w-full px-4 py-3 border border-border rounded-lg bg-background text-sm resize-none focus:outline-none focus:ring-2 focus:ring-primary/20" rows={4} placeholder={field.label} />
+          ) : (
+            <input type={field.type} className="w-full px-4 py-3 border border-border rounded-lg bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/20" placeholder={field.label} />
+          )}
+        </div>
+      ))}
+      <button className="inline-flex items-center justify-center gap-2 h-11 px-8 text-sm font-medium rounded-lg transition-colors hover:opacity-90 w-full" style={{ background: 'hsl(var(--theme-primary))', color: 'hsl(var(--theme-primary-fg))' }}>
+        <Send className="h-4 w-4" />
+        {content.buttonText}
+      </button>
+    </div>
+  );
+
+  switch (content.variant) {
+    case 'split':
+      return (
+        <section className="py-20 px-6">
+          <div className="mx-auto max-w-6xl grid grid-cols-1 md:grid-cols-2 gap-16 items-start">
+            <div>
+              <h2 className="text-3xl md:text-4xl font-bold" style={{ fontFamily: 'var(--theme-font-display, inherit)' }}>{content.title}</h2>
+              <p className="mt-4 text-muted-foreground text-lg" style={{ fontFamily: 'var(--theme-font-body, inherit)' }}>{content.subtitle}</p>
+              <div className="mt-8 space-y-4">
+                <div className="flex items-center gap-3 text-sm text-muted-foreground">
+                  <Mail className="h-5 w-5" style={{ color: 'hsl(var(--theme-primary))' }} />
+                  <span>info@exemplo.com</span>
+                </div>
+              </div>
+            </div>
+            <div className="bg-card border border-border rounded-xl p-8 shadow-sm">
+              {renderFields()}
+            </div>
+          </div>
+        </section>
+      );
+
+    case 'card':
+      return (
+        <section className="py-20 px-6">
+          <div className="mx-auto max-w-lg">
+            <div className="bg-card border border-border rounded-2xl p-10 shadow-lg">
+              <div className="text-center mb-8">
+                <div className="w-12 h-12 mx-auto rounded-full flex items-center justify-center mb-4" style={{ background: 'hsl(var(--theme-primary) / 0.1)' }}>
+                  <Mail className="h-6 w-6" style={{ color: 'hsl(var(--theme-primary))' }} />
+                </div>
+                <h2 className="text-2xl font-bold" style={{ fontFamily: 'var(--theme-font-display, inherit)' }}>{content.title}</h2>
+                <p className="mt-2 text-muted-foreground text-sm" style={{ fontFamily: 'var(--theme-font-body, inherit)' }}>{content.subtitle}</p>
+              </div>
+              {renderFields()}
+            </div>
+          </div>
+        </section>
+      );
+
+    case 'minimal':
+      return (
+        <section className="py-16 px-6">
+          <div className="mx-auto max-w-md">
+            <h2 className="text-2xl font-bold text-center" style={{ fontFamily: 'var(--theme-font-display, inherit)' }}>{content.title}</h2>
+            <p className="mt-2 text-muted-foreground text-center text-sm">{content.subtitle}</p>
+            <div className="mt-8">{renderFields()}</div>
+          </div>
+        </section>
+      );
+
+    case 'simple':
+    default:
+      return (
+        <section className="py-20 px-6">
+          <div className="mx-auto max-w-2xl">
+            <div className="text-center mb-10">
+              <h2 className="text-3xl md:text-4xl font-bold" style={{ fontFamily: 'var(--theme-font-display, inherit)' }}>{content.title}</h2>
+              <p className="mt-4 text-muted-foreground text-lg" style={{ fontFamily: 'var(--theme-font-body, inherit)' }}>{content.subtitle}</p>
+            </div>
+            {renderFields()}
+          </div>
+        </section>
+      );
+  }
+}
