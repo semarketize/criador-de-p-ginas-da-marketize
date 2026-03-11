@@ -84,6 +84,17 @@ export function EditorToolbar({
       </Button>
 
       <Button
+        variant="outline"
+        size="sm"
+        onClick={onExport}
+        className="h-8 gap-1.5 text-xs"
+        style={{ borderRadius: 'var(--pf-radius-ui)' }}
+      >
+        <Download className="h-3.5 w-3.5" />
+        Exportar
+      </Button>
+
+      <Button
         size="sm"
         onClick={onPublish}
         className="h-8 gap-1.5 text-xs"
