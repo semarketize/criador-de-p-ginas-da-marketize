@@ -48,7 +48,7 @@ export interface TestimonialItem {
 export interface TestimonialsContent {
   title: string;
   items: TestimonialItem[];
-  variant: 'cards' | 'carousel' | 'simple';
+  variant: 'cards' | 'carousel' | 'simple' | 'large-quote' | 'minimal' | 'grid';
 }
 
 export interface FaqItem {
