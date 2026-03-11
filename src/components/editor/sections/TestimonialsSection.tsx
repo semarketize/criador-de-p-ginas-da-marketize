@@ -1,5 +1,6 @@
 import { TestimonialsContent } from '@/types/editor';
 import { Quote } from 'lucide-react';
+import { ImageUpload } from '@/components/editor/ImageUpload';
 
 interface Props {
   content: TestimonialsContent;
@@ -52,12 +53,25 @@ export function TestimonialsSection({ content, isEditing, onUpdate }: Props) {
                 <p className="text-foreground italic" style={{ fontFamily: 'var(--theme-font-body, inherit)' }}>"{item.quote}"</p>
               )}
               <div className="mt-4 flex items-center gap-3">
-                <div
-                  className="w-10 h-10 rounded-full flex items-center justify-center text-sm font-medium"
-                  style={{ background: 'hsl(var(--theme-primary) / 0.1)', color: 'hsl(var(--theme-primary))' }}
-                >
-                  {item.author.charAt(0)}
-                </div>
+                {/* Avatar: upload or initial */}
+                {isEditing ? (
+                  <ImageUpload
+                    value={item.avatarUrl}
+                    onChange={(url) => updateItem(i, 'avatarUrl', url)}
+                    className="w-10 h-10 shrink-0 !border-none"
+                    aspectRatio="1/1"
+                    placeholder=""
+                  />
+                ) : item.avatarUrl ? (
+                  <img src={item.avatarUrl} alt={item.author} className="w-10 h-10 rounded-full object-cover" />
+                ) : (
+                  <div
+                    className="w-10 h-10 rounded-full flex items-center justify-center text-sm font-medium shrink-0"
+                    style={{ background: 'hsl(var(--theme-primary) / 0.1)', color: 'hsl(var(--theme-primary))' }}
+                  >
+                    {item.author.charAt(0)}
+                  </div>
+                )}
                 <div>
                   {isEditing ? (
                     <>

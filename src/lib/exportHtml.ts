@@ -36,13 +36,22 @@ const SVG_ICONS: Record<string, string> = {
 };
 
 function renderHero(c: HeroContent, t: ThemeVars): string {
-  return `<section style="padding:5rem 1.5rem;text-align:center;">
-  <div style="max-width:56rem;margin:0 auto;">
-    <h1 style="font-family:${t.fontDisplay};font-size:3rem;font-weight:700;line-height:1.1;margin:0;">${esc(c.title)}</h1>
-    <p style="font-family:${t.fontBody};font-size:1.25rem;color:#6b7280;margin-top:1.5rem;max-width:42rem;margin-left:auto;margin-right:auto;">${esc(c.subtitle)}</p>
-    <div style="margin-top:2.5rem;">
-      <a href="${esc(c.ctaLink)}" style="display:inline-block;padding:0.75rem 2rem;background:${t.primary};color:${t.primaryFg};font-family:${t.fontBody};font-weight:500;border-radius:0.5rem;text-decoration:none;font-size:1rem;">${esc(c.ctaText)}</a>
+  const imageHtml = c.imageUrl
+    ? `<div style="flex:1;min-width:300px;"><img src="${esc(c.imageUrl)}" alt="" style="width:100%;border-radius:0.75rem;object-fit:cover;aspect-ratio:4/3;" /></div>`
+    : '';
+  const layout = c.imageUrl ? 'display:flex;flex-wrap:wrap;gap:3rem;align-items:center;' : '';
+  const textAlign = c.imageUrl ? '' : 'text-align:center;';
+
+  return `<section style="padding:5rem 1.5rem;">
+  <div style="max-width:72rem;margin:0 auto;${layout}">
+    <div style="flex:1;min-width:300px;${textAlign}">
+      <h1 style="font-family:${t.fontDisplay};font-size:3rem;font-weight:700;line-height:1.1;margin:0;">${esc(c.title)}</h1>
+      <p style="font-family:${t.fontBody};font-size:1.25rem;color:#6b7280;margin-top:1.5rem;${c.imageUrl ? '' : 'max-width:42rem;margin-left:auto;margin-right:auto;'}">${esc(c.subtitle)}</p>
+      <div style="margin-top:2.5rem;">
+        <a href="${esc(c.ctaLink)}" style="display:inline-block;padding:0.75rem 2rem;background:${t.primary};color:${t.primaryFg};font-family:${t.fontBody};font-weight:500;border-radius:0.5rem;text-decoration:none;font-size:1rem;">${esc(c.ctaText)}</a>
+      </div>
     </div>
+    ${imageHtml}
   </div>
 </section>`;
 }
