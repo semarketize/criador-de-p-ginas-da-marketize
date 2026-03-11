@@ -13,7 +13,7 @@ export interface HeroContent {
   ctaText: string;
   ctaLink: string;
   imageUrl?: string;
-  variant: 'centered' | 'split' | 'minimal';
+  variant: 'centered' | 'split' | 'minimal' | 'gradient' | 'full-image' | 'video-bg';
 }
 
 export interface FeatureItem {
