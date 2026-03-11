@@ -4,7 +4,8 @@ import { usePage, useUpdatePage } from '@/hooks/usePages';
 import { EditorSidebar } from '@/components/editor/EditorSidebar';
 import { EditorToolbar } from '@/components/editor/EditorToolbar';
 import { SectionRenderer } from '@/components/editor/SectionRenderer';
-import { Section, SectionContent } from '@/types/editor';
+import { getThemeCSSVars } from '@/components/editor/ThemeSelector';
+import { Section, SectionContent, PageTheme } from '@/types/editor';
 import { Loader2, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -22,6 +23,7 @@ export default function Editor() {
 
   const [sections, setSections] = useState<Section[]>([]);
   const [title, setTitle] = useState('');
+  const [theme, setTheme] = useState<PageTheme>({ palette: 'slate', fonts: 'modern' });
   const [activeSection, setActiveSection] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<'desktop' | 'mobile'>('desktop');
   const initialized = useRef(false);
@@ -30,21 +32,22 @@ export default function Editor() {
     if (page && !initialized.current) {
       setSections(page.content);
       setTitle(page.title);
+      setTheme(page.theme);
       initialized.current = true;
     }
   }, [page]);
 
   const handleSave = useCallback(async () => {
     if (!id) return;
-    await updatePage.mutateAsync({ id, title, content: sections });
+    await updatePage.mutateAsync({ id, title, content: sections, theme });
     toast.success('Página guardada!');
-  }, [id, title, sections, updatePage]);
+  }, [id, title, sections, theme, updatePage]);
 
   const handlePublish = useCallback(async () => {
     if (!id) return;
-    await updatePage.mutateAsync({ id, title, content: sections, status: 'published' });
+    await updatePage.mutateAsync({ id, title, content: sections, theme, status: 'published' });
     toast.success('Página publicada!');
-  }, [id, title, sections, updatePage]);
+  }, [id, title, sections, theme, updatePage]);
 
   const handleUpdateSection = useCallback((sectionId: string, content: SectionContent) => {
     setSections((prev) =>
@@ -105,6 +108,8 @@ export default function Editor() {
         onPublish={handlePublish}
         isSaving={updatePage.isPending}
         isPublished={page.status === 'published'}
+        theme={theme}
+        onThemeChange={setTheme}
       />
 
       <div className="flex flex-1 overflow-hidden">
@@ -121,7 +126,7 @@ export default function Editor() {
         {/* Canvas */}
         <div className="flex-1 overflow-y-auto bg-muted/20">
           <div className={`mx-auto transition-all duration-300 ${viewMode === 'mobile' ? 'max-w-[375px]' : 'max-w-full'}`}>
-            <div className={`min-h-full bg-card ${viewMode === 'mobile' ? 'shadow-[var(--pf-shadow-lg)] my-6 rounded-2xl overflow-hidden' : ''}`}>
+            <div className={`min-h-full bg-card ${viewMode === 'mobile' ? 'shadow-[var(--pf-shadow-lg)] my-6 rounded-2xl overflow-hidden' : ''}`} style={getThemeCSSVars(theme)}>
               {sections.length === 0 ? (
                 <div className="flex flex-col items-center justify-center py-32 text-center">
                   <p className="text-muted-foreground mb-4">Adicione a primeira secção</p>

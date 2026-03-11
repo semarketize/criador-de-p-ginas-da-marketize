@@ -18,13 +18,17 @@ export function HeroSection({ content, isEditing, onUpdate }: Props) {
           <h1
             contentEditable
             suppressContentEditableWarning
-            className="font-display text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-foreground leading-tight outline-none focus:ring-2 focus:ring-primary/20 rounded-lg px-2"
+            className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight leading-tight outline-none focus:ring-2 focus:ring-primary/20 rounded-lg px-2"
+            style={{ fontFamily: 'var(--theme-font-display, inherit)', color: 'hsl(var(--theme-primary, var(--foreground)))' }}
             onBlur={(e) => handleTextChange('title', e.currentTarget.textContent || '')}
           >
             {content.title}
           </h1>
         ) : (
-          <h1 className="font-display text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight text-foreground leading-tight">
+          <h1
+            className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight leading-tight"
+            style={{ fontFamily: 'var(--theme-font-display, inherit)' }}
+          >
             {content.title}
           </h1>
         )}
@@ -34,12 +38,13 @@ export function HeroSection({ content, isEditing, onUpdate }: Props) {
             contentEditable
             suppressContentEditableWarning
             className="mt-6 text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto outline-none focus:ring-2 focus:ring-primary/20 rounded-lg px-2"
+            style={{ fontFamily: 'var(--theme-font-body, inherit)' }}
             onBlur={(e) => handleTextChange('subtitle', e.currentTarget.textContent || '')}
           >
             {content.subtitle}
           </p>
         ) : (
-          <p className="mt-6 text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto">
+          <p className="mt-6 text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto" style={{ fontFamily: 'var(--theme-font-body, inherit)' }}>
             {content.subtitle}
           </p>
         )}
@@ -47,7 +52,8 @@ export function HeroSection({ content, isEditing, onUpdate }: Props) {
         <div className="mt-10">
           {isEditing ? (
             <button
-              className="inline-flex items-center justify-center h-12 px-8 text-base font-medium rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+              className="inline-flex items-center justify-center h-12 px-8 text-base font-medium rounded-lg transition-colors"
+              style={{ background: 'hsl(var(--theme-primary))', color: 'hsl(var(--theme-primary-fg))', fontFamily: 'var(--theme-font-body, inherit)' }}
               contentEditable
               suppressContentEditableWarning
               onBlur={(e) => handleTextChange('ctaText', e.currentTarget.textContent || '')}
@@ -57,7 +63,8 @@ export function HeroSection({ content, isEditing, onUpdate }: Props) {
           ) : (
             <a
               href={content.ctaLink}
-              className="inline-flex items-center justify-center h-12 px-8 text-base font-medium rounded-lg bg-primary text-primary-foreground hover:bg-primary/90 transition-colors"
+              className="inline-flex items-center justify-center h-12 px-8 text-base font-medium rounded-lg transition-colors hover:opacity-90"
+              style={{ background: 'hsl(var(--theme-primary))', color: 'hsl(var(--theme-primary-fg))', fontFamily: 'var(--theme-font-body, inherit)' }}
             >
               {content.ctaText}
             </a>
