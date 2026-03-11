@@ -5,9 +5,11 @@ import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Textarea } from '@/components/ui/textarea';
 import { useCreatePage } from '@/hooks/usePages';
-import { createDefaultSection, Section } from '@/types/editor';
+import { createDefaultSection, Section, PageTheme } from '@/types/editor';
+import { supabase } from '@/integrations/supabase/client';
 import { nanoid } from 'nanoid';
-import { Bot, LayoutTemplate, Hammer, ArrowLeft, Loader2 } from 'lucide-react';
+import { Bot, LayoutTemplate, Hammer, ArrowLeft, Loader2, Sparkles } from 'lucide-react';
+import { toast } from 'sonner';
 
 interface Props {
   open: boolean;
@@ -37,12 +39,21 @@ const TEMPLATES = [
   },
 ];
 
+const AI_STEPS = [
+  'A analisar o seu negócio...',
+  'A gerar copy persuasiva...',
+  'A escolher as melhores secções...',
+  'A montar a sua página...',
+];
+
 type Step = 'choose' | 'ai' | 'template' | 'blank';
 
 export function NewPageDialog({ open, onOpenChange }: Props) {
   const [step, setStep] = useState<Step>('choose');
   const [title, setTitle] = useState('');
   const [aiPrompt, setAiPrompt] = useState('');
+  const [aiGenerating, setAiGenerating] = useState(false);
+  const [aiStep, setAiStep] = useState(0);
   const createPage = useCreatePage();
   const navigate = useNavigate();
 
@@ -50,9 +61,12 @@ export function NewPageDialog({ open, onOpenChange }: Props) {
     setStep('choose');
     setTitle('');
     setAiPrompt('');
+    setAiGenerating(false);
+    setAiStep(0);
   };
 
   const handleClose = (val: boolean) => {
+    if (aiGenerating) return; // prevent closing while generating
     if (!val) reset();
     onOpenChange(val);
   };
@@ -81,16 +95,65 @@ export function NewPageDialog({ open, onOpenChange }: Props) {
   };
 
   const handleCreateWithAI = async () => {
-    // For now, create with default sections — AI generation will be added later
-    const sections: Section[] = ['hero', 'features', 'cta', 'testimonials', 'faq', 'footer'].map(
-      (type) => createDefaultSection(type as any, nanoid(8))
-    );
-    const result = await createPage.mutateAsync({
-      title: title || 'Página gerada por IA',
-      content: sections,
-    });
-    handleClose(false);
-    navigate(`/editor/${result.id}`);
+    if (!aiPrompt.trim()) {
+      toast.error('Descreva o seu negócio para a IA poder gerar a página.');
+      return;
+    }
+
+    setAiGenerating(true);
+    setAiStep(0);
+
+    // Animate through steps
+    const stepInterval = setInterval(() => {
+      setAiStep((prev) => Math.min(prev + 1, AI_STEPS.length - 1));
+    }, 2000);
+
+    try {
+      const { data, error } = await supabase.functions.invoke('generate-page', {
+        body: { prompt: aiPrompt },
+      });
+
+      clearInterval(stepInterval);
+
+      if (error) {
+        throw new Error(error.message || 'Erro ao gerar página');
+      }
+
+      if (data?.error) {
+        throw new Error(data.error);
+      }
+
+      // Parse AI response into sections
+      const aiSections: Section[] = (data.sections || []).map((s: any) => ({
+        id: nanoid(8),
+        type: s.type,
+        content: s.content,
+        visible: true,
+      }));
+
+      const aiTheme: PageTheme = data.theme || { palette: 'slate', fonts: 'modern' };
+
+      if (aiSections.length === 0) {
+        throw new Error('A IA não gerou secções válidas');
+      }
+
+      const result = await createPage.mutateAsync({
+        title: title || data.title || 'Página gerada por IA',
+        content: aiSections,
+        theme: aiTheme,
+      });
+
+      reset();
+      onOpenChange(false);
+      navigate(`/editor/${result.id}`);
+      toast.success('Página gerada com sucesso pela IA! 🎉');
+    } catch (err: any) {
+      clearInterval(stepInterval);
+      console.error('AI generation error:', err);
+      toast.error(err.message || 'Erro ao gerar página com IA');
+    } finally {
+      setAiGenerating(false);
+    }
   };
 
   return (
@@ -99,13 +162,14 @@ export function NewPageDialog({ open, onOpenChange }: Props) {
         <DialogHeader>
           <DialogTitle className="font-display">
             {step === 'choose' && 'Nova Página'}
-            {step === 'ai' && 'Descrever à IA'}
+            {step === 'ai' && (aiGenerating ? 'A gerar a sua página...' : 'Descrever à IA')}
             {step === 'template' && 'Escolher Template'}
             {step === 'blank' && 'Construir do Zero'}
           </DialogTitle>
           <DialogDescription>
             {step === 'choose' && 'Como pretende criar a sua página?'}
-            {step === 'ai' && 'Descreva o seu negócio e a IA cria a página por si'}
+            {step === 'ai' && !aiGenerating && 'Descreva o seu negócio e a IA cria a página por si'}
+            {step === 'ai' && aiGenerating && AI_STEPS[aiStep]}
             {step === 'template' && 'Escolha um template profissional para começar'}
             {step === 'blank' && 'Comece com uma secção Hero vazia'}
           </DialogDescription>
@@ -123,7 +187,7 @@ export function NewPageDialog({ open, onOpenChange }: Props) {
               <div>
                 <p className="font-medium text-sm text-foreground">Descrever à IA</p>
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  Descreva o que precisa e a IA cria tudo — copy, secções e imagens
+                  Descreva o que precisa e a IA cria tudo — copy, secções e estrutura
                 </p>
               </div>
             </button>
@@ -162,31 +226,63 @@ export function NewPageDialog({ open, onOpenChange }: Props) {
 
         {step === 'ai' && (
           <div className="space-y-4 py-2">
-            <Button variant="ghost" size="sm" onClick={() => setStep('choose')} className="gap-1 -ml-2">
-              <ArrowLeft className="h-3.5 w-3.5" /> Voltar
-            </Button>
-            <Input
-              placeholder="Nome da página (opcional)"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              style={{ borderRadius: 'var(--pf-radius-ui)' }}
-            />
-            <Textarea
-              placeholder="Ex: Sou dentista em Lisboa e quero uma página para atrair novos pacientes. Ofereço limpezas, branqueamentos e implantes."
-              value={aiPrompt}
-              onChange={(e) => setAiPrompt(e.target.value)}
-              rows={4}
-              style={{ borderRadius: 'var(--pf-radius-ui)' }}
-            />
-            <Button
-              onClick={handleCreateWithAI}
-              disabled={createPage.isPending}
-              className="w-full gap-2"
-              style={{ borderRadius: 'var(--pf-radius-ui)' }}
-            >
-              {createPage.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Bot className="h-4 w-4" />}
-              Gerar Página com IA
-            </Button>
+            {aiGenerating ? (
+              <div className="flex flex-col items-center justify-center py-8 space-y-6">
+                <div className="relative">
+                  <div className="w-16 h-16 rounded-2xl bg-primary/10 flex items-center justify-center">
+                    <Sparkles className="h-7 w-7 text-primary animate-pulse" />
+                  </div>
+                </div>
+                <div className="space-y-2 text-center">
+                  <div className="flex items-center justify-center gap-2">
+                    <Loader2 className="h-4 w-4 animate-spin text-primary" />
+                    <p className="text-sm font-medium text-foreground">{AI_STEPS[aiStep]}</p>
+                  </div>
+                  {/* Progress dots */}
+                  <div className="flex items-center justify-center gap-1.5 pt-2">
+                    {AI_STEPS.map((_, i) => (
+                      <div
+                        key={i}
+                        className={`w-2 h-2 rounded-full transition-all duration-300 ${
+                          i <= aiStep ? 'bg-primary scale-100' : 'bg-border scale-75'
+                        }`}
+                      />
+                    ))}
+                  </div>
+                </div>
+              </div>
+            ) : (
+              <>
+                <Button variant="ghost" size="sm" onClick={() => setStep('choose')} className="gap-1 -ml-2">
+                  <ArrowLeft className="h-3.5 w-3.5" /> Voltar
+                </Button>
+                <Input
+                  placeholder="Nome da página (opcional)"
+                  value={title}
+                  onChange={(e) => setTitle(e.target.value)}
+                  style={{ borderRadius: 'var(--pf-radius-ui)' }}
+                />
+                <Textarea
+                  placeholder="Ex: Sou dentista em Lisboa e quero uma página para atrair novos pacientes. Ofereço limpezas, branqueamentos e implantes. O meu diferencial é o atendimento personalizado e os preços acessíveis."
+                  value={aiPrompt}
+                  onChange={(e) => setAiPrompt(e.target.value)}
+                  rows={5}
+                  style={{ borderRadius: 'var(--pf-radius-ui)' }}
+                />
+                <p className="text-[11px] text-muted-foreground">
+                  💡 Quanto mais detalhes fornecer, melhor será o resultado. Inclua: tipo de negócio, serviços, público-alvo e diferenciadores.
+                </p>
+                <Button
+                  onClick={handleCreateWithAI}
+                  disabled={!aiPrompt.trim()}
+                  className="w-full gap-2"
+                  style={{ borderRadius: 'var(--pf-radius-ui)' }}
+                >
+                  <Sparkles className="h-4 w-4" />
+                  Gerar Página com IA
+                </Button>
+              </>
+            )}
           </div>
         )}
 
