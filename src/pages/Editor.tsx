@@ -1,4 +1,5 @@
 import { useState, useCallback, useEffect, useRef } from 'react';
+import { downloadHtml } from '@/lib/exportHtml';
 import { useParams, useNavigate } from 'react-router-dom';
 import { usePage, useUpdatePage } from '@/hooks/usePages';
 import { EditorSidebar } from '@/components/editor/EditorSidebar';
