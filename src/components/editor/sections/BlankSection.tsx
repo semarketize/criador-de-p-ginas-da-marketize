@@ -3,18 +3,12 @@ import { InlineEditable } from '../InlineEditable';
 import { Plus, Type, Heading, ImageIcon, MousePointer, Minus, MoveVertical, Sparkles, Video, GripVertical } from 'lucide-react';
 import * as Icons from 'lucide-react';
 import { nanoid } from 'nanoid';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { useState } from 'react';
-import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragEndEvent, Modifier } from '@dnd-kit/core';
-import { SortableContext, verticalListSortingStrategy, useSortable, arrayMove } from '@dnd-kit/sortable';
+import { useDroppable } from '@dnd-kit/core';
+import { SortableContext, verticalListSortingStrategy, useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 
-const restrictToVerticalAxis: Modifier = ({ transform }) => ({
-  ...transform,
-  x: 0,
-});
-
-const ELEMENT_TYPES = [
+export const ELEMENT_TYPES = [
   { type: 'heading', label: 'Título', icon: Heading },
   { type: 'text', label: 'Texto', icon: Type },
   { type: 'image', label: 'Imagem', icon: ImageIcon },
@@ -25,7 +19,7 @@ const ELEMENT_TYPES = [
   { type: 'video', label: 'Vídeo', icon: Video },
 ] as const;
 
-function createDefaultElement(type: string): PageElement {
+export function createDefaultElement(type: string): PageElement {
   const id = nanoid(6);
   const defaults: Record<string, Record<string, any>> = {
     heading: { text: 'Novo título', level: 'h2', align: 'center' },
@@ -42,12 +36,13 @@ function createDefaultElement(type: string): PageElement {
 
 interface Props {
   content: BlankContent;
+  sectionId: string;
   onUpdate?: (content: BlankContent) => void;
   selectedElementId?: string | null;
   onSelectElement?: (id: string | null) => void;
 }
 
-function RenderElement({ element, onUpdate, isEditing, isSelected, onSelect }: {
+export function RenderElement({ element, onUpdate, isEditing, isSelected, onSelect }: {
   element: PageElement;
   onUpdate?: (props: Record<string, any>) => void;
   isEditing: boolean;
@@ -56,7 +51,6 @@ function RenderElement({ element, onUpdate, isEditing, isSelected, onSelect }: {
 }) {
   const p = element.props;
 
-  // Use capture phase so selection fires before InlineEditable's stopPropagation
   const wrapperClickCapture = (e: React.MouseEvent) => {
     e.stopPropagation();
     onSelect?.();
@@ -183,7 +177,7 @@ function RenderElement({ element, onUpdate, isEditing, isSelected, onSelect }: {
   }
 }
 
-function SortableElement({ element, onUpdate, isEditing, isSelected, onSelect, onDelete }: {
+export function SortableElement({ element, onUpdate, isEditing, isSelected, onSelect, onDelete }: {
   element: PageElement;
   onUpdate?: (props: Record<string, any>) => void;
   isEditing: boolean;
@@ -205,7 +199,7 @@ function SortableElement({ element, onUpdate, isEditing, isSelected, onSelect, o
       <div className="flex items-start gap-0">
         {isEditing && (
           <div
-            className="flex-shrink-0 mt-1 cursor-grab active:cursor-grabbing p-1 rounded text-muted-foreground/40 hover:text-muted-foreground transition-colors opacity-0 group-hover:opacity-100"
+            className="drag-handle flex-shrink-0 mt-1 cursor-grab active:cursor-grabbing p-1 rounded text-muted-foreground/40 hover:text-muted-foreground transition-colors opacity-0 group-hover:opacity-100"
             {...attributes}
             {...listeners}
           >
@@ -231,21 +225,10 @@ function SortableElement({ element, onUpdate, isEditing, isSelected, onSelect, o
   );
 }
 
-export function BlankSection({ content, onUpdate, selectedElementId, onSelectElement }: Props) {
-  const [addOpen, setAddOpen] = useState(false);
+export function BlankSection({ content, sectionId, onUpdate, selectedElementId, onSelectElement }: Props) {
   const isEditing = !!onUpdate;
 
-  const sensors = useSensors(
-    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
-    useSensor(KeyboardSensor)
-  );
-
-  const addElement = (type: string) => {
-    const el = createDefaultElement(type);
-    onUpdate?.({ ...content, elements: [...content.elements, el] });
-    onSelectElement?.(el.id);
-    setAddOpen(false);
-  };
+  const { setNodeRef } = useDroppable({ id: `blank-section-${sectionId}` });
 
   const updateElementProps = (elId: string, props: Record<string, any>) => {
     onUpdate?.({
@@ -259,34 +242,28 @@ export function BlankSection({ content, onUpdate, selectedElementId, onSelectEle
     if (selectedElementId === elId) onSelectElement?.(null);
   };
 
-  const handleDragEnd = (event: DragEndEvent) => {
-    const { active, over } = event;
-    if (!over || active.id === over.id) return;
-    const oldIndex = content.elements.findIndex((el) => el.id === active.id);
-    const newIndex = content.elements.findIndex((el) => el.id === over.id);
-    if (oldIndex === -1 || newIndex === -1) return;
-    onUpdate?.({ ...content, elements: arrayMove(content.elements, oldIndex, newIndex) });
-  };
-
   return (
-    <section className="py-12 px-6" style={{ minHeight: content.minHeight || 200 }} onClick={() => onSelectElement?.(null)}>
+    <section
+      ref={isEditing ? setNodeRef : undefined}
+      className={`py-12 px-6 ${isEditing ? 'min-h-[120px]' : ''}`}
+      style={{ minHeight: content.minHeight || 200 }}
+      onClick={() => onSelectElement?.(null)}
+    >
       <div className="mx-auto max-w-4xl space-y-4">
         {isEditing ? (
-          <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd} modifiers={[restrictToVerticalAxis]}>
-            <SortableContext items={content.elements.map((el) => el.id)} strategy={verticalListSortingStrategy}>
-              {content.elements.map((el) => (
-                <SortableElement
-                  key={el.id}
-                  element={el}
-                  onUpdate={(props) => updateElementProps(el.id, props)}
-                  isEditing
-                  isSelected={selectedElementId === el.id}
-                  onSelect={() => onSelectElement?.(el.id)}
-                  onDelete={() => deleteElement(el.id)}
-                />
-              ))}
-            </SortableContext>
-          </DndContext>
+          <SortableContext items={content.elements.map((el) => el.id)} strategy={verticalListSortingStrategy}>
+            {content.elements.map((el) => (
+              <SortableElement
+                key={el.id}
+                element={el}
+                onUpdate={(props) => updateElementProps(el.id, props)}
+                isEditing
+                isSelected={selectedElementId === el.id}
+                onSelect={() => onSelectElement?.(el.id)}
+                onDelete={() => deleteElement(el.id)}
+              />
+            ))}
+          </SortableContext>
         ) : (
           content.elements.map((el) => (
             <div key={el.id}>
@@ -295,29 +272,11 @@ export function BlankSection({ content, onUpdate, selectedElementId, onSelectEle
           ))
         )}
 
-        {isEditing && (
-          <Popover open={addOpen} onOpenChange={setAddOpen}>
-            <PopoverTrigger asChild>
-              <button className="w-full flex items-center justify-center gap-2 py-4 border-2 border-dashed border-border/50 rounded-lg text-sm text-muted-foreground hover:border-primary/30 hover:text-primary transition-colors">
-                <Plus className="h-4 w-4" />
-                Adicionar elemento
-              </button>
-            </PopoverTrigger>
-            <PopoverContent className="w-56 p-2">
-              <div className="grid grid-cols-2 gap-1">
-                {ELEMENT_TYPES.map(({ type, label, icon: Icon }) => (
-                  <button
-                    key={type}
-                    onClick={() => addElement(type)}
-                    className="flex items-center gap-2 px-3 py-2.5 text-sm rounded-md hover:bg-muted transition-colors text-left"
-                  >
-                    <Icon className="h-4 w-4 text-muted-foreground" />
-                    {label}
-                  </button>
-                ))}
-              </div>
-            </PopoverContent>
-          </Popover>
+        {isEditing && content.elements.length === 0 && (
+          <div className="flex items-center justify-center py-8 border-2 border-dashed border-border/30 rounded-lg text-sm text-muted-foreground">
+            <Plus className="h-4 w-4 mr-2" />
+            Adicione elementos no painel lateral ou arraste de outra secção
+          </div>
         )}
       </div>
     </section>

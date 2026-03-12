@@ -4,13 +4,12 @@ import { useParams, useNavigate } from 'react-router-dom';
 import { usePage, useUpdatePage } from '@/hooks/usePages';
 import { EditorSidebar } from '@/components/editor/EditorSidebar';
 import { EditorToolbar } from '@/components/editor/EditorToolbar';
-import { SectionRenderer } from '@/components/editor/SectionRenderer';
+import { EditorCanvas } from '@/components/editor/EditorCanvas';
 import { PropertiesPanel } from '@/components/editor/PropertiesPanel';
 import { getThemeCSSVars } from '@/components/editor/ThemeSelector';
 import { Section, SectionContent, SectionStyle, PageTheme, BlankContent } from '@/types/editor';
-import { Loader2, Plus } from 'lucide-react';
+import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
-import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { SECTION_LABELS, SectionType, createDefaultSection } from '@/types/editor';
 import { nanoid } from 'nanoid';
 import { useHistory } from '@/hooks/useHistory';
@@ -204,69 +203,19 @@ export default function Editor() {
           onDuplicate={handleDuplicateSection}
         />
 
-        {/* Canvas */}
-        <div className="flex-1 overflow-y-auto bg-muted/20">
-          <div className={`mx-auto transition-all duration-300 ${viewMode === 'mobile' ? 'max-w-[375px]' : 'max-w-full'}`}>
-            <div className={`min-h-full bg-card ${viewMode === 'mobile' ? 'shadow-[var(--pf-shadow-lg)] my-6 rounded-2xl overflow-hidden' : ''}`} style={getThemeCSSVars(theme)}>
-              {sections.length === 0 ? (
-                <div className="flex flex-col items-center justify-center py-32 text-center">
-                  <p className="text-muted-foreground mb-4">Adicione a primeira secção</p>
-                  <Popover>
-                    <PopoverTrigger asChild>
-                      <button className="inline-flex items-center gap-2 px-4 py-2 rounded-lg border border-dashed border-border text-sm text-muted-foreground hover:bg-muted transition-colors">
-                        <Plus className="h-4 w-4" />
-                        Adicionar Secção
-                      </button>
-                    </PopoverTrigger>
-                    <PopoverContent className="w-48 p-1">
-                      {SECTION_TYPES.map((type) => (
-                        <button key={type} onClick={() => handleInsertSection(0, type)} className="w-full text-left px-3 py-2 text-sm rounded-md hover:bg-muted transition-colors">
-                          {SECTION_LABELS[type]}
-                        </button>
-                      ))}
-                    </PopoverContent>
-                  </Popover>
-                </div>
-              ) : (
-                sections.map((section, index) => (
-                  <div key={section.id}>
-                    <div
-                      className={`relative group cursor-pointer transition-all ${activeSection === section.id ? 'ring-2 ring-primary/30 ring-inset' : ''}`}
-                      onClick={() => { setActiveSection(section.id); setSelectedElementId(null); }}
-                    >
-                      <SectionRenderer
-                        section={section}
-                        onUpdateContent={(content) => handleUpdateSection(section.id, content)}
-                        selectedElementId={activeSection === section.id ? selectedElementId : null}
-                        onSelectElement={setSelectedElementId}
-                      />
-                    </div>
-
-                    {/* Add section divider */}
-                    <div className="relative h-0 group/divider">
-                      <div className="absolute inset-x-0 -top-3 flex items-center justify-center z-10 opacity-0 group-hover/divider:opacity-100 transition-opacity">
-                        <Popover>
-                          <PopoverTrigger asChild>
-                            <button className="flex items-center justify-center w-6 h-6 rounded-full bg-primary text-primary-foreground shadow-md hover:scale-110 transition-transform">
-                              <Plus className="h-3 w-3" />
-                            </button>
-                          </PopoverTrigger>
-                          <PopoverContent className="w-48 p-1">
-                            {SECTION_TYPES.map((type) => (
-                              <button key={type} onClick={() => handleInsertSection(index + 1, type)} className="w-full text-left px-3 py-2 text-sm rounded-md hover:bg-muted transition-colors">
-                                {SECTION_LABELS[type]}
-                              </button>
-                            ))}
-                          </PopoverContent>
-                        </Popover>
-                      </div>
-                    </div>
-                  </div>
-                ))
-              )}
-            </div>
-          </div>
-        </div>
+        <EditorCanvas
+          sections={sections}
+          activeSection={activeSection}
+          selectedElementId={selectedElementId}
+          viewMode={viewMode}
+          sectionTypes={SECTION_TYPES}
+          themeStyle={getThemeCSSVars(theme)}
+          onSetActiveSection={setActiveSection}
+          onSetSelectedElementId={setSelectedElementId}
+          onUpdateSection={handleUpdateSection}
+          onInsertSection={handleInsertSection}
+          onSectionsChange={setSections}
+        />
 
         {/* Properties Panel */}
         {activeSectionData && (
