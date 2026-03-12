@@ -8,7 +8,7 @@ import { useCreatePage } from '@/hooks/usePages';
 import { createDefaultSection, Section, PageTheme } from '@/types/editor';
 import { supabase } from '@/integrations/supabase/client';
 import { nanoid } from 'nanoid';
-import { Bot, LayoutTemplate, Hammer, ArrowLeft, Loader2, Sparkles } from 'lucide-react';
+import { Bot, LayoutTemplate, Hammer, ArrowLeft, Loader2, Sparkles, ChevronRight, Building2, Users, MessageSquare, LayoutGrid } from 'lucide-react';
 import { toast } from 'sonner';
 
 interface Props {
@@ -46,12 +46,53 @@ const AI_STEPS = [
   'A montar a sua página...',
 ];
 
+const BUSINESS_TYPES = [
+  { value: 'servicos', label: 'Serviços Profissionais', desc: 'Consultoria, advocacia, contabilidade...' },
+  { value: 'saude', label: 'Saúde & Bem-estar', desc: 'Clínicas, dentistas, terapeutas...' },
+  { value: 'tecnologia', label: 'Tecnologia & SaaS', desc: 'Software, apps, plataformas...' },
+  { value: 'comercio', label: 'Comércio & Loja', desc: 'Lojas físicas, e-commerce...' },
+  { value: 'restauracao', label: 'Restauração & Alimentação', desc: 'Restaurantes, cafés, catering...' },
+  { value: 'educacao', label: 'Educação & Formação', desc: 'Cursos, workshops, coaching...' },
+  { value: 'imobiliario', label: 'Imobiliário', desc: 'Imobiliárias, construtoras...' },
+  { value: 'outro', label: 'Outro', desc: 'Outro tipo de negócio' },
+];
+
+const AUDIENCES = [
+  { value: 'b2c', label: 'Consumidores (B2C)', desc: 'Pessoas individuais' },
+  { value: 'b2b', label: 'Empresas (B2B)', desc: 'Outras empresas' },
+  { value: 'ambos', label: 'Ambos', desc: 'B2B e B2C' },
+];
+
+const TONES = [
+  { value: 'profissional', label: 'Profissional', emoji: '💼' },
+  { value: 'amigavel', label: 'Amigável', emoji: '😊' },
+  { value: 'luxo', label: 'Premium / Luxo', emoji: '✨' },
+  { value: 'descontraido', label: 'Descontraído', emoji: '🎯' },
+  { value: 'tecnico', label: 'Técnico', emoji: '⚙️' },
+  { value: 'inspirador', label: 'Inspirador', emoji: '🚀' },
+];
+
+const SECTION_COUNTS = [
+  { value: '4', label: '4 secções', desc: 'Página simples e direta' },
+  { value: '6', label: '6 secções', desc: 'Página completa (recomendado)' },
+  { value: '8', label: '8 secções', desc: 'Página detalhada e extensa' },
+];
+
 type Step = 'choose' | 'ai' | 'template' | 'blank';
+type AIWizardStep = 1 | 2 | 3 | 4 | 5;
 
 export function NewPageDialog({ open, onOpenChange }: Props) {
   const [step, setStep] = useState<Step>('choose');
   const [title, setTitle] = useState('');
-  const [aiPrompt, setAiPrompt] = useState('');
+  
+  // AI Wizard state
+  const [wizardStep, setWizardStep] = useState<AIWizardStep>(1);
+  const [businessType, setBusinessType] = useState('');
+  const [businessDetails, setBusinessDetails] = useState('');
+  const [audience, setAudience] = useState('');
+  const [tone, setTone] = useState('');
+  const [sectionCount, setSectionCount] = useState('6');
+  
   const [aiGenerating, setAiGenerating] = useState(false);
   const [aiStep, setAiStep] = useState(0);
   const createPage = useCreatePage();
@@ -60,13 +101,18 @@ export function NewPageDialog({ open, onOpenChange }: Props) {
   const reset = () => {
     setStep('choose');
     setTitle('');
-    setAiPrompt('');
+    setWizardStep(1);
+    setBusinessType('');
+    setBusinessDetails('');
+    setAudience('');
+    setTone('');
+    setSectionCount('6');
     setAiGenerating(false);
     setAiStep(0);
   };
 
   const handleClose = (val: boolean) => {
-    if (aiGenerating) return; // prevent closing while generating
+    if (aiGenerating) return;
     if (!val) reset();
     onOpenChange(val);
   };
@@ -94,36 +140,39 @@ export function NewPageDialog({ open, onOpenChange }: Props) {
     navigate(`/editor/${result.id}`);
   };
 
+  const buildPrompt = () => {
+    const typeLabel = BUSINESS_TYPES.find(t => t.value === businessType)?.label || businessType;
+    const audienceLabel = AUDIENCES.find(a => a.value === audience)?.label || audience;
+    const toneLabel = TONES.find(t => t.value === tone)?.label || tone;
+
+    return `Tipo de negócio: ${typeLabel}.
+Detalhes: ${businessDetails}.
+Público-alvo: ${audienceLabel}.
+Tom de comunicação: ${toneLabel}.
+Número de secções desejado: ${sectionCount}.
+${title ? `Nome da página/empresa: ${title}.` : ''}`;
+  };
+
   const handleCreateWithAI = async () => {
-    if (!aiPrompt.trim()) {
-      toast.error('Descreva o seu negócio para a IA poder gerar a página.');
-      return;
-    }
+    const prompt = buildPrompt();
 
     setAiGenerating(true);
     setAiStep(0);
 
-    // Animate through steps
     const stepInterval = setInterval(() => {
       setAiStep((prev) => Math.min(prev + 1, AI_STEPS.length - 1));
     }, 2000);
 
     try {
       const { data, error } = await supabase.functions.invoke('generate-page', {
-        body: { prompt: aiPrompt },
+        body: { prompt },
       });
 
       clearInterval(stepInterval);
 
-      if (error) {
-        throw new Error(error.message || 'Erro ao gerar página');
-      }
+      if (error) throw new Error(error.message || 'Erro ao gerar página');
+      if (data?.error) throw new Error(data.error);
 
-      if (data?.error) {
-        throw new Error(data.error);
-      }
-
-      // Parse AI response into sections
       const aiSections: Section[] = (data.sections || []).map((s: any) => ({
         id: nanoid(8),
         type: s.type,
@@ -133,9 +182,7 @@ export function NewPageDialog({ open, onOpenChange }: Props) {
 
       const aiTheme: PageTheme = data.theme || { palette: 'slate', fonts: 'modern' };
 
-      if (aiSections.length === 0) {
-        throw new Error('A IA não gerou secções válidas');
-      }
+      if (aiSections.length === 0) throw new Error('A IA não gerou secções válidas');
 
       const result = await createPage.mutateAsync({
         title: title || data.title || 'Página gerada por IA',
@@ -156,19 +203,159 @@ export function NewPageDialog({ open, onOpenChange }: Props) {
     }
   };
 
+  const canAdvanceWizard = () => {
+    switch (wizardStep) {
+      case 1: return !!businessType;
+      case 2: return businessDetails.trim().length >= 10;
+      case 3: return !!audience;
+      case 4: return !!tone;
+      case 5: return true;
+      default: return false;
+    }
+  };
+
+  const wizardNext = () => {
+    if (wizardStep < 5) setWizardStep((s) => (s + 1) as AIWizardStep);
+    else handleCreateWithAI();
+  };
+
+  const wizardBack = () => {
+    if (wizardStep > 1) setWizardStep((s) => (s - 1) as AIWizardStep);
+    else setStep('choose');
+  };
+
+  const wizardTitles: Record<AIWizardStep, { title: string; desc: string; icon: React.ReactNode }> = {
+    1: { title: 'Tipo de negócio', desc: 'Que tipo de negócio é o seu?', icon: <Building2 className="h-4 w-4" /> },
+    2: { title: 'Sobre o negócio', desc: 'Conte-nos mais sobre o que faz', icon: <MessageSquare className="h-4 w-4" /> },
+    3: { title: 'Público-alvo', desc: 'Quem são os seus clientes?', icon: <Users className="h-4 w-4" /> },
+    4: { title: 'Tom de comunicação', desc: 'Como quer comunicar?', icon: <MessageSquare className="h-4 w-4" /> },
+    5: { title: 'Estrutura da página', desc: 'Quantas secções deseja?', icon: <LayoutGrid className="h-4 w-4" /> },
+  };
+
+  const renderWizardContent = () => {
+    switch (wizardStep) {
+      case 1:
+        return (
+          <div className="grid grid-cols-2 gap-2">
+            {BUSINESS_TYPES.map((t) => (
+              <button
+                key={t.value}
+                onClick={() => setBusinessType(t.value)}
+                className={`flex flex-col p-3 rounded-lg border text-left transition-all text-sm ${
+                  businessType === t.value
+                    ? 'border-primary bg-primary/5 ring-1 ring-primary/30'
+                    : 'border-border hover:bg-muted/50'
+                }`}
+              >
+                <span className="font-medium text-foreground">{t.label}</span>
+                <span className="text-[11px] text-muted-foreground mt-0.5">{t.desc}</span>
+              </button>
+            ))}
+          </div>
+        );
+
+      case 2:
+        return (
+          <div className="space-y-3">
+            <Input
+              placeholder="Nome da empresa / página (opcional)"
+              value={title}
+              onChange={(e) => setTitle(e.target.value)}
+            />
+            <Textarea
+              placeholder="Descreva o seu negócio, serviços/produtos principais, e o que o diferencia da concorrência..."
+              value={businessDetails}
+              onChange={(e) => setBusinessDetails(e.target.value)}
+              rows={4}
+            />
+            <p className="text-[11px] text-muted-foreground">
+              💡 Quanto mais detalhes, melhor o resultado. Mínimo 10 caracteres.
+            </p>
+          </div>
+        );
+
+      case 3:
+        return (
+          <div className="space-y-2">
+            {AUDIENCES.map((a) => (
+              <button
+                key={a.value}
+                onClick={() => setAudience(a.value)}
+                className={`w-full flex items-center gap-3 p-3.5 rounded-lg border text-left transition-all ${
+                  audience === a.value
+                    ? 'border-primary bg-primary/5 ring-1 ring-primary/30'
+                    : 'border-border hover:bg-muted/50'
+                }`}
+              >
+                <div>
+                  <span className="text-sm font-medium text-foreground">{a.label}</span>
+                  <span className="text-xs text-muted-foreground ml-2">{a.desc}</span>
+                </div>
+              </button>
+            ))}
+          </div>
+        );
+
+      case 4:
+        return (
+          <div className="grid grid-cols-2 gap-2">
+            {TONES.map((t) => (
+              <button
+                key={t.value}
+                onClick={() => setTone(t.value)}
+                className={`flex items-center gap-2 p-3 rounded-lg border text-left transition-all text-sm ${
+                  tone === t.value
+                    ? 'border-primary bg-primary/5 ring-1 ring-primary/30'
+                    : 'border-border hover:bg-muted/50'
+                }`}
+              >
+                <span className="text-lg">{t.emoji}</span>
+                <span className="font-medium text-foreground">{t.label}</span>
+              </button>
+            ))}
+          </div>
+        );
+
+      case 5:
+        return (
+          <div className="space-y-2">
+            {SECTION_COUNTS.map((s) => (
+              <button
+                key={s.value}
+                onClick={() => setSectionCount(s.value)}
+                className={`w-full flex items-center gap-3 p-3.5 rounded-lg border text-left transition-all ${
+                  sectionCount === s.value
+                    ? 'border-primary bg-primary/5 ring-1 ring-primary/30'
+                    : 'border-border hover:bg-muted/50'
+                }`}
+              >
+                <div className="flex items-center justify-center w-8 h-8 rounded-md bg-muted text-sm font-bold text-muted-foreground">
+                  {s.value}
+                </div>
+                <div>
+                  <span className="text-sm font-medium text-foreground">{s.label}</span>
+                  <span className="text-xs text-muted-foreground ml-2">{s.desc}</span>
+                </div>
+              </button>
+            ))}
+          </div>
+        );
+    }
+  };
+
   return (
     <Dialog open={open} onOpenChange={handleClose}>
       <DialogContent className="sm:max-w-lg" style={{ borderRadius: 'var(--pf-radius-card)' }}>
         <DialogHeader>
           <DialogTitle className="font-display">
             {step === 'choose' && 'Nova Página'}
-            {step === 'ai' && (aiGenerating ? 'A gerar a sua página...' : 'Descrever à IA')}
+            {step === 'ai' && (aiGenerating ? 'A gerar a sua página...' : wizardTitles[wizardStep].title)}
             {step === 'template' && 'Escolher Template'}
             {step === 'blank' && 'Construir do Zero'}
           </DialogTitle>
           <DialogDescription>
             {step === 'choose' && 'Como pretende criar a sua página?'}
-            {step === 'ai' && !aiGenerating && 'Descreva o seu negócio e a IA cria a página por si'}
+            {step === 'ai' && !aiGenerating && wizardTitles[wizardStep].desc}
             {step === 'ai' && aiGenerating && AI_STEPS[aiStep]}
             {step === 'template' && 'Escolha um template profissional para começar'}
             {step === 'blank' && 'Comece com uma secção Hero vazia'}
@@ -185,9 +372,9 @@ export function NewPageDialog({ open, onOpenChange }: Props) {
                 <Bot className="h-5 w-5" />
               </div>
               <div>
-                <p className="font-medium text-sm text-foreground">Descrever à IA</p>
+                <p className="font-medium text-sm text-foreground">Criar com IA (Guiado)</p>
                 <p className="text-xs text-muted-foreground mt-0.5">
-                  Descreva o que precisa e a IA cria tudo — copy, secções e estrutura
+                  Responda a algumas perguntas e a IA cria tudo por si
                 </p>
               </div>
             </button>
@@ -238,7 +425,6 @@ export function NewPageDialog({ open, onOpenChange }: Props) {
                     <Loader2 className="h-4 w-4 animate-spin text-primary" />
                     <p className="text-sm font-medium text-foreground">{AI_STEPS[aiStep]}</p>
                   </div>
-                  {/* Progress dots */}
                   <div className="flex items-center justify-center gap-1.5 pt-2">
                     {AI_STEPS.map((_, i) => (
                       <div
@@ -253,33 +439,43 @@ export function NewPageDialog({ open, onOpenChange }: Props) {
               </div>
             ) : (
               <>
-                <Button variant="ghost" size="sm" onClick={() => setStep('choose')} className="gap-1 -ml-2">
-                  <ArrowLeft className="h-3.5 w-3.5" /> Voltar
-                </Button>
-                <Input
-                  placeholder="Nome da página (opcional)"
-                  value={title}
-                  onChange={(e) => setTitle(e.target.value)}
-                  style={{ borderRadius: 'var(--pf-radius-ui)' }}
-                />
-                <Textarea
-                  placeholder="Ex: Sou dentista em Lisboa e quero uma página para atrair novos pacientes. Ofereço limpezas, branqueamentos e implantes. O meu diferencial é o atendimento personalizado e os preços acessíveis."
-                  value={aiPrompt}
-                  onChange={(e) => setAiPrompt(e.target.value)}
-                  rows={5}
-                  style={{ borderRadius: 'var(--pf-radius-ui)' }}
-                />
-                <p className="text-[11px] text-muted-foreground">
-                  💡 Quanto mais detalhes fornecer, melhor será o resultado. Inclua: tipo de negócio, serviços, público-alvo e diferenciadores.
-                </p>
+                {/* Progress indicator */}
+                <div className="flex items-center gap-1">
+                  {[1, 2, 3, 4, 5].map((s) => (
+                    <div
+                      key={s}
+                      className={`h-1 flex-1 rounded-full transition-all duration-300 ${
+                        s <= wizardStep ? 'bg-primary' : 'bg-border'
+                      }`}
+                    />
+                  ))}
+                </div>
+
+                <div className="flex items-center justify-between">
+                  <Button variant="ghost" size="sm" onClick={wizardBack} className="gap-1 -ml-2">
+                    <ArrowLeft className="h-3.5 w-3.5" /> Voltar
+                  </Button>
+                  <span className="text-xs text-muted-foreground">{wizardStep} de 5</span>
+                </div>
+
+                {renderWizardContent()}
+
                 <Button
-                  onClick={handleCreateWithAI}
-                  disabled={!aiPrompt.trim()}
+                  onClick={wizardNext}
+                  disabled={!canAdvanceWizard()}
                   className="w-full gap-2"
-                  style={{ borderRadius: 'var(--pf-radius-ui)' }}
                 >
-                  <Sparkles className="h-4 w-4" />
-                  Gerar Página com IA
+                  {wizardStep === 5 ? (
+                    <>
+                      <Sparkles className="h-4 w-4" />
+                      Gerar Página com IA
+                    </>
+                  ) : (
+                    <>
+                      Continuar
+                      <ChevronRight className="h-4 w-4" />
+                    </>
+                  )}
                 </Button>
               </>
             )}
@@ -319,13 +515,11 @@ export function NewPageDialog({ open, onOpenChange }: Props) {
               placeholder="Nome da página"
               value={title}
               onChange={(e) => setTitle(e.target.value)}
-              style={{ borderRadius: 'var(--pf-radius-ui)' }}
             />
             <Button
               onClick={handleCreateBlank}
               disabled={createPage.isPending}
               className="w-full"
-              style={{ borderRadius: 'var(--pf-radius-ui)' }}
             >
               {createPage.isPending && <Loader2 className="h-4 w-4 animate-spin mr-2" />}
               Criar Página
