@@ -104,7 +104,26 @@ export function PropertiesPanel({ section, onUpdateContent, onUpdateStyle, onClo
       case 'contact': return <ContactProperties {...props} />;
       case 'stats': return <StatsProperties {...props} />;
       case 'logobar': return <LogoBarProperties {...props} />;
-      case 'blank': return (
+      case 'blank': return onAddElement ? (
+        <div className="space-y-3">
+          <p className="text-xs text-muted-foreground">Adicionar elemento à secção:</p>
+          <div className="grid grid-cols-2 gap-1.5">
+            {ELEMENT_TYPES.map(({ type, label, icon: Icon }) => (
+              <button
+                key={type}
+                onClick={() => onAddElement(type)}
+                className="flex items-center gap-2 px-3 py-2.5 text-sm rounded-lg border border-border hover:bg-muted hover:border-primary/30 transition-colors text-left"
+              >
+                <Icon className="h-4 w-4 text-muted-foreground shrink-0" />
+                {label}
+              </button>
+            ))}
+          </div>
+          {(section.content as BlankContent).elements.length > 0 && (
+            <p className="text-[11px] text-muted-foreground text-center pt-2">Clique num elemento no canvas para editar</p>
+          )}
+        </div>
+      ) : (
         <div className="text-center py-8 text-sm text-muted-foreground">
           <p>Clique num elemento no canvas para editar as suas propriedades</p>
         </div>

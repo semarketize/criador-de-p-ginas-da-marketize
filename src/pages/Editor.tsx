@@ -278,7 +278,6 @@ export default function Editor() {
             selectedElementId={selectedElementId}
             onSelectElement={setSelectedElementId}
             onAddElement={activeSectionData.type === 'blank' ? (type: string) => {
-              const { nanoid: makeId } = require('nanoid');
               const blankContent = activeSectionData.content as BlankContent;
               const defaults: Record<string, Record<string, any>> = {
                 heading: { text: 'Novo título', level: 'h2', align: 'center' },
