@@ -50,12 +50,6 @@ export function SectionRenderer({ section, onUpdateContent, selectedElementId, o
 
   if (!section.visible) return null;
 
-  useEffect(() => {
-    if (!ref.current) return;
-    const obs = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) setIsInView(true); }, { threshold: 0.1 });
-    obs.observe(ref.current);
-    return () => obs.disconnect();
-  }, []);
 
   const s = section.style || {};
   const sectionStyle: React.CSSProperties = {};
