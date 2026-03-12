@@ -1,10 +1,14 @@
 import { BlankContent, PageElement, TextElementProps, HeadingElementProps, ImageElementProps, ButtonElementProps, DividerElementProps, SpacerElementProps, IconElementProps, VideoElementProps } from '@/types/editor';
 import { InlineEditable } from '../InlineEditable';
-import { Plus, Type, Heading, ImageIcon, MousePointer, Minus, MoveVertical, Sparkles, Video } from 'lucide-react';
+import { Plus, Type, Heading, ImageIcon, MousePointer, Minus, MoveVertical, Sparkles, Video, GripVertical } from 'lucide-react';
 import * as Icons from 'lucide-react';
 import { nanoid } from 'nanoid';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { useState } from 'react';
+import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragEndEvent } from '@dnd-kit/core';
+import { SortableContext, verticalListSortingStrategy, useSortable, arrayMove } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
+import { restrictToVerticalAxis } from '@dnd-kit/modifiers';
 
 const ELEMENT_TYPES = [
   { type: 'heading', label: 'Título', icon: Heading },
@@ -174,9 +178,62 @@ function RenderElement({ element, onUpdate, isEditing, isSelected, onSelect }: {
   }
 }
 
+function SortableElement({ element, onUpdate, isEditing, isSelected, onSelect, onDelete }: {
+  element: PageElement;
+  onUpdate?: (props: Record<string, any>) => void;
+  isEditing: boolean;
+  isSelected: boolean;
+  onSelect?: () => void;
+  onDelete?: () => void;
+}) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: element.id });
+
+  const style = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+    zIndex: isDragging ? 50 : undefined,
+  };
+
+  return (
+    <div ref={setNodeRef} style={style} className="relative group">
+      <div className="flex items-start gap-0">
+        {isEditing && (
+          <div
+            className="flex-shrink-0 mt-1 cursor-grab active:cursor-grabbing p-1 rounded text-muted-foreground/40 hover:text-muted-foreground transition-colors opacity-0 group-hover:opacity-100"
+            {...attributes}
+            {...listeners}
+          >
+            <GripVertical className="h-4 w-4" />
+          </div>
+        )}
+        <div className="flex-1 min-w-0">
+          <RenderElement
+            element={element}
+            onUpdate={onUpdate}
+            isEditing={isEditing}
+            isSelected={isSelected}
+            onSelect={onSelect}
+          />
+        </div>
+      </div>
+      {isEditing && isSelected && (
+        <div className="absolute -right-10 top-0 flex flex-col gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
+          <button onClick={(e) => { e.stopPropagation(); onDelete?.(); }} className="p-1 rounded bg-card border border-border shadow-sm text-destructive text-xs">✕</button>
+        </div>
+      )}
+    </div>
+  );
+}
+
 export function BlankSection({ content, onUpdate, selectedElementId, onSelectElement }: Props) {
   const [addOpen, setAddOpen] = useState(false);
   const isEditing = !!onUpdate;
+
+  const sensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(KeyboardSensor)
+  );
 
   const addElement = (type: string) => {
     const el = createDefaultElement(type);
@@ -197,37 +254,41 @@ export function BlankSection({ content, onUpdate, selectedElementId, onSelectEle
     if (selectedElementId === elId) onSelectElement?.(null);
   };
 
-  const moveElement = (elId: string, dir: -1 | 1) => {
-    const idx = content.elements.findIndex((el) => el.id === elId);
-    if (idx === -1) return;
-    const newIdx = idx + dir;
-    if (newIdx < 0 || newIdx >= content.elements.length) return;
-    const els = [...content.elements];
-    [els[idx], els[newIdx]] = [els[newIdx], els[idx]];
-    onUpdate?.({ ...content, elements: els });
+  const handleDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+    const oldIndex = content.elements.findIndex((el) => el.id === active.id);
+    const newIndex = content.elements.findIndex((el) => el.id === over.id);
+    if (oldIndex === -1 || newIndex === -1) return;
+    onUpdate?.({ ...content, elements: arrayMove(content.elements, oldIndex, newIndex) });
   };
 
   return (
     <section className="py-12 px-6" style={{ minHeight: content.minHeight || 200 }} onClick={() => onSelectElement?.(null)}>
       <div className="mx-auto max-w-4xl space-y-4">
-        {content.elements.map((el) => (
-          <div key={el.id} className="relative group">
-            <RenderElement
-              element={el}
-              onUpdate={isEditing ? (props) => updateElementProps(el.id, props) : undefined}
-              isEditing={isEditing}
-              isSelected={selectedElementId === el.id}
-              onSelect={() => onSelectElement?.(el.id)}
-            />
-            {isEditing && selectedElementId === el.id && (
-              <div className="absolute -right-10 top-0 flex flex-col gap-1 opacity-0 group-hover:opacity-100 transition-opacity">
-                <button onClick={(e) => { e.stopPropagation(); moveElement(el.id, -1); }} className="p-1 rounded bg-card border border-border shadow-sm text-muted-foreground hover:text-foreground text-xs">↑</button>
-                <button onClick={(e) => { e.stopPropagation(); moveElement(el.id, 1); }} className="p-1 rounded bg-card border border-border shadow-sm text-muted-foreground hover:text-foreground text-xs">↓</button>
-                <button onClick={(e) => { e.stopPropagation(); deleteElement(el.id); }} className="p-1 rounded bg-card border border-border shadow-sm text-destructive text-xs">✕</button>
-              </div>
-            )}
-          </div>
-        ))}
+        {isEditing ? (
+          <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={handleDragEnd} modifiers={[restrictToVerticalAxis]}>
+            <SortableContext items={content.elements.map((el) => el.id)} strategy={verticalListSortingStrategy}>
+              {content.elements.map((el) => (
+                <SortableElement
+                  key={el.id}
+                  element={el}
+                  onUpdate={(props) => updateElementProps(el.id, props)}
+                  isEditing
+                  isSelected={selectedElementId === el.id}
+                  onSelect={() => onSelectElement?.(el.id)}
+                  onDelete={() => deleteElement(el.id)}
+                />
+              ))}
+            </SortableContext>
+          </DndContext>
+        ) : (
+          content.elements.map((el) => (
+            <div key={el.id}>
+              <RenderElement element={el} isEditing={false} isSelected={false} />
+            </div>
+          ))
+        )}
 
         {isEditing && (
           <Popover open={addOpen} onOpenChange={setAddOpen}>
