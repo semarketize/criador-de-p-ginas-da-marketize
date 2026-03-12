@@ -30,7 +30,18 @@ interface Props {
   onAddElement?: (type: string) => void;
 }
 
-export function PropertiesPanel({ section, onUpdateContent, onUpdateStyle, onClose, selectedElementId, onSelectElement }: Props) {
+const ELEMENT_TYPES = [
+  { type: 'heading', label: 'Título', icon: Heading },
+  { type: 'text', label: 'Texto', icon: Type },
+  { type: 'image', label: 'Imagem', icon: ImageIcon },
+  { type: 'button', label: 'Botão', icon: MousePointer },
+  { type: 'divider', label: 'Separador', icon: Minus },
+  { type: 'spacer', label: 'Espaçador', icon: MoveVertical },
+  { type: 'icon', label: 'Ícone', icon: (Icons as any).Star },
+  { type: 'video', label: 'Vídeo', icon: Video },
+] as const;
+
+export function PropertiesPanel({ section, onUpdateContent, onUpdateStyle, onClose, selectedElementId, onSelectElement, onAddElement }: Props) {
   const [isImproving, setIsImproving] = useState(false);
 
   const isBlank = section.type === 'blank';
