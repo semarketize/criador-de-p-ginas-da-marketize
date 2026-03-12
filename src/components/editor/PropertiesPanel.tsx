@@ -1,6 +1,6 @@
-import { Section, SectionContent, SectionStyle, BlankContent, SECTION_LABELS } from '@/types/editor';
+import { Section, SectionContent, SectionStyle, BlankContent, ElementStyle, SECTION_LABELS } from '@/types/editor';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { X, Sparkles, Loader2, Type, Heading, ImageIcon, MousePointer, Minus, MoveVertical, Video } from 'lucide-react';
+import { X, Sparkles, Loader2, Type, Heading, ImageIcon, MousePointer, Minus, MoveVertical, Video, Columns } from 'lucide-react';
 import * as Icons from 'lucide-react';
 import { HeroProperties } from './properties/HeroProperties';
 import { FeaturesProperties } from './properties/FeaturesProperties';
@@ -39,6 +39,7 @@ const ELEMENT_TYPES = [
   { type: 'spacer', label: 'Espaçador', icon: MoveVertical },
   { type: 'icon', label: 'Ícone', icon: (Icons as any).Star },
   { type: 'video', label: 'Vídeo', icon: Video },
+  { type: 'columns', label: 'Colunas', icon: Columns },
 ] as const;
 
 export function PropertiesPanel({ section, onUpdateContent, onUpdateStyle, onClose, selectedElementId, onSelectElement, onAddElement }: Props) {
@@ -70,6 +71,16 @@ export function PropertiesPanel({ section, onUpdateContent, onUpdateStyle, onClo
     }
   };
 
+  const handleUpdateElementStyle = (elementStyle: ElementStyle) => {
+    if (!blankContent || !selectedElement) return;
+    onUpdateContent({
+      ...blankContent,
+      elements: blankContent.elements.map((el) =>
+        el.id === selectedElement.id ? { ...el, elementStyle } : el
+      ),
+    });
+  };
+
   const renderContentPanel = () => {
     if (isBlank && selectedElement) {
       return (
@@ -81,6 +92,7 @@ export function PropertiesPanel({ section, onUpdateContent, onUpdateStyle, onClo
               elements: blankContent!.elements.map((el) => el.id === selectedElement.id ? { ...el, props } : el),
             });
           }}
+          onUpdateStyle={handleUpdateElementStyle}
           onDelete={() => {
             onUpdateContent({
               ...blankContent!,

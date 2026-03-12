@@ -1,10 +1,20 @@
-import { FeaturesContent } from '@/types/editor';
+import { FeaturesContent, TextStyle } from '@/types/editor';
 import { icons } from 'lucide-react';
 import { InlineEditable } from '../InlineEditable';
 
 interface Props {
   content: FeaturesContent;
   onUpdate?: (content: FeaturesContent) => void;
+}
+
+function applyTextStyle(base: React.CSSProperties, style?: TextStyle): React.CSSProperties {
+  if (!style) return base;
+  return {
+    ...base,
+    ...(style.color ? { color: style.color } : {}),
+    ...(style.fontSize ? { fontSize: `${style.fontSize}px` } : {}),
+    ...(style.align ? { textAlign: style.align } : {}),
+  };
 }
 
 function FeatureIcon({ name }: { name: string }) {
@@ -26,19 +36,19 @@ export function FeaturesSection({ content, onUpdate }: Props) {
   };
 
   const editableTitle = onUpdate ? (
-    <InlineEditable value={content.title} onChange={(v) => set('title', v)} as="h2" className="text-3xl md:text-4xl font-bold text-foreground" style={{ fontFamily: 'var(--theme-font-display, inherit)' }} />
+    <InlineEditable value={content.title} onChange={(v) => set('title', v)} as="h2" className="text-3xl md:text-4xl font-bold text-foreground" style={applyTextStyle({ fontFamily: 'var(--theme-font-display, inherit)' }, content.titleStyle)} />
   ) : (
-    <h2 className="text-3xl md:text-4xl font-bold text-foreground" style={{ fontFamily: 'var(--theme-font-display, inherit)' }}>{content.title}</h2>
+    <h2 className="text-3xl md:text-4xl font-bold text-foreground" style={applyTextStyle({ fontFamily: 'var(--theme-font-display, inherit)' }, content.titleStyle)}>{content.title}</h2>
   );
 
   const editableSubtitle = onUpdate ? (
-    <InlineEditable value={content.subtitle} onChange={(v) => set('subtitle', v)} as="p" className="mt-4 text-lg text-muted-foreground max-w-2xl mx-auto" style={{ fontFamily: 'var(--theme-font-body, inherit)' }} multiline />
+    <InlineEditable value={content.subtitle} onChange={(v) => set('subtitle', v)} as="p" className="mt-4 text-lg text-muted-foreground max-w-2xl mx-auto" style={applyTextStyle({ fontFamily: 'var(--theme-font-body, inherit)' }, content.subtitleStyle)} multiline />
   ) : (
-    <p className="mt-4 text-lg text-muted-foreground max-w-2xl mx-auto" style={{ fontFamily: 'var(--theme-font-body, inherit)' }}>{content.subtitle}</p>
+    <p className="mt-4 text-lg text-muted-foreground max-w-2xl mx-auto" style={applyTextStyle({ fontFamily: 'var(--theme-font-body, inherit)' }, content.subtitleStyle)}>{content.subtitle}</p>
   );
 
   const header = (
-    <div className="text-center mb-14">
+    <div className="text-center mb-14" style={content.titleStyle?.align ? { textAlign: content.titleStyle.align } : undefined}>
       {editableTitle}
       {editableSubtitle}
     </div>
