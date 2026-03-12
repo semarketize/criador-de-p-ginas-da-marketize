@@ -2,3 +2,6 @@ project_id = "flsmuaimzweevjdxdapp"
 
 [functions.generate-page]
 verify_jwt = false
+
+[functions.improve-section]
+verify_jwt = false
