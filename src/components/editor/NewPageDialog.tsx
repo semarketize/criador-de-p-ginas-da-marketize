@@ -477,7 +477,7 @@ ${title ? `Nome da página/empresa: ${title}.` : ''}`;
               <>
                 {/* Progress indicator */}
                 <div className="flex items-center gap-1">
-                  {[1, 2, 3, 4, 5].map((s) => (
+                  {[1, 2, 3, 4, 5, 6].map((s) => (
                     <div
                       key={s}
                       className={`h-1 flex-1 rounded-full transition-all duration-300 ${
