@@ -1,6 +1,7 @@
 import { Section, SectionContent, SectionStyle, BlankContent, SECTION_LABELS } from '@/types/editor';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { X, Sparkles, Loader2 } from 'lucide-react';
+import { X, Sparkles, Loader2, Type, Heading, ImageIcon, MousePointer, Minus, MoveVertical, Video } from 'lucide-react';
+import * as Icons from 'lucide-react';
 import { HeroProperties } from './properties/HeroProperties';
 import { FeaturesProperties } from './properties/FeaturesProperties';
 import { CtaProperties } from './properties/CtaProperties';
