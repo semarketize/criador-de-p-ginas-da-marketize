@@ -79,7 +79,7 @@ const SECTION_COUNTS = [
 ];
 
 type Step = 'choose' | 'ai' | 'template' | 'blank';
-type AIWizardStep = 1 | 2 | 3 | 4 | 5;
+type AIWizardStep = 1 | 2 | 3 | 4 | 5 | 6;
 
 export function NewPageDialog({ open, onOpenChange }: Props) {
   const [step, setStep] = useState<Step>('choose');
@@ -210,12 +210,13 @@ ${title ? `Nome da página/empresa: ${title}.` : ''}`;
       case 3: return !!audience;
       case 4: return !!tone;
       case 5: return true;
+      case 6: return true;
       default: return false;
     }
   };
 
   const wizardNext = () => {
-    if (wizardStep < 5) setWizardStep((s) => (s + 1) as AIWizardStep);
+    if (wizardStep < 6) setWizardStep((s) => (s + 1) as AIWizardStep);
     else handleCreateWithAI();
   };
 
@@ -224,12 +225,16 @@ ${title ? `Nome da página/empresa: ${title}.` : ''}`;
     else setStep('choose');
   };
 
+  const getLabel = (list: { value: string; label: string }[], val: string) =>
+    list.find((i) => i.value === val)?.label || val;
+
   const wizardTitles: Record<AIWizardStep, { title: string; desc: string; icon: React.ReactNode }> = {
     1: { title: 'Tipo de negócio', desc: 'Que tipo de negócio é o seu?', icon: <Building2 className="h-4 w-4" /> },
     2: { title: 'Sobre o negócio', desc: 'Conte-nos mais sobre o que faz', icon: <MessageSquare className="h-4 w-4" /> },
     3: { title: 'Público-alvo', desc: 'Quem são os seus clientes?', icon: <Users className="h-4 w-4" /> },
     4: { title: 'Tom de comunicação', desc: 'Como quer comunicar?', icon: <MessageSquare className="h-4 w-4" /> },
     5: { title: 'Estrutura da página', desc: 'Quantas secções deseja?', icon: <LayoutGrid className="h-4 w-4" /> },
+    6: { title: 'Resumo', desc: 'Reveja as suas escolhas antes de gerar', icon: <Sparkles className="h-4 w-4" /> },
   };
 
   const renderWizardContent = () => {
@@ -340,6 +345,37 @@ ${title ? `Nome da página/empresa: ${title}.` : ''}`;
             ))}
           </div>
         );
+
+      case 6: {
+        const summaryItems = [
+          { step: 1 as AIWizardStep, label: 'Tipo de negócio', value: getLabel(BUSINESS_TYPES, businessType) },
+          { step: 2 as AIWizardStep, label: 'Detalhes', value: title ? `${title} — ${businessDetails.slice(0, 60)}${businessDetails.length > 60 ? '...' : ''}` : businessDetails.slice(0, 80) + (businessDetails.length > 80 ? '...' : '') },
+          { step: 3 as AIWizardStep, label: 'Público-alvo', value: getLabel(AUDIENCES, audience) },
+          { step: 4 as AIWizardStep, label: 'Tom', value: `${TONES.find(t => t.value === tone)?.emoji || ''} ${getLabel(TONES, tone)}` },
+          { step: 5 as AIWizardStep, label: 'Secções', value: `${sectionCount} secções` },
+        ];
+        return (
+          <div className="space-y-2">
+            {summaryItems.map((item) => (
+              <div
+                key={item.step}
+                className="flex items-center justify-between p-3 rounded-lg border border-border bg-muted/20"
+              >
+                <div className="min-w-0 flex-1">
+                  <p className="text-[11px] font-medium text-muted-foreground uppercase tracking-wide">{item.label}</p>
+                  <p className="text-sm text-foreground truncate">{item.value}</p>
+                </div>
+                <button
+                  onClick={() => setWizardStep(item.step)}
+                  className="ml-3 shrink-0 text-xs text-primary hover:underline font-medium"
+                >
+                  Editar
+                </button>
+              </div>
+            ))}
+          </div>
+        );
+      }
     }
   };
 
@@ -441,7 +477,7 @@ ${title ? `Nome da página/empresa: ${title}.` : ''}`;
               <>
                 {/* Progress indicator */}
                 <div className="flex items-center gap-1">
-                  {[1, 2, 3, 4, 5].map((s) => (
+                  {[1, 2, 3, 4, 5, 6].map((s) => (
                     <div
                       key={s}
                       className={`h-1 flex-1 rounded-full transition-all duration-300 ${
@@ -455,7 +491,7 @@ ${title ? `Nome da página/empresa: ${title}.` : ''}`;
                   <Button variant="ghost" size="sm" onClick={wizardBack} className="gap-1 -ml-2">
                     <ArrowLeft className="h-3.5 w-3.5" /> Voltar
                   </Button>
-                  <span className="text-xs text-muted-foreground">{wizardStep} de 5</span>
+                  <span className="text-xs text-muted-foreground">{wizardStep} de 6</span>
                 </div>
 
                 {renderWizardContent()}
@@ -465,7 +501,7 @@ ${title ? `Nome da página/empresa: ${title}.` : ''}`;
                   disabled={!canAdvanceWizard()}
                   className="w-full gap-2"
                 >
-                  {wizardStep === 5 ? (
+                  {wizardStep === 6 ? (
                     <>
                       <Sparkles className="h-4 w-4" />
                       Gerar Página com IA
