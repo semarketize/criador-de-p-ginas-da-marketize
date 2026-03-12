@@ -15,14 +15,34 @@ export interface SectionStyle {
   backgroundOverlay?: string;
 }
 
+// ── Common text styling for template sections ──
+
+export interface TextStyle {
+  color?: string;
+  fontSize?: number;
+  align?: 'left' | 'center' | 'right';
+  fontWeight?: string;
+}
+
+// ── Element style for individual element spacing/sizing ──
+
+export interface ElementStyle {
+  marginTop?: number;
+  marginBottom?: number;
+  padding?: number;
+  width?: string; // e.g. '100%', '50%', 'auto'
+  backgroundColor?: string;
+}
+
 // ── Element types for blank sections ──
 
-export type ElementType = 'text' | 'heading' | 'image' | 'button' | 'divider' | 'spacer' | 'icon' | 'video';
+export type ElementType = 'text' | 'heading' | 'image' | 'button' | 'divider' | 'spacer' | 'icon' | 'video' | 'columns';
 
 export interface ElementBase {
   id: string;
   type: ElementType;
   props: Record<string, any>;
+  elementStyle?: ElementStyle;
 }
 
 export interface TextElementProps {
@@ -41,6 +61,7 @@ export interface HeadingElementProps {
   level?: 'h1' | 'h2' | 'h3' | 'h4';
   align?: 'left' | 'center' | 'right';
   color?: string;
+  fontSize?: number;
 }
 
 export interface ImageElementProps {
@@ -83,6 +104,12 @@ export interface VideoElementProps {
   aspectRatio?: '16/9' | '4/3' | '1/1';
 }
 
+export interface ColumnsElementProps {
+  layout: '50-50' | '33-33-33' | '30-70' | '70-30' | '25-50-25' | '25-25-25-25';
+  columns: { elements: PageElement[] }[];
+  gap?: number;
+}
+
 export type PageElement = ElementBase;
 
 // ── Section content types ──
@@ -94,6 +121,9 @@ export interface HeroContent {
   ctaLink: string;
   imageUrl?: string;
   variant: 'centered' | 'split' | 'minimal' | 'gradient' | 'full-image' | 'video-bg';
+  titleStyle?: TextStyle;
+  subtitleStyle?: TextStyle;
+  ctaStyle?: { bgColor?: string; textColor?: string; borderRadius?: number; fontSize?: number };
 }
 
 export interface FeatureItem {
@@ -108,6 +138,8 @@ export interface FeaturesContent {
   items: FeatureItem[];
   variant: 'grid' | 'list' | 'cards' | 'icon-left' | 'bordered' | 'alternating';
   columns?: number;
+  titleStyle?: TextStyle;
+  subtitleStyle?: TextStyle;
 }
 
 export interface CtaContent {
@@ -116,6 +148,9 @@ export interface CtaContent {
   buttonText: string;
   buttonLink: string;
   variant: 'banner' | 'card' | 'minimal' | 'split-image' | 'gradient' | 'floating';
+  titleStyle?: TextStyle;
+  subtitleStyle?: TextStyle;
+  buttonStyle?: { bgColor?: string; textColor?: string; borderRadius?: number; fontSize?: number };
 }
 
 export interface TestimonialItem {
@@ -129,6 +164,7 @@ export interface TestimonialsContent {
   title: string;
   items: TestimonialItem[];
   variant: 'cards' | 'carousel' | 'simple' | 'large-quote' | 'minimal' | 'grid';
+  titleStyle?: TextStyle;
 }
 
 export interface FaqItem {
@@ -141,6 +177,8 @@ export interface FaqContent {
   subtitle: string;
   items: FaqItem[];
   variant: 'accordion' | 'two-column' | 'cards' | 'minimal';
+  titleStyle?: TextStyle;
+  subtitleStyle?: TextStyle;
 }
 
 export interface FooterLink {
@@ -172,6 +210,8 @@ export interface PricingContent {
   subtitle: string;
   plans: PricingPlan[];
   variant: 'cards' | 'comparison' | 'minimal' | 'gradient';
+  titleStyle?: TextStyle;
+  subtitleStyle?: TextStyle;
 }
 
 export interface ContactContent {
@@ -180,6 +220,9 @@ export interface ContactContent {
   fields: { label: string; type: 'text' | 'email' | 'textarea'; required: boolean }[];
   buttonText: string;
   variant: 'simple' | 'split' | 'card' | 'minimal';
+  titleStyle?: TextStyle;
+  subtitleStyle?: TextStyle;
+  buttonStyle?: { bgColor?: string; textColor?: string; borderRadius?: number };
 }
 
 export interface StatItem {
@@ -194,6 +237,8 @@ export interface StatsContent {
   subtitle: string;
   items: StatItem[];
   variant: 'inline' | 'cards' | 'centered' | 'gradient';
+  titleStyle?: TextStyle;
+  subtitleStyle?: TextStyle;
 }
 
 export interface LogoBarContent {
@@ -274,6 +319,27 @@ export const AVAILABLE_ICONS = [
   'BarChart', 'Lock', 'Mail', 'Phone', 'MapPin', 'Settings',
   'Lightbulb', 'Layers', 'Code', 'Database', 'Cloud', 'Cpu',
 ] as const;
+
+export const COLUMN_LAYOUTS: { label: string; value: ColumnsElementProps['layout']; cols: number }[] = [
+  { label: '50 / 50', value: '50-50', cols: 2 },
+  { label: '33 / 33 / 33', value: '33-33-33', cols: 3 },
+  { label: '30 / 70', value: '30-70', cols: 2 },
+  { label: '70 / 30', value: '70-30', cols: 2 },
+  { label: '25 / 50 / 25', value: '25-50-25', cols: 3 },
+  { label: '25 × 4', value: '25-25-25-25', cols: 4 },
+];
+
+export function getColumnWidths(layout: ColumnsElementProps['layout']): string[] {
+  switch (layout) {
+    case '50-50': return ['50%', '50%'];
+    case '33-33-33': return ['33.33%', '33.33%', '33.33%'];
+    case '30-70': return ['30%', '70%'];
+    case '70-30': return ['70%', '30%'];
+    case '25-50-25': return ['25%', '50%', '25%'];
+    case '25-25-25-25': return ['25%', '25%', '25%', '25%'];
+    default: return ['50%', '50%'];
+  }
+}
 
 export function createDefaultSection(type: SectionType, id: string): Section {
   const defaults: Record<SectionType, SectionContent> = {

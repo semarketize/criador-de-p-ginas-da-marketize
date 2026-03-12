@@ -69,6 +69,7 @@ export function InlineEditable({
       onKeyDown={handleKeyDown}
       onClick={handleClick}
       data-placeholder={placeholder}
+      title="Clique para editar"
     >
       {value}
     </Tag>

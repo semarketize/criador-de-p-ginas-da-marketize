@@ -4,6 +4,7 @@ import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
 import { Monitor, Smartphone } from 'lucide-react';
+import { ImageUpload } from '@/components/editor/ImageUpload';
 
 const BG_PRESETS = [
   { label: 'Padrão', value: '' },
@@ -79,18 +80,38 @@ export function StyleProperties({ style, onUpdate }: Props) {
         />
       </div>
 
-      {/* Background Image */}
+      {/* Background Image - now with upload */}
       <div className="space-y-2">
         <Label className="text-xs font-semibold">Imagem de Fundo</Label>
-        <Input
+        <ImageUpload
           value={style.backgroundImage || ''}
-          onChange={(e) => set('backgroundImage', e.target.value)}
-          placeholder="URL da imagem"
-          className="h-8 text-xs"
+          onChange={(url) => set('backgroundImage', url)}
+          placeholder="Carregar imagem de fundo"
+          aspectRatio="16/9"
         />
         {style.backgroundImage && (
           <div className="space-y-1.5">
             <Label className="text-xs">Sobreposição</Label>
+            <div className="grid grid-cols-4 gap-1">
+              {[
+                { label: 'Nenhuma', value: '' },
+                { label: 'Leve', value: 'rgba(0,0,0,0.3)' },
+                { label: 'Média', value: 'rgba(0,0,0,0.5)' },
+                { label: 'Forte', value: 'rgba(0,0,0,0.7)' },
+              ].map((preset) => (
+                <button
+                  key={preset.value}
+                  onClick={() => set('backgroundOverlay', preset.value)}
+                  className={`px-2 py-1.5 rounded text-[10px] border transition-colors ${
+                    (style.backgroundOverlay || '') === preset.value
+                      ? 'border-primary bg-primary/5 text-primary font-medium'
+                      : 'border-border text-muted-foreground'
+                  }`}
+                >
+                  {preset.label}
+                </button>
+              ))}
+            </div>
             <Input
               value={style.backgroundOverlay || ''}
               onChange={(e) => set('backgroundOverlay', e.target.value)}
