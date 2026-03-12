@@ -491,7 +491,7 @@ ${title ? `Nome da página/empresa: ${title}.` : ''}`;
                   <Button variant="ghost" size="sm" onClick={wizardBack} className="gap-1 -ml-2">
                     <ArrowLeft className="h-3.5 w-3.5" /> Voltar
                   </Button>
-                  <span className="text-xs text-muted-foreground">{wizardStep} de 5</span>
+                  <span className="text-xs text-muted-foreground">{wizardStep} de 6</span>
                 </div>
 
                 {renderWizardContent()}
