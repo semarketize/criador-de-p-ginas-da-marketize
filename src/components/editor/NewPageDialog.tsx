@@ -210,12 +210,13 @@ ${title ? `Nome da página/empresa: ${title}.` : ''}`;
       case 3: return !!audience;
       case 4: return !!tone;
       case 5: return true;
+      case 6: return true;
       default: return false;
     }
   };
 
   const wizardNext = () => {
-    if (wizardStep < 5) setWizardStep((s) => (s + 1) as AIWizardStep);
+    if (wizardStep < 6) setWizardStep((s) => (s + 1) as AIWizardStep);
     else handleCreateWithAI();
   };
 
@@ -224,12 +225,16 @@ ${title ? `Nome da página/empresa: ${title}.` : ''}`;
     else setStep('choose');
   };
 
+  const getLabel = (list: { value: string; label: string }[], val: string) =>
+    list.find((i) => i.value === val)?.label || val;
+
   const wizardTitles: Record<AIWizardStep, { title: string; desc: string; icon: React.ReactNode }> = {
     1: { title: 'Tipo de negócio', desc: 'Que tipo de negócio é o seu?', icon: <Building2 className="h-4 w-4" /> },
     2: { title: 'Sobre o negócio', desc: 'Conte-nos mais sobre o que faz', icon: <MessageSquare className="h-4 w-4" /> },
     3: { title: 'Público-alvo', desc: 'Quem são os seus clientes?', icon: <Users className="h-4 w-4" /> },
     4: { title: 'Tom de comunicação', desc: 'Como quer comunicar?', icon: <MessageSquare className="h-4 w-4" /> },
     5: { title: 'Estrutura da página', desc: 'Quantas secções deseja?', icon: <LayoutGrid className="h-4 w-4" /> },
+    6: { title: 'Resumo', desc: 'Reveja as suas escolhas antes de gerar', icon: <Sparkles className="h-4 w-4" /> },
   };
 
   const renderWizardContent = () => {
