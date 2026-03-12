@@ -26,6 +26,7 @@ interface Props {
   onClose: () => void;
   selectedElementId?: string | null;
   onSelectElement?: (id: string | null) => void;
+  onAddElement?: (type: string) => void;
 }
 
 export function PropertiesPanel({ section, onUpdateContent, onUpdateStyle, onClose, selectedElementId, onSelectElement }: Props) {

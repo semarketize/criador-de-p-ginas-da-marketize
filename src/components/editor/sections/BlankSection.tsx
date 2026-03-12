@@ -56,7 +56,8 @@ function RenderElement({ element, onUpdate, isEditing, isSelected, onSelect }: {
 }) {
   const p = element.props;
 
-  const wrapperClick = (e: React.MouseEvent) => {
+  // Use capture phase so selection fires before InlineEditable's stopPropagation
+  const wrapperClickCapture = (e: React.MouseEvent) => {
     e.stopPropagation();
     onSelect?.();
   };

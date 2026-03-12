@@ -277,6 +277,26 @@ export default function Editor() {
             onClose={() => setActiveSection(null)}
             selectedElementId={selectedElementId}
             onSelectElement={setSelectedElementId}
+            onAddElement={activeSectionData.type === 'blank' ? (type: string) => {
+              const { nanoid: makeId } = require('nanoid');
+              const blankContent = activeSectionData.content as BlankContent;
+              const defaults: Record<string, Record<string, any>> = {
+                heading: { text: 'Novo título', level: 'h2', align: 'center' },
+                text: { text: 'Escreva o seu texto aqui. Clique para editar.', fontSize: 16, fontWeight: '400', align: 'left' },
+                image: { src: '', alt: '', borderRadius: 8, maxWidth: 100 },
+                button: { text: 'Clique aqui', link: '#', size: 'md', borderRadius: 8, align: 'center' },
+                divider: { style: 'solid', thickness: 1 },
+                spacer: { height: 40 },
+                icon: { icon: 'Star', size: 48, align: 'center' },
+                video: { url: '', aspectRatio: '16/9' },
+              };
+              const el = { id: nanoid(6), type, props: defaults[type] || {} };
+              handleUpdateSection(activeSectionData.id, {
+                ...blankContent,
+                elements: [...blankContent.elements, el],
+              } as any);
+              setSelectedElementId(el.id);
+            } : undefined}
           />
         )}
       </div>
