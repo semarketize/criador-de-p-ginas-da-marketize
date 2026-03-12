@@ -345,6 +345,37 @@ ${title ? `Nome da página/empresa: ${title}.` : ''}`;
             ))}
           </div>
         );
+
+      case 6: {
+        const summaryItems = [
+          { step: 1 as AIWizardStep, label: 'Tipo de negócio', value: getLabel(BUSINESS_TYPES, businessType) },
+          { step: 2 as AIWizardStep, label: 'Detalhes', value: title ? `${title} — ${businessDetails.slice(0, 60)}${businessDetails.length > 60 ? '...' : ''}` : businessDetails.slice(0, 80) + (businessDetails.length > 80 ? '...' : '') },
+          { step: 3 as AIWizardStep, label: 'Público-alvo', value: getLabel(AUDIENCES, audience) },
+          { step: 4 as AIWizardStep, label: 'Tom', value: `${TONES.find(t => t.value === tone)?.emoji || ''} ${getLabel(TONES, tone)}` },
+          { step: 5 as AIWizardStep, label: 'Secções', value: `${sectionCount} secções` },
+        ];
+        return (
+          <div className="space-y-2">
+            {summaryItems.map((item) => (
+              <div
+                key={item.step}
+                className="flex items-center justify-between p-3 rounded-lg border border-border bg-muted/20"
+              >
+                <div className="min-w-0 flex-1">
+                  <p className="text-[11px] font-medium text-muted-foreground uppercase tracking-wide">{item.label}</p>
+                  <p className="text-sm text-foreground truncate">{item.value}</p>
+                </div>
+                <button
+                  onClick={() => setWizardStep(item.step)}
+                  className="ml-3 shrink-0 text-xs text-primary hover:underline font-medium"
+                >
+                  Editar
+                </button>
+              </div>
+            ))}
+          </div>
+        );
+      }
     }
   };
 
