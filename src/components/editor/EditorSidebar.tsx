@@ -73,7 +73,7 @@ interface Props {
   onDuplicate: (id: string) => void;
 }
 
-const SECTION_TYPES: SectionType[] = ['hero', 'features', 'cta', 'testimonials', 'faq', 'footer', 'pricing', 'contact', 'stats', 'logobar'];
+const SECTION_TYPES: SectionType[] = ['hero', 'features', 'cta', 'testimonials', 'faq', 'footer', 'pricing', 'contact', 'stats', 'logobar', 'blank'];
 
 export function EditorSidebar({ sections, activeId, onSelectSection, onReorder, onToggleVisibility, onDelete, onAdd, onDuplicate }: Props) {
   const [addOpen, setAddOpen] = useState(false);

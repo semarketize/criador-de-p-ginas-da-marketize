@@ -5,7 +5,7 @@ import { usePages, useDeletePage, useDuplicatePage } from '@/hooks/usePages';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { Plus, MoreHorizontal, Copy, Trash2, ExternalLink, LogOut, FileText, Loader2 } from 'lucide-react';
+import { Plus, MoreHorizontal, Copy, Trash2, ExternalLink, LogOut, FileText, Loader2, Settings } from 'lucide-react';
 import { Page } from '@/types/editor';
 import { NewPageDialog } from '@/components/editor/NewPageDialog';
 import { formatDistanceToNow } from 'date-fns';
@@ -28,10 +28,11 @@ export default function Dashboard() {
           <h1 className="font-display text-lg font-bold tracking-tight text-foreground">
             PageForge
           </h1>
-          <div className="flex items-center gap-3">
-            <span className="text-sm text-muted-foreground hidden sm:block">
-              {user?.email}
-            </span>
+          <div className="flex items-center gap-2">
+            <span className="text-sm text-muted-foreground hidden sm:block">{user?.email}</span>
+            <Button variant="ghost" size="icon" onClick={() => navigate('/settings')} title="Definições">
+              <Settings className="h-4 w-4" />
+            </Button>
             <Button variant="ghost" size="icon" onClick={signOut} title="Sair">
               <LogOut className="h-4 w-4" />
             </Button>
@@ -46,11 +47,7 @@ export default function Dashboard() {
             <h2 className="text-2xl font-semibold tracking-tight text-foreground">As suas páginas</h2>
             <p className="text-sm text-muted-foreground mt-1">Crie e gira as suas landing pages</p>
           </div>
-          <Button
-            onClick={() => setNewPageOpen(true)}
-            className="gap-2"
-            style={{ borderRadius: 'var(--pf-radius-ui)' }}
-          >
+          <Button onClick={() => setNewPageOpen(true)} className="gap-2" style={{ borderRadius: 'var(--pf-radius-ui)' }}>
             <Plus className="h-4 w-4" />
             Nova Página
           </Button>
@@ -61,11 +58,7 @@ export default function Dashboard() {
             <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
           </div>
         ) : !pages?.length ? (
-          <motion.div
-            initial={{ opacity: 0, y: 10 }}
-            animate={{ opacity: 1, y: 0 }}
-            className="text-center py-20"
-          >
+          <motion.div initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} className="text-center py-20">
             <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-muted mb-4">
               <FileText className="h-7 w-7 text-muted-foreground" />
             </div>
@@ -79,19 +72,13 @@ export default function Dashboard() {
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
             {pages.map((page: Page, i: number) => (
-              <motion.div
-                key={page.id}
-                initial={{ opacity: 0, y: 10 }}
-                animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: i * 0.05 }}
-              >
+              <motion.div key={page.id} initial={{ opacity: 0, y: 10 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: i * 0.05 }}>
                 <Card
                   className="group cursor-pointer hover:shadow-[var(--pf-shadow-md)] transition-all duration-200 border-border/50"
                   style={{ borderRadius: 'var(--pf-radius-card)' }}
                   onClick={() => navigate(`/editor/${page.id}`)}
                 >
                   <CardContent className="p-4">
-                    {/* Thumbnail placeholder */}
                     <div className="aspect-[16/10] rounded-lg bg-muted mb-3 flex items-center justify-center overflow-hidden">
                       <div className="text-xs text-muted-foreground flex flex-col items-center gap-1">
                         <FileText className="h-5 w-5" />
@@ -104,9 +91,7 @@ export default function Dashboard() {
                         <h3 className="font-medium text-sm text-foreground truncate">{page.title}</h3>
                         <div className="flex items-center gap-2 mt-1">
                           <span className={`inline-flex items-center text-[11px] font-medium px-1.5 py-0.5 rounded-full ${
-                            page.status === 'published'
-                              ? 'bg-emerald-100 text-emerald-700'
-                              : 'bg-muted text-muted-foreground'
+                            page.status === 'published' ? 'bg-emerald-100 text-emerald-700' : 'bg-muted text-muted-foreground'
                           }`}>
                             {page.status === 'published' ? 'Publicada' : 'Rascunho'}
                           </span>
@@ -114,6 +99,18 @@ export default function Dashboard() {
                             {formatDistanceToNow(new Date(page.updated_at), { addSuffix: true, locale: pt })}
                           </span>
                         </div>
+                        {page.status === 'published' && (
+                          <a
+                            href={`/p/${page.slug}`}
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            onClick={(e) => e.stopPropagation()}
+                            className="text-[11px] text-primary hover:underline mt-1 inline-flex items-center gap-1"
+                          >
+                            <ExternalLink className="h-3 w-3" />
+                            /p/{page.slug}
+                          </a>
+                        )}
                       </div>
 
                       <DropdownMenu>
@@ -133,10 +130,7 @@ export default function Dashboard() {
                             <Copy className="h-4 w-4 mr-2" />
                             Duplicar
                           </DropdownMenuItem>
-                          <DropdownMenuItem
-                            className="text-destructive"
-                            onClick={() => deletePage.mutate(page.id)}
-                          >
+                          <DropdownMenuItem className="text-destructive" onClick={() => deletePage.mutate(page.id)}>
                             <Trash2 className="h-4 w-4 mr-2" />
                             Eliminar
                           </DropdownMenuItem>

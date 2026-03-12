@@ -2,6 +2,8 @@ import { SectionStyle } from '@/types/editor';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
+import { Switch } from '@/components/ui/switch';
+import { Monitor, Smartphone } from 'lucide-react';
 
 const BG_PRESETS = [
   { label: 'Padrão', value: '' },
@@ -15,6 +17,31 @@ const BG_PRESETS = [
   { label: 'Rosa claro', value: '#fff1f2' },
 ];
 
+const SHADOW_PRESETS: { label: string; value: SectionStyle['shadow'] }[] = [
+  { label: 'Nenhuma', value: 'none' },
+  { label: 'Suave', value: 'sm' },
+  { label: 'Média', value: 'md' },
+  { label: 'Grande', value: 'lg' },
+  { label: 'Extra', value: 'xl' },
+];
+
+const SHADOW_CSS: Record<string, string> = {
+  none: 'none',
+  sm: '0 1px 3px rgba(0,0,0,0.1)',
+  md: '0 4px 12px rgba(0,0,0,0.1)',
+  lg: '0 10px 30px rgba(0,0,0,0.12)',
+  xl: '0 20px 50px rgba(0,0,0,0.15)',
+};
+
+const ANIMATION_PRESETS: { label: string; value: SectionStyle['animation'] }[] = [
+  { label: 'Nenhuma', value: 'none' },
+  { label: 'Fade', value: 'fade' },
+  { label: 'Subir', value: 'slide-up' },
+  { label: 'Esquerda', value: 'slide-left' },
+  { label: 'Bounce', value: 'bounce' },
+  { label: 'Zoom', value: 'zoom' },
+];
+
 interface Props {
   style: SectionStyle;
   onUpdate: (style: SectionStyle) => void;
@@ -25,9 +52,10 @@ export function StyleProperties({ style, onUpdate }: Props) {
     onUpdate({ ...style, [key]: value });
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-5">
+      {/* Background Color */}
       <div className="space-y-2">
-        <Label className="text-xs">Cor de Fundo</Label>
+        <Label className="text-xs font-semibold">Cor de Fundo</Label>
         <div className="grid grid-cols-5 gap-1.5">
           {BG_PRESETS.map((preset) => (
             <button
@@ -51,8 +79,31 @@ export function StyleProperties({ style, onUpdate }: Props) {
         />
       </div>
 
+      {/* Background Image */}
       <div className="space-y-2">
-        <Label className="text-xs">Espaçamento Vertical: {style.paddingY ?? 80}px</Label>
+        <Label className="text-xs font-semibold">Imagem de Fundo</Label>
+        <Input
+          value={style.backgroundImage || ''}
+          onChange={(e) => set('backgroundImage', e.target.value)}
+          placeholder="URL da imagem"
+          className="h-8 text-xs"
+        />
+        {style.backgroundImage && (
+          <div className="space-y-1.5">
+            <Label className="text-xs">Sobreposição</Label>
+            <Input
+              value={style.backgroundOverlay || ''}
+              onChange={(e) => set('backgroundOverlay', e.target.value)}
+              placeholder="rgba(0,0,0,0.5)"
+              className="h-8 text-xs"
+            />
+          </div>
+        )}
+      </div>
+
+      {/* Padding */}
+      <div className="space-y-2">
+        <Label className="text-xs font-semibold">Espaçamento Vertical: {style.paddingY ?? 80}px</Label>
         <Slider
           value={[style.paddingY ?? 80]}
           onValueChange={([v]) => set('paddingY', v)}
@@ -60,6 +111,85 @@ export function StyleProperties({ style, onUpdate }: Props) {
           max={200}
           step={4}
         />
+      </div>
+
+      {/* Opacity */}
+      <div className="space-y-2">
+        <Label className="text-xs font-semibold">Opacidade: {style.opacity ?? 100}%</Label>
+        <Slider
+          value={[style.opacity ?? 100]}
+          onValueChange={([v]) => set('opacity', v)}
+          min={10}
+          max={100}
+          step={5}
+        />
+      </div>
+
+      {/* Border Radius */}
+      <div className="space-y-2">
+        <Label className="text-xs font-semibold">Raio de Borda: {style.borderRadius ?? 0}px</Label>
+        <Slider
+          value={[style.borderRadius ?? 0]}
+          onValueChange={([v]) => set('borderRadius', v)}
+          min={0}
+          max={40}
+          step={2}
+        />
+      </div>
+
+      {/* Shadow */}
+      <div className="space-y-2">
+        <Label className="text-xs font-semibold">Sombra</Label>
+        <div className="grid grid-cols-5 gap-1.5">
+          {SHADOW_PRESETS.map((preset) => (
+            <button
+              key={preset.value}
+              onClick={() => set('shadow', preset.value)}
+              className={`h-10 rounded-md border-2 transition-colors flex items-center justify-center ${
+                (style.shadow || 'none') === preset.value ? 'border-primary' : 'border-border'
+              }`}
+            >
+              <div className="w-5 h-5 bg-card rounded" style={{ boxShadow: SHADOW_CSS[preset.value || 'none'] }} />
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Animation */}
+      <div className="space-y-2">
+        <Label className="text-xs font-semibold">Animação de Entrada</Label>
+        <div className="grid grid-cols-3 gap-1.5">
+          {ANIMATION_PRESETS.map((preset) => (
+            <button
+              key={preset.value}
+              onClick={() => set('animation', preset.value)}
+              className={`px-2 py-2 rounded-md border-2 text-[11px] font-medium transition-colors ${
+                (style.animation || 'none') === preset.value ? 'border-primary bg-primary/5 text-primary' : 'border-border text-muted-foreground'
+              }`}
+            >
+              {preset.label}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      {/* Device Visibility */}
+      <div className="space-y-3">
+        <Label className="text-xs font-semibold">Visibilidade</Label>
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2 text-xs">
+            <Monitor className="h-3.5 w-3.5 text-muted-foreground" />
+            <span>Desktop</span>
+          </div>
+          <Switch checked={style.visibleDesktop !== false} onCheckedChange={(v) => set('visibleDesktop', v)} />
+        </div>
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-2 text-xs">
+            <Smartphone className="h-3.5 w-3.5 text-muted-foreground" />
+            <span>Mobile</span>
+          </div>
+          <Switch checked={style.visibleMobile !== false} onCheckedChange={(v) => set('visibleMobile', v)} />
+        </div>
       </div>
     </div>
   );

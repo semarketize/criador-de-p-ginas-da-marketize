@@ -1,11 +1,91 @@
-export type SectionType = 'hero' | 'features' | 'cta' | 'testimonials' | 'faq' | 'footer' | 'pricing' | 'contact' | 'stats' | 'logobar';
+export type SectionType = 'hero' | 'features' | 'cta' | 'testimonials' | 'faq' | 'footer' | 'pricing' | 'contact' | 'stats' | 'logobar' | 'blank';
 
 export interface SectionStyle {
   backgroundColor?: string;
   paddingY?: number;
   customClass?: string;
   anchorId?: string;
+  opacity?: number;
+  shadow?: 'none' | 'sm' | 'md' | 'lg' | 'xl';
+  animation?: 'none' | 'fade' | 'slide-up' | 'slide-left' | 'bounce' | 'zoom' | 'shake';
+  visibleDesktop?: boolean;
+  visibleMobile?: boolean;
+  borderRadius?: number;
+  backgroundImage?: string;
+  backgroundOverlay?: string;
 }
+
+// ── Element types for blank sections ──
+
+export type ElementType = 'text' | 'heading' | 'image' | 'button' | 'divider' | 'spacer' | 'icon' | 'video';
+
+export interface ElementBase {
+  id: string;
+  type: ElementType;
+  props: Record<string, any>;
+}
+
+export interface TextElementProps {
+  text: string;
+  fontSize?: number;
+  fontWeight?: string;
+  color?: string;
+  align?: 'left' | 'center' | 'right';
+  italic?: boolean;
+  underline?: boolean;
+  lineThrough?: boolean;
+}
+
+export interface HeadingElementProps {
+  text: string;
+  level?: 'h1' | 'h2' | 'h3' | 'h4';
+  align?: 'left' | 'center' | 'right';
+  color?: string;
+}
+
+export interface ImageElementProps {
+  src: string;
+  alt?: string;
+  borderRadius?: number;
+  shadow?: boolean;
+  maxWidth?: number;
+}
+
+export interface ButtonElementProps {
+  text: string;
+  link: string;
+  bgColor?: string;
+  textColor?: string;
+  size?: 'sm' | 'md' | 'lg';
+  borderRadius?: number;
+  align?: 'left' | 'center' | 'right';
+}
+
+export interface DividerElementProps {
+  style?: 'solid' | 'dashed' | 'dotted';
+  color?: string;
+  thickness?: number;
+}
+
+export interface SpacerElementProps {
+  height: number;
+}
+
+export interface IconElementProps {
+  icon: string;
+  size?: number;
+  color?: string;
+  align?: 'left' | 'center' | 'right';
+}
+
+export interface VideoElementProps {
+  url: string;
+  aspectRatio?: '16/9' | '4/3' | '1/1';
+}
+
+export type PageElement = ElementBase;
+
+// ── Section content types ──
 
 export interface HeroContent {
   title: string;
@@ -76,8 +156,6 @@ export interface FooterContent {
   variant: 'simple' | 'columns' | 'minimal' | 'centered' | 'dark-gradient';
 }
 
-// New section types
-
 export interface PricingPlan {
   name: string;
   price: string;
@@ -124,6 +202,11 @@ export interface LogoBarContent {
   variant: 'scroll' | 'grid' | 'minimal';
 }
 
+export interface BlankContent {
+  elements: PageElement[];
+  minHeight?: number;
+}
+
 export type SectionContent =
   | HeroContent
   | FeaturesContent
@@ -134,7 +217,8 @@ export type SectionContent =
   | PricingContent
   | ContactContent
   | StatsContent
-  | LogoBarContent;
+  | LogoBarContent
+  | BlankContent;
 
 export interface Section {
   id: string;
@@ -173,6 +257,7 @@ export const SECTION_LABELS: Record<SectionType, string> = {
   contact: 'Contacto',
   stats: 'Estatísticas',
   logobar: 'Logos',
+  blank: 'Secção Livre',
 };
 
 export const PALETTE_COLORS: Record<PageTheme['palette'], { primary: string; accent: string; name: string }> = {
@@ -250,36 +335,9 @@ export function createDefaultSection(type: SectionType, id: string): Section {
       title: 'Planos e Preços',
       subtitle: 'Escolha o plano ideal para o seu negócio.',
       plans: [
-        {
-          name: 'Básico',
-          price: '19',
-          period: '/mês',
-          description: 'Para quem está a começar.',
-          features: ['1 utilizador', '5 projetos', 'Suporte por email'],
-          ctaText: 'Começar',
-          ctaLink: '#',
-          highlighted: false,
-        },
-        {
-          name: 'Profissional',
-          price: '49',
-          period: '/mês',
-          description: 'Para equipas em crescimento.',
-          features: ['5 utilizadores', 'Projetos ilimitados', 'Suporte prioritário', 'Relatórios avançados'],
-          ctaText: 'Começar',
-          ctaLink: '#',
-          highlighted: true,
-        },
-        {
-          name: 'Empresa',
-          price: '99',
-          period: '/mês',
-          description: 'Para grandes organizações.',
-          features: ['Utilizadores ilimitados', 'Projetos ilimitados', 'Suporte dedicado', 'SLA garantido', 'API personalizada'],
-          ctaText: 'Contactar',
-          ctaLink: '#',
-          highlighted: false,
-        },
+        { name: 'Básico', price: '19', period: '/mês', description: 'Para quem está a começar.', features: ['1 utilizador', '5 projetos', 'Suporte por email'], ctaText: 'Começar', ctaLink: '#', highlighted: false },
+        { name: 'Profissional', price: '49', period: '/mês', description: 'Para equipas em crescimento.', features: ['5 utilizadores', 'Projetos ilimitados', 'Suporte prioritário', 'Relatórios avançados'], ctaText: 'Começar', ctaLink: '#', highlighted: true },
+        { name: 'Empresa', price: '99', period: '/mês', description: 'Para grandes organizações.', features: ['Utilizadores ilimitados', 'Projetos ilimitados', 'Suporte dedicado', 'SLA garantido', 'API personalizada'], ctaText: 'Contactar', ctaLink: '#', highlighted: false },
       ],
       variant: 'cards',
     } as PricingContent,
@@ -316,6 +374,10 @@ export function createDefaultSection(type: SectionType, id: string): Section {
       ],
       variant: 'grid',
     } as LogoBarContent,
+    blank: {
+      elements: [],
+      minHeight: 200,
+    } as BlankContent,
   };
 
   return { id, type, content: defaults[type], visible: true, style: {} };
