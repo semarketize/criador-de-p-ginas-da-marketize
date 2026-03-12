@@ -80,7 +80,7 @@ export function SectionRenderer({ section, onUpdateContent, selectedElementId, o
       case 'contact': return <ContactSection content={section.content as ContactContent} onUpdate={onUpdateContent as any} />;
       case 'stats': return <StatsSection content={section.content as StatsContent} onUpdate={onUpdateContent as any} />;
       case 'logobar': return <LogoBarSection content={section.content as LogoBarContent} onUpdate={onUpdateContent as any} />;
-      case 'blank': return <BlankSection content={section.content as BlankContent} onUpdate={onUpdateContent as any} selectedElementId={selectedElementId} onSelectElement={onSelectElement} />;
+      case 'blank': return <BlankSection content={section.content as BlankContent} sectionId={section.id} onUpdate={onUpdateContent as any} selectedElementId={selectedElementId} onSelectElement={onSelectElement} />;
       default: return null;
     }
   };
