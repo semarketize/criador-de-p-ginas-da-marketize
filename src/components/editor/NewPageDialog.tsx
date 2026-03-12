@@ -79,7 +79,7 @@ const SECTION_COUNTS = [
 ];
 
 type Step = 'choose' | 'ai' | 'template' | 'blank';
-type AIWizardStep = 1 | 2 | 3 | 4 | 5;
+type AIWizardStep = 1 | 2 | 3 | 4 | 5 | 6;
 
 export function NewPageDialog({ open, onOpenChange }: Props) {
   const [step, setStep] = useState<Step>('choose');
