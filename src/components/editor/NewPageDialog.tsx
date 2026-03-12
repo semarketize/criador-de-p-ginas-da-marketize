@@ -501,7 +501,7 @@ ${title ? `Nome da página/empresa: ${title}.` : ''}`;
                   disabled={!canAdvanceWizard()}
                   className="w-full gap-2"
                 >
-                  {wizardStep === 5 ? (
+                  {wizardStep === 6 ? (
                     <>
                       <Sparkles className="h-4 w-4" />
                       Gerar Página com IA
