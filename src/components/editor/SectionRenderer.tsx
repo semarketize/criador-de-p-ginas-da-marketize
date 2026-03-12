@@ -1,4 +1,4 @@
-import { Section, SectionContent, HeroContent, FeaturesContent, CtaContent, TestimonialsContent, FaqContent, FooterContent, PricingContent, ContactContent, StatsContent, LogoBarContent } from '@/types/editor';
+import { Section, SectionContent, SectionStyle, HeroContent, FeaturesContent, CtaContent, TestimonialsContent, FaqContent, FooterContent, PricingContent, ContactContent, StatsContent, LogoBarContent, BlankContent } from '@/types/editor';
 import { HeroSection } from './sections/HeroSection';
 import { FeaturesSection } from './sections/FeaturesSection';
 import { CtaSection } from './sections/CtaSection';
@@ -9,27 +9,62 @@ import { PricingSection } from './sections/PricingSection';
 import { ContactSection } from './sections/ContactSection';
 import { StatsSection } from './sections/StatsSection';
 import { LogoBarSection } from './sections/LogoBarSection';
+import { BlankSection } from './sections/BlankSection';
+import { motion } from 'framer-motion';
+import { useRef, useEffect, useState } from 'react';
 
 interface Props {
   section: Section;
   onUpdateContent?: (content: SectionContent) => void;
+  selectedElementId?: string | null;
+  onSelectElement?: (id: string | null) => void;
 }
 
-export function SectionRenderer({ section, onUpdateContent }: Props) {
+const SHADOW_MAP: Record<string, string> = {
+  none: 'none',
+  sm: '0 1px 3px rgba(0,0,0,0.1)',
+  md: '0 4px 12px rgba(0,0,0,0.1)',
+  lg: '0 10px 30px rgba(0,0,0,0.12)',
+  xl: '0 20px 50px rgba(0,0,0,0.15)',
+};
+
+const ANIMATION_VARIANTS: Record<string, any> = {
+  fade: { hidden: { opacity: 0 }, visible: { opacity: 1 } },
+  'slide-up': { hidden: { opacity: 0, y: 40 }, visible: { opacity: 1, y: 0 } },
+  'slide-left': { hidden: { opacity: 0, x: -40 }, visible: { opacity: 1, x: 0 } },
+  bounce: { hidden: { opacity: 0, y: 40 }, visible: { opacity: 1, y: 0, transition: { type: 'spring', bounce: 0.5 } } },
+  zoom: { hidden: { opacity: 0, scale: 0.9 }, visible: { opacity: 1, scale: 1 } },
+  shake: { hidden: { opacity: 0, x: -10 }, visible: { opacity: 1, x: 0, transition: { type: 'spring', stiffness: 500 } } },
+};
+
+export function SectionRenderer({ section, onUpdateContent, selectedElementId, onSelectElement }: Props) {
   if (!section.visible) return null;
+  const [isInView, setIsInView] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
 
+  useEffect(() => {
+    if (!ref.current) return;
+    const obs = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) setIsInView(true); }, { threshold: 0.1 });
+    obs.observe(ref.current);
+    return () => obs.disconnect();
+  }, []);
+
+  const s = section.style || {};
   const sectionStyle: React.CSSProperties = {};
-  if (section.style?.backgroundColor) sectionStyle.backgroundColor = section.style.backgroundColor;
-  if (section.style?.paddingY !== undefined) {
-    sectionStyle.paddingTop = `${section.style.paddingY}px`;
-    sectionStyle.paddingBottom = `${section.style.paddingY}px`;
+  if (s.backgroundColor) sectionStyle.backgroundColor = s.backgroundColor;
+  if (s.paddingY !== undefined) {
+    sectionStyle.paddingTop = `${s.paddingY}px`;
+    sectionStyle.paddingBottom = `${s.paddingY}px`;
   }
-
-  const wrapperProps = {
-    style: sectionStyle,
-    id: section.style?.anchorId || undefined,
-    className: section.style?.customClass || undefined,
-  };
+  if (s.opacity !== undefined && s.opacity < 100) sectionStyle.opacity = s.opacity / 100;
+  if (s.shadow && s.shadow !== 'none') sectionStyle.boxShadow = SHADOW_MAP[s.shadow];
+  if (s.borderRadius) sectionStyle.borderRadius = `${s.borderRadius}px`;
+  if (s.backgroundImage) {
+    sectionStyle.backgroundImage = `url(${s.backgroundImage})`;
+    sectionStyle.backgroundSize = 'cover';
+    sectionStyle.backgroundPosition = 'center';
+    sectionStyle.position = 'relative';
+  }
 
   const renderSection = () => {
     switch (section.type) {
@@ -43,15 +78,45 @@ export function SectionRenderer({ section, onUpdateContent }: Props) {
       case 'contact': return <ContactSection content={section.content as ContactContent} onUpdate={onUpdateContent as any} />;
       case 'stats': return <StatsSection content={section.content as StatsContent} onUpdate={onUpdateContent as any} />;
       case 'logobar': return <LogoBarSection content={section.content as LogoBarContent} onUpdate={onUpdateContent as any} />;
+      case 'blank': return <BlankSection content={section.content as BlankContent} onUpdate={onUpdateContent as any} selectedElementId={selectedElementId} onSelectElement={onSelectElement} />;
       default: return null;
     }
   };
 
-  const hasStyleOverrides = section.style?.backgroundColor || section.style?.paddingY !== undefined || section.style?.anchorId || section.style?.customClass;
+  const animation = s.animation && s.animation !== 'none' ? s.animation : null;
+  const variants = animation ? ANIMATION_VARIANTS[animation] : null;
 
-  if (hasStyleOverrides) {
-    return <div {...wrapperProps}>{renderSection()}</div>;
+  const inner = (
+    <>
+      {s.backgroundImage && s.backgroundOverlay && (
+        <div className="absolute inset-0" style={{ backgroundColor: s.backgroundOverlay, zIndex: 0 }} />
+      )}
+      <div style={{ position: s.backgroundImage ? 'relative' : undefined, zIndex: s.backgroundImage ? 1 : undefined }}>
+        {renderSection()}
+      </div>
+    </>
+  );
+
+  if (variants) {
+    return (
+      <motion.div
+        ref={ref}
+        style={sectionStyle}
+        id={s.anchorId || undefined}
+        className={s.customClass || undefined}
+        initial="hidden"
+        animate={isInView ? 'visible' : 'hidden'}
+        variants={variants}
+        transition={{ duration: 0.6, ease: 'easeOut' }}
+      >
+        {inner}
+      </motion.div>
+    );
   }
 
-  return renderSection();
+  return (
+    <div ref={ref} style={sectionStyle} id={s.anchorId || undefined} className={s.customClass || undefined}>
+      {inner}
+    </div>
+  );
 }

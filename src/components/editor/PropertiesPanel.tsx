@@ -1,4 +1,4 @@
-import { Section, SectionContent, SectionStyle, SECTION_LABELS } from '@/types/editor';
+import { Section, SectionContent, SectionStyle, BlankContent, SECTION_LABELS } from '@/types/editor';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { X } from 'lucide-react';
 import { HeroProperties } from './properties/HeroProperties';
@@ -13,6 +13,7 @@ import { StatsProperties } from './properties/StatsProperties';
 import { LogoBarProperties } from './properties/LogoBarProperties';
 import { StyleProperties } from './properties/StyleProperties';
 import { AdvancedProperties } from './properties/AdvancedProperties';
+import { ElementProperties } from './properties/ElementProperties';
 import { ScrollArea } from '@/components/ui/scroll-area';
 
 interface Props {
@@ -20,10 +21,38 @@ interface Props {
   onUpdateContent: (content: SectionContent) => void;
   onUpdateStyle: (style: SectionStyle) => void;
   onClose: () => void;
+  selectedElementId?: string | null;
+  onSelectElement?: (id: string | null) => void;
 }
 
-export function PropertiesPanel({ section, onUpdateContent, onUpdateStyle, onClose }: Props) {
+export function PropertiesPanel({ section, onUpdateContent, onUpdateStyle, onClose, selectedElementId, onSelectElement }: Props) {
+  // For blank sections, show element properties when an element is selected
+  const isBlank = section.type === 'blank';
+  const blankContent = isBlank ? (section.content as BlankContent) : null;
+  const selectedElement = blankContent?.elements.find((el) => el.id === selectedElementId);
+
   const renderContentPanel = () => {
+    if (isBlank && selectedElement) {
+      return (
+        <ElementProperties
+          element={selectedElement}
+          onUpdate={(props) => {
+            onUpdateContent({
+              ...blankContent!,
+              elements: blankContent!.elements.map((el) => el.id === selectedElement.id ? { ...el, props } : el),
+            });
+          }}
+          onDelete={() => {
+            onUpdateContent({
+              ...blankContent!,
+              elements: blankContent!.elements.filter((el) => el.id !== selectedElement.id),
+            });
+            onSelectElement?.(null);
+          }}
+        />
+      );
+    }
+
     const props = { content: section.content as any, onUpdate: onUpdateContent };
     switch (section.type) {
       case 'hero': return <HeroProperties {...props} />;
@@ -36,14 +65,23 @@ export function PropertiesPanel({ section, onUpdateContent, onUpdateStyle, onClo
       case 'contact': return <ContactProperties {...props} />;
       case 'stats': return <StatsProperties {...props} />;
       case 'logobar': return <LogoBarProperties {...props} />;
+      case 'blank': return (
+        <div className="text-center py-8 text-sm text-muted-foreground">
+          <p>Clique num elemento no canvas para editar as suas propriedades</p>
+        </div>
+      );
       default: return null;
     }
   };
 
+  const panelTitle = isBlank && selectedElement
+    ? `Elemento: ${selectedElement.type}`
+    : SECTION_LABELS[section.type];
+
   return (
     <div className="w-[320px] border-l border-border bg-card flex flex-col shrink-0 h-full">
       <div className="p-3 border-b border-border flex items-center justify-between">
-        <span className="text-sm font-semibold text-foreground">{SECTION_LABELS[section.type]}</span>
+        <span className="text-sm font-semibold text-foreground">{panelTitle}</span>
         <button onClick={onClose} className="p-1 rounded-md text-muted-foreground hover:text-foreground hover:bg-muted transition-colors">
           <X className="h-4 w-4" />
         </button>

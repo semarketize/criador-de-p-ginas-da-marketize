@@ -13,11 +13,17 @@ import { toast } from 'sonner';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { SECTION_LABELS, SectionType, createDefaultSection } from '@/types/editor';
 import { nanoid } from 'nanoid';
-import { motion } from 'framer-motion';
+import { useHistory } from '@/hooks/useHistory';
 
-const SECTION_TYPES: SectionType[] = ['hero', 'features', 'cta', 'testimonials', 'faq', 'footer', 'pricing', 'contact', 'stats', 'logobar'];
+const SECTION_TYPES: SectionType[] = ['hero', 'features', 'cta', 'testimonials', 'faq', 'footer', 'pricing', 'contact', 'stats', 'logobar', 'blank'];
 
 const AUTOSAVE_INTERVAL = 30000;
+
+interface EditorState {
+  sections: Section[];
+  title: string;
+  theme: PageTheme;
+}
 
 export default function Editor() {
   const { id } = useParams<{ id: string }>();
@@ -25,10 +31,16 @@ export default function Editor() {
   const updatePage = useUpdatePage();
   const navigate = useNavigate();
 
-  const [sections, setSections] = useState<Section[]>([]);
-  const [title, setTitle] = useState('');
-  const [theme, setTheme] = useState<PageTheme>({ palette: 'slate', fonts: 'modern' });
+  const { state: editorState, push: pushHistory, undo, redo, canUndo, canRedo, reset } = useHistory<EditorState>({
+    sections: [],
+    title: '',
+    theme: { palette: 'slate', fonts: 'modern' },
+  });
+
+  const { sections, title, theme } = editorState;
+
   const [activeSection, setActiveSection] = useState<string | null>(null);
+  const [selectedElementId, setSelectedElementId] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<'desktop' | 'mobile'>('desktop');
   const [hasUnsavedChanges, setHasUnsavedChanges] = useState(false);
   const [autoSaveStatus, setAutoSaveStatus] = useState<'saved' | 'saving' | 'unsaved'>('saved');
@@ -36,22 +48,19 @@ export default function Editor() {
 
   useEffect(() => {
     if (page && !initialized.current) {
-      setSections(page.content);
-      setTitle(page.title);
-      setTheme(page.theme);
+      reset({ sections: page.content, title: page.title, theme: page.theme });
       initialized.current = true;
     }
-  }, [page]);
+  }, [page, reset]);
 
-  // Track unsaved changes
   useEffect(() => {
     if (initialized.current) {
       setHasUnsavedChanges(true);
       setAutoSaveStatus('unsaved');
     }
-  }, [sections, title, theme]);
+  }, [editorState]);
 
-  // Autosave every 30s
+  // Autosave
   useEffect(() => {
     if (!id || !initialized.current) return;
     const interval = setInterval(async () => {
@@ -68,6 +77,17 @@ export default function Editor() {
     }, AUTOSAVE_INTERVAL);
     return () => clearInterval(interval);
   }, [id, title, sections, theme, hasUnsavedChanges, updatePage]);
+
+  const update = useCallback((patch: Partial<EditorState>) => {
+    pushHistory({ ...editorState, ...patch });
+  }, [editorState, pushHistory]);
+
+  const setSections = useCallback((fn: (prev: Section[]) => Section[]) => {
+    update({ sections: fn(sections) });
+  }, [sections, update]);
+
+  const setTitle = useCallback((t: string) => update({ title: t }), [update]);
+  const setTheme = useCallback((t: PageTheme) => update({ theme: t }), [update]);
 
   const handleSave = useCallback(async () => {
     if (!id) return;
@@ -86,47 +106,38 @@ export default function Editor() {
   }, [id, title, sections, theme, updatePage]);
 
   const handleUpdateSection = useCallback((sectionId: string, content: SectionContent) => {
-    setSections((prev) =>
-      prev.map((s) => (s.id === sectionId ? { ...s, content } : s))
-    );
-  }, []);
+    setSections((prev) => prev.map((s) => (s.id === sectionId ? { ...s, content } : s)));
+  }, [setSections]);
 
   const handleUpdateSectionStyle = useCallback((sectionId: string, style: SectionStyle) => {
-    setSections((prev) =>
-      prev.map((s) => (s.id === sectionId ? { ...s, style } : s))
-    );
-  }, []);
+    setSections((prev) => prev.map((s) => (s.id === sectionId ? { ...s, style } : s)));
+  }, [setSections]);
 
   const handleToggleVisibility = useCallback((sectionId: string) => {
-    setSections((prev) =>
-      prev.map((s) => (s.id === sectionId ? { ...s, visible: !s.visible } : s))
-    );
-  }, []);
+    setSections((prev) => prev.map((s) => (s.id === sectionId ? { ...s, visible: !s.visible } : s)));
+  }, [setSections]);
 
   const handleDeleteSection = useCallback((sectionId: string) => {
     setSections((prev) => prev.filter((s) => s.id !== sectionId));
     if (activeSection === sectionId) setActiveSection(null);
-  }, [activeSection]);
+  }, [activeSection, setSections]);
 
   const handleAddSection = useCallback((section: Section) => {
     setSections((prev) => [...prev, section]);
     setActiveSection(section.id);
-  }, []);
+  }, [setSections]);
 
   const handleDuplicateSection = useCallback((sectionId: string) => {
     setSections((prev) => {
       const index = prev.findIndex((s) => s.id === sectionId);
       if (index === -1) return prev;
       const original = prev[index];
-      const duplicate: Section = {
-        ...JSON.parse(JSON.stringify(original)),
-        id: nanoid(8),
-      };
+      const duplicate: Section = { ...JSON.parse(JSON.stringify(original)), id: nanoid(8) };
       const next = [...prev];
       next.splice(index + 1, 0, duplicate);
       return next;
     });
-  }, []);
+  }, [setSections]);
 
   const handleInsertSection = useCallback((index: number, type: SectionType) => {
     const section = createDefaultSection(type, nanoid(8));
@@ -136,7 +147,11 @@ export default function Editor() {
       return next;
     });
     setActiveSection(section.id);
-  }, []);
+  }, [setSections]);
+
+  const handleReorder = useCallback((newSections: Section[]) => {
+    update({ sections: newSections });
+  }, [update]);
 
   const activeSectionData = sections.find((s) => s.id === activeSection);
 
@@ -171,6 +186,10 @@ export default function Editor() {
         theme={theme}
         onThemeChange={setTheme}
         autoSaveStatus={autoSaveStatus}
+        onUndo={undo}
+        onRedo={redo}
+        canUndo={canUndo}
+        canRedo={canRedo}
       />
 
       <div className="flex flex-1 overflow-hidden">
@@ -178,7 +197,7 @@ export default function Editor() {
           sections={sections}
           activeId={activeSection}
           onSelectSection={setActiveSection}
-          onReorder={setSections}
+          onReorder={handleReorder}
           onToggleVisibility={handleToggleVisibility}
           onDelete={handleDeleteSection}
           onAdd={handleAddSection}
@@ -201,11 +220,7 @@ export default function Editor() {
                     </PopoverTrigger>
                     <PopoverContent className="w-48 p-1">
                       {SECTION_TYPES.map((type) => (
-                        <button
-                          key={type}
-                          onClick={() => handleInsertSection(0, type)}
-                          className="w-full text-left px-3 py-2 text-sm rounded-md hover:bg-muted transition-colors"
-                        >
+                        <button key={type} onClick={() => handleInsertSection(0, type)} className="w-full text-left px-3 py-2 text-sm rounded-md hover:bg-muted transition-colors">
                           {SECTION_LABELS[type]}
                         </button>
                       ))}
@@ -215,14 +230,17 @@ export default function Editor() {
               ) : (
                 sections.map((section, index) => (
                   <div key={section.id}>
-                    <motion.div
-                      className={`relative group cursor-pointer transition-all ${
-                        activeSection === section.id ? 'ring-2 ring-primary/30 ring-inset' : ''
-                      }`}
-                      onClick={() => setActiveSection(section.id)}
+                    <div
+                      className={`relative group cursor-pointer transition-all ${activeSection === section.id ? 'ring-2 ring-primary/30 ring-inset' : ''}`}
+                      onClick={() => { setActiveSection(section.id); setSelectedElementId(null); }}
                     >
-                      <SectionRenderer section={section} onUpdateContent={(content) => handleUpdateSection(section.id, content)} />
-                    </motion.div>
+                      <SectionRenderer
+                        section={section}
+                        onUpdateContent={(content) => handleUpdateSection(section.id, content)}
+                        selectedElementId={activeSection === section.id ? selectedElementId : null}
+                        onSelectElement={setSelectedElementId}
+                      />
+                    </div>
 
                     {/* Add section divider */}
                     <div className="relative h-0 group/divider">
@@ -235,11 +253,7 @@ export default function Editor() {
                           </PopoverTrigger>
                           <PopoverContent className="w-48 p-1">
                             {SECTION_TYPES.map((type) => (
-                              <button
-                                key={type}
-                                onClick={() => handleInsertSection(index + 1, type)}
-                                className="w-full text-left px-3 py-2 text-sm rounded-md hover:bg-muted transition-colors"
-                              >
+                              <button key={type} onClick={() => handleInsertSection(index + 1, type)} className="w-full text-left px-3 py-2 text-sm rounded-md hover:bg-muted transition-colors">
                                 {SECTION_LABELS[type]}
                               </button>
                             ))}
@@ -261,6 +275,8 @@ export default function Editor() {
             onUpdateContent={(content) => handleUpdateSection(activeSectionData.id, content)}
             onUpdateStyle={(style) => handleUpdateSectionStyle(activeSectionData.id, style)}
             onClose={() => setActiveSection(null)}
+            selectedElementId={selectedElementId}
+            onSelectElement={setSelectedElementId}
           />
         )}
       </div>
