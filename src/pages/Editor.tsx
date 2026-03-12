@@ -7,7 +7,7 @@ import { EditorToolbar } from '@/components/editor/EditorToolbar';
 import { SectionRenderer } from '@/components/editor/SectionRenderer';
 import { PropertiesPanel } from '@/components/editor/PropertiesPanel';
 import { getThemeCSSVars } from '@/components/editor/ThemeSelector';
-import { Section, SectionContent, SectionStyle, PageTheme } from '@/types/editor';
+import { Section, SectionContent, SectionStyle, PageTheme, BlankContent } from '@/types/editor';
 import { Loader2, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';

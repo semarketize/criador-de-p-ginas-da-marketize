@@ -70,7 +70,7 @@ function RenderElement({ element, onUpdate, isEditing, isSelected, onSelect }: {
       const Tag = hp.level || 'h2';
       const sizes: Record<string, string> = { h1: 'text-4xl md:text-5xl', h2: 'text-3xl md:text-4xl', h3: 'text-2xl md:text-3xl', h4: 'text-xl md:text-2xl' };
       return (
-        <div onClick={wrapperClick} className={`rounded-md transition-all ${selectionRing}`} style={{ textAlign: hp.align || 'center' }}>
+        <div onClickCapture={wrapperClickCapture} className={`rounded-md transition-all ${selectionRing}`} style={{ textAlign: hp.align || 'center' }}>
           {isEditing && onUpdate ? (
             <InlineEditable value={hp.text} onChange={(v) => onUpdate({ ...p, text: v })} as={Tag} className={`${sizes[Tag]} font-bold`} />
           ) : (
@@ -83,7 +83,7 @@ function RenderElement({ element, onUpdate, isEditing, isSelected, onSelect }: {
     case 'text': {
       const tp = p as TextElementProps;
       return (
-        <div onClick={wrapperClick} className={`rounded-md transition-all ${selectionRing}`} style={{ textAlign: tp.align || 'left' }}>
+        <div onClickCapture={wrapperClickCapture} className={`rounded-md transition-all ${selectionRing}`} style={{ textAlign: tp.align || 'left' }}>
           {isEditing && onUpdate ? (
             <InlineEditable value={tp.text} onChange={(v) => onUpdate({ ...p, text: v })} as="p" multiline className="text-base" />
           ) : (
@@ -98,7 +98,7 @@ function RenderElement({ element, onUpdate, isEditing, isSelected, onSelect }: {
     case 'image': {
       const ip = p as ImageElementProps;
       return (
-        <div onClick={wrapperClick} className={`rounded-md transition-all ${selectionRing}`}>
+        <div onClickCapture={wrapperClickCapture} className={`rounded-md transition-all ${selectionRing}`}>
           {ip.src ? (
             <img src={ip.src} alt={ip.alt || ''} className={`mx-auto ${ip.shadow ? 'shadow-lg' : ''}`} style={{ borderRadius: ip.borderRadius, maxWidth: `${ip.maxWidth || 100}%`, width: '100%', objectFit: 'cover' }} />
           ) : (
@@ -115,7 +115,7 @@ function RenderElement({ element, onUpdate, isEditing, isSelected, onSelect }: {
       const bp = p as ButtonElementProps;
       const sizeClasses = { sm: 'h-9 px-4 text-sm', md: 'h-11 px-6 text-base', lg: 'h-13 px-8 text-lg' };
       return (
-        <div onClick={wrapperClick} className={`rounded-md transition-all ${selectionRing}`} style={{ textAlign: bp.align || 'center' }}>
+        <div onClickCapture={wrapperClickCapture} className={`rounded-md transition-all ${selectionRing}`} style={{ textAlign: bp.align || 'center' }}>
           <a href={isEditing ? undefined : bp.link} className={`inline-flex items-center justify-center font-medium transition-colors hover:opacity-90 ${sizeClasses[bp.size || 'md']}`} style={{ background: bp.bgColor || 'hsl(var(--theme-primary))', color: bp.textColor || 'hsl(var(--theme-primary-fg))', borderRadius: bp.borderRadius || 8 }}>
             {isEditing && onUpdate ? (
               <InlineEditable value={bp.text} onChange={(v) => onUpdate({ ...p, text: v })} as="span" />
@@ -128,7 +128,7 @@ function RenderElement({ element, onUpdate, isEditing, isSelected, onSelect }: {
     case 'divider': {
       const dp = p as DividerElementProps;
       return (
-        <div onClick={wrapperClick} className={`py-2 rounded-md transition-all ${selectionRing}`}>
+        <div onClickCapture={wrapperClickCapture} className={`py-2 rounded-md transition-all ${selectionRing}`}>
           <hr style={{ borderStyle: dp.style || 'solid', borderColor: dp.color || 'hsl(var(--border))', borderWidth: 0, borderTopWidth: dp.thickness || 1 }} />
         </div>
       );
@@ -137,7 +137,7 @@ function RenderElement({ element, onUpdate, isEditing, isSelected, onSelect }: {
     case 'spacer': {
       const sp = p as SpacerElementProps;
       return (
-        <div onClick={wrapperClick} className={`rounded-md transition-all ${selectionRing} ${isEditing ? 'border border-dashed border-border/50 bg-muted/10' : ''}`} style={{ height: sp.height || 40 }}>
+        <div onClickCapture={wrapperClickCapture} className={`rounded-md transition-all ${selectionRing} ${isEditing ? 'border border-dashed border-border/50 bg-muted/10' : ''}`} style={{ height: sp.height || 40 }}>
           {isEditing && <div className="flex items-center justify-center h-full text-[10px] text-muted-foreground">{sp.height || 40}px</div>}
         </div>
       );
@@ -147,7 +147,7 @@ function RenderElement({ element, onUpdate, isEditing, isSelected, onSelect }: {
       const iconP = p as IconElementProps;
       const LucideIcon = (Icons as any)[iconP.icon] || Icons.Star;
       return (
-        <div onClick={wrapperClick} className={`rounded-md transition-all ${selectionRing}`} style={{ textAlign: iconP.align || 'center' }}>
+        <div onClickCapture={wrapperClickCapture} className={`rounded-md transition-all ${selectionRing}`} style={{ textAlign: iconP.align || 'center' }}>
           <LucideIcon className="inline-block" style={{ width: iconP.size || 48, height: iconP.size || 48, color: iconP.color || 'hsl(var(--theme-primary))' }} />
         </div>
       );
@@ -163,7 +163,7 @@ function RenderElement({ element, onUpdate, isEditing, isSelected, onSelect }: {
         return url;
       };
       return (
-        <div onClick={wrapperClick} className={`rounded-md transition-all ${selectionRing}`}>
+        <div onClickCapture={wrapperClickCapture} className={`rounded-md transition-all ${selectionRing}`}>
           {vp.url ? (
             <div style={{ aspectRatio: vp.aspectRatio || '16/9' }} className="rounded-lg overflow-hidden">
               <iframe src={getEmbed(vp.url)} className="w-full h-full" allowFullScreen frameBorder="0" />
