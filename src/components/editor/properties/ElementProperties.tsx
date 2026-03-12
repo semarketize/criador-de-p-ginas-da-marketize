@@ -1,15 +1,19 @@
-import { PageElement, TextElementProps, HeadingElementProps, ImageElementProps, ButtonElementProps, DividerElementProps, SpacerElementProps, IconElementProps, VideoElementProps } from '@/types/editor';
+import { PageElement, ElementStyle, TextElementProps, HeadingElementProps, ImageElementProps, ButtonElementProps, DividerElementProps, SpacerElementProps, IconElementProps, VideoElementProps } from '@/types/editor';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Button } from '@/components/ui/button';
 import { IconPicker } from '../IconPicker';
-import { AlignLeft, AlignCenter, AlignRight, Bold, Italic, Underline, Strikethrough, Trash2 } from 'lucide-react';
+import { ImageUpload } from '../ImageUpload';
+import { AlignLeft, AlignCenter, AlignRight, Bold, Italic, Underline, Strikethrough, Trash2, ChevronDown, Ruler } from 'lucide-react';
+import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { useState } from 'react';
 
 interface Props {
   element: PageElement;
   onUpdate: (props: Record<string, any>) => void;
+  onUpdateStyle?: (style: ElementStyle) => void;
   onDelete: () => void;
 }
 
@@ -29,13 +33,18 @@ function AlignPicker({ value, onChange }: { value?: string; onChange: (v: string
   );
 }
 
-export function ElementProperties({ element, onUpdate, onDelete }: Props) {
+export function ElementProperties({ element, onUpdate, onUpdateStyle, onDelete }: Props) {
+  const [showSpacing, setShowSpacing] = useState(false);
   const p = element.props;
   const set = (key: string, value: any) => onUpdate({ ...p, [key]: value });
+  const elStyle = element.elementStyle || {};
+  const setStyle = (key: keyof ElementStyle, value: any) => {
+    onUpdateStyle?.({ ...elStyle, [key]: value });
+  };
 
   const ELEMENT_LABELS: Record<string, string> = {
     heading: 'Título', text: 'Texto', image: 'Imagem', button: 'Botão',
-    divider: 'Separador', spacer: 'Espaçador', icon: 'Ícone', video: 'Vídeo',
+    divider: 'Separador', spacer: 'Espaçador', icon: 'Ícone', video: 'Vídeo', columns: 'Colunas',
   };
 
   return (
@@ -68,12 +77,19 @@ export function ElementProperties({ element, onUpdate, onDelete }: Props) {
               </Select>
             </div>
             <div className="space-y-1.5">
+              <Label className="text-xs">Tamanho: {hp.fontSize || 'Auto'}px</Label>
+              <Slider value={[hp.fontSize || 32]} onValueChange={([v]) => set('fontSize', v)} min={14} max={72} step={1} />
+            </div>
+            <div className="space-y-1.5">
               <Label className="text-xs">Alinhamento</Label>
               <AlignPicker value={hp.align} onChange={(v) => set('align', v)} />
             </div>
             <div className="space-y-1.5">
               <Label className="text-xs">Cor</Label>
-              <Input type="color" value={hp.color || '#000000'} onChange={(e) => set('color', e.target.value)} className="h-8 w-full" />
+              <div className="flex gap-1">
+                <Input type="color" value={hp.color || '#000000'} onChange={(e) => set('color', e.target.value)} className="h-8 w-12 p-0.5 cursor-pointer" />
+                <button onClick={() => set('color', undefined)} className="h-8 px-2 text-[10px] rounded border border-border text-muted-foreground hover:bg-muted">Auto</button>
+              </div>
             </div>
           </>
         );
@@ -112,7 +128,10 @@ export function ElementProperties({ element, onUpdate, onDelete }: Props) {
             </div>
             <div className="space-y-1.5">
               <Label className="text-xs">Cor</Label>
-              <Input type="color" value={tp.color || '#000000'} onChange={(e) => set('color', e.target.value)} className="h-8 w-full" />
+              <div className="flex gap-1">
+                <Input type="color" value={tp.color || '#000000'} onChange={(e) => set('color', e.target.value)} className="h-8 w-12 p-0.5 cursor-pointer" />
+                <button onClick={() => set('color', undefined)} className="h-8 px-2 text-[10px] rounded border border-border text-muted-foreground hover:bg-muted">Auto</button>
+              </div>
             </div>
           </>
         );
@@ -123,8 +142,13 @@ export function ElementProperties({ element, onUpdate, onDelete }: Props) {
         return (
           <>
             <div className="space-y-1.5">
-              <Label className="text-xs">URL da imagem</Label>
-              <Input value={ip.src} onChange={(e) => set('src', e.target.value)} placeholder="https://..." className="h-8 text-xs" />
+              <Label className="text-xs">Imagem</Label>
+              <ImageUpload
+                value={ip.src}
+                onChange={(url) => set('src', url)}
+                placeholder="Carregar imagem"
+                aspectRatio="16/9"
+              />
             </div>
             <div className="space-y-1.5">
               <Label className="text-xs">Texto alternativo</Label>
@@ -172,11 +196,11 @@ export function ElementProperties({ element, onUpdate, onDelete }: Props) {
             <div className="grid grid-cols-2 gap-2">
               <div className="space-y-1.5">
                 <Label className="text-xs">Cor fundo</Label>
-                <Input type="color" value={bp.bgColor || '#3b82f6'} onChange={(e) => set('bgColor', e.target.value)} className="h-8" />
+                <Input type="color" value={bp.bgColor || '#3b82f6'} onChange={(e) => set('bgColor', e.target.value)} className="h-8 p-0.5 cursor-pointer" />
               </div>
               <div className="space-y-1.5">
                 <Label className="text-xs">Cor texto</Label>
-                <Input type="color" value={bp.textColor || '#ffffff'} onChange={(e) => set('textColor', e.target.value)} className="h-8" />
+                <Input type="color" value={bp.textColor || '#ffffff'} onChange={(e) => set('textColor', e.target.value)} className="h-8 p-0.5 cursor-pointer" />
               </div>
             </div>
             <div className="space-y-1.5">
@@ -208,7 +232,7 @@ export function ElementProperties({ element, onUpdate, onDelete }: Props) {
             </div>
             <div className="space-y-1.5">
               <Label className="text-xs">Cor</Label>
-              <Input type="color" value={dp.color || '#e5e7eb'} onChange={(e) => set('color', e.target.value)} className="h-8" />
+              <Input type="color" value={dp.color || '#e5e7eb'} onChange={(e) => set('color', e.target.value)} className="h-8 p-0.5 cursor-pointer" />
             </div>
           </>
         );
@@ -242,7 +266,7 @@ export function ElementProperties({ element, onUpdate, onDelete }: Props) {
             </div>
             <div className="space-y-1.5">
               <Label className="text-xs">Cor</Label>
-              <Input type="color" value={ip.color || '#3b82f6'} onChange={(e) => set('color', e.target.value)} className="h-8" />
+              <Input type="color" value={ip.color || '#3b82f6'} onChange={(e) => set('color', e.target.value)} className="h-8 p-0.5 cursor-pointer" />
             </div>
           </>
         );
@@ -270,6 +294,50 @@ export function ElementProperties({ element, onUpdate, onDelete }: Props) {
           </>
         );
       })()}
+
+      {/* Element Spacing Controls */}
+      {onUpdateStyle && (
+        <Collapsible open={showSpacing} onOpenChange={setShowSpacing}>
+          <CollapsibleTrigger className="w-full flex items-center gap-2 px-3 py-2 rounded-lg border border-border text-xs font-medium hover:bg-muted/50 transition-colors">
+            <Ruler className="h-3.5 w-3.5 text-muted-foreground" />
+            <span className="flex-1 text-left">Espaçamento</span>
+            <ChevronDown className={`h-3 w-3 text-muted-foreground transition-transform ${showSpacing ? 'rotate-180' : ''}`} />
+          </CollapsibleTrigger>
+          <CollapsibleContent className="pt-3 space-y-3 border border-border/50 rounded-lg p-3 mt-2">
+            <div className="space-y-1.5">
+              <Label className="text-[10px] text-muted-foreground">Margem superior: {elStyle.marginTop ?? 0}px</Label>
+              <Slider value={[elStyle.marginTop ?? 0]} onValueChange={([v]) => setStyle('marginTop', v)} min={0} max={80} step={4} />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-[10px] text-muted-foreground">Margem inferior: {elStyle.marginBottom ?? 0}px</Label>
+              <Slider value={[elStyle.marginBottom ?? 0]} onValueChange={([v]) => setStyle('marginBottom', v)} min={0} max={80} step={4} />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-[10px] text-muted-foreground">Padding: {elStyle.padding ?? 0}px</Label>
+              <Slider value={[elStyle.padding ?? 0]} onValueChange={([v]) => setStyle('padding', v)} min={0} max={40} step={4} />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-[10px] text-muted-foreground">Largura</Label>
+              <Select value={elStyle.width || '100%'} onValueChange={(v) => setStyle('width', v)}>
+                <SelectTrigger className="h-7 text-xs"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="auto">Auto</SelectItem>
+                  <SelectItem value="50%">50%</SelectItem>
+                  <SelectItem value="75%">75%</SelectItem>
+                  <SelectItem value="100%">100%</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-[10px] text-muted-foreground">Cor de fundo</Label>
+              <div className="flex gap-1">
+                <Input type="color" value={elStyle.backgroundColor || '#ffffff'} onChange={(e) => setStyle('backgroundColor', e.target.value)} className="h-7 w-10 p-0.5 cursor-pointer" />
+                <button onClick={() => setStyle('backgroundColor', undefined)} className="h-7 px-1.5 text-[10px] rounded border border-border text-muted-foreground hover:bg-muted">Auto</button>
+              </div>
+            </div>
+          </CollapsibleContent>
+        </Collapsible>
+      )}
     </div>
   );
 }
