@@ -237,6 +237,7 @@ export default function Editor() {
                 spacer: { height: 40 },
                 icon: { icon: 'Star', size: 48, align: 'center' },
                 video: { url: '', aspectRatio: '16/9' },
+                columns: { layout: '50-50', columns: [{ elements: [] }, { elements: [] }], gap: 16 },
               };
               const el = { id: nanoid(6), type, props: defaults[type] || {} };
               handleUpdateSection(activeSectionData.id, {
