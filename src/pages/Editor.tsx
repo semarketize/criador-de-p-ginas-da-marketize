@@ -7,7 +7,7 @@ import { EditorToolbar } from '@/components/editor/EditorToolbar';
 import { SectionRenderer } from '@/components/editor/SectionRenderer';
 import { PropertiesPanel } from '@/components/editor/PropertiesPanel';
 import { getThemeCSSVars } from '@/components/editor/ThemeSelector';
-import { Section, SectionContent, SectionStyle, PageTheme } from '@/types/editor';
+import { Section, SectionContent, SectionStyle, PageTheme, BlankContent } from '@/types/editor';
 import { Loader2, Plus } from 'lucide-react';
 import { toast } from 'sonner';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -277,6 +277,25 @@ export default function Editor() {
             onClose={() => setActiveSection(null)}
             selectedElementId={selectedElementId}
             onSelectElement={setSelectedElementId}
+            onAddElement={activeSectionData.type === 'blank' ? (type: string) => {
+              const blankContent = activeSectionData.content as BlankContent;
+              const defaults: Record<string, Record<string, any>> = {
+                heading: { text: 'Novo título', level: 'h2', align: 'center' },
+                text: { text: 'Escreva o seu texto aqui. Clique para editar.', fontSize: 16, fontWeight: '400', align: 'left' },
+                image: { src: '', alt: '', borderRadius: 8, maxWidth: 100 },
+                button: { text: 'Clique aqui', link: '#', size: 'md', borderRadius: 8, align: 'center' },
+                divider: { style: 'solid', thickness: 1 },
+                spacer: { height: 40 },
+                icon: { icon: 'Star', size: 48, align: 'center' },
+                video: { url: '', aspectRatio: '16/9' },
+              };
+              const el = { id: nanoid(6), type, props: defaults[type] || {} };
+              handleUpdateSection(activeSectionData.id, {
+                ...blankContent,
+                elements: [...blankContent.elements, el],
+              } as any);
+              setSelectedElementId(el.id);
+            } : undefined}
           />
         )}
       </div>
