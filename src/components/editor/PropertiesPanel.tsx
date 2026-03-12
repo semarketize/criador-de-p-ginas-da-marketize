@@ -1,6 +1,6 @@
 import { Section, SectionContent, SectionStyle, BlankContent, SECTION_LABELS } from '@/types/editor';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { X } from 'lucide-react';
+import { X, Sparkles, Loader2 } from 'lucide-react';
 import { HeroProperties } from './properties/HeroProperties';
 import { FeaturesProperties } from './properties/FeaturesProperties';
 import { CtaProperties } from './properties/CtaProperties';
@@ -15,6 +15,9 @@ import { StyleProperties } from './properties/StyleProperties';
 import { AdvancedProperties } from './properties/AdvancedProperties';
 import { ElementProperties } from './properties/ElementProperties';
 import { ScrollArea } from '@/components/ui/scroll-area';
+import { supabase } from '@/integrations/supabase/client';
+import { useState } from 'react';
+import { toast } from 'sonner';
 
 interface Props {
   section: Section;
@@ -26,10 +29,33 @@ interface Props {
 }
 
 export function PropertiesPanel({ section, onUpdateContent, onUpdateStyle, onClose, selectedElementId, onSelectElement }: Props) {
-  // For blank sections, show element properties when an element is selected
+  const [isImproving, setIsImproving] = useState(false);
+
   const isBlank = section.type === 'blank';
   const blankContent = isBlank ? (section.content as BlankContent) : null;
   const selectedElement = blankContent?.elements.find((el) => el.id === selectedElementId);
+
+  const canImprove = !isBlank && section.type !== 'blank';
+
+  const handleImproveWithAI = async () => {
+    setIsImproving(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('improve-section', {
+        body: { sectionType: section.type, content: section.content },
+      });
+
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+
+      onUpdateContent(data);
+      toast.success('Secção melhorada com IA!');
+    } catch (e: any) {
+      console.error('AI improve error:', e);
+      toast.error(e.message || 'Erro ao melhorar com IA');
+    } finally {
+      setIsImproving(false);
+    }
+  };
 
   const renderContentPanel = () => {
     if (isBlank && selectedElement) {
@@ -96,6 +122,20 @@ export function PropertiesPanel({ section, onUpdateContent, onUpdateStyle, onClo
 
         <ScrollArea className="flex-1">
           <TabsContent value="content" className="p-3 space-y-4 mt-0">
+            {canImprove && (
+              <button
+                onClick={handleImproveWithAI}
+                disabled={isImproving}
+                className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-sm font-medium bg-gradient-to-r from-primary/10 to-accent/10 border border-primary/20 text-primary hover:from-primary/20 hover:to-accent/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              >
+                {isImproving ? (
+                  <Loader2 className="h-4 w-4 animate-spin" />
+                ) : (
+                  <Sparkles className="h-4 w-4" />
+                )}
+                {isImproving ? 'A melhorar...' : 'Melhorar com IA'}
+              </button>
+            )}
             {renderContentPanel()}
           </TabsContent>
           <TabsContent value="style" className="p-3 space-y-4 mt-0">
