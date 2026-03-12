@@ -38,9 +38,17 @@ const ANIMATION_VARIANTS: Record<string, any> = {
 };
 
 export function SectionRenderer({ section, onUpdateContent, selectedElementId, onSelectElement }: Props) {
-  if (!section.visible) return null;
   const [isInView, setIsInView] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!ref.current) return;
+    const obs = new IntersectionObserver(([entry]) => { if (entry.isIntersecting) setIsInView(true); }, { threshold: 0.1 });
+    obs.observe(ref.current);
+    return () => obs.disconnect();
+  }, []);
+
+  if (!section.visible) return null;
 
   useEffect(() => {
     if (!ref.current) return;
