@@ -4,8 +4,9 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { Button } from '@/components/ui/button';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Plus, Trash2, ChevronDown } from 'lucide-react';
+import { Plus, Trash2, ChevronDown, Paintbrush } from 'lucide-react';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { TextStyleControls } from './TextStyleControls';
 import { useState } from 'react';
 
 interface Props {
@@ -15,6 +16,7 @@ interface Props {
 
 export function FaqProperties({ content, onUpdate }: Props) {
   const [openItems, setOpenItems] = useState<Record<number, boolean>>({});
+  const [showStyle, setShowStyle] = useState(false);
 
   const set = <K extends keyof FaqContent>(key: K, value: FaqContent[K]) =>
     onUpdate({ ...content, [key]: value });
@@ -114,6 +116,19 @@ export function FaqProperties({ content, onUpdate }: Props) {
           </Collapsible>
         ))}
       </div>
+
+      {/* Typography Controls */}
+      <Collapsible open={showStyle} onOpenChange={setShowStyle}>
+        <CollapsibleTrigger className="w-full flex items-center gap-2 px-3 py-2 rounded-lg border border-border text-xs font-medium hover:bg-muted/50 transition-colors">
+          <Paintbrush className="h-3.5 w-3.5 text-muted-foreground" />
+          <span className="flex-1 text-left">Personalizar Tipografia</span>
+          <ChevronDown className={`h-3 w-3 text-muted-foreground transition-transform ${showStyle ? 'rotate-180' : ''}`} />
+        </CollapsibleTrigger>
+        <CollapsibleContent className="pt-3 space-y-3">
+          <TextStyleControls label="Título" style={content.titleStyle} onChange={(s) => set('titleStyle', s)} defaultFontSize={36} />
+          <TextStyleControls label="Subtítulo" style={content.subtitleStyle} onChange={(s) => set('subtitleStyle', s)} defaultFontSize={18} />
+        </CollapsibleContent>
+      </Collapsible>
     </div>
   );
 }

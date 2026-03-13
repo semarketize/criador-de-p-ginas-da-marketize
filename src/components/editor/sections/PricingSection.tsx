@@ -1,6 +1,7 @@
 import { PricingContent } from '@/types/editor';
 import { CheckCircle } from 'lucide-react';
 import { InlineEditable } from '../InlineEditable';
+import { CSSProperties } from 'react';
 
 interface Props {
   content: PricingContent;
@@ -17,16 +18,32 @@ export function PricingSection({ content, onUpdate }: Props) {
     set('plans', plans);
   };
 
+  const titleDynamic: CSSProperties = {
+    fontFamily: 'var(--theme-font-display, inherit)',
+    color: content.titleStyle?.color || undefined,
+    fontSize: content.titleStyle?.fontSize ? `${content.titleStyle.fontSize}px` : undefined,
+    textAlign: content.titleStyle?.align || undefined,
+    fontWeight: content.titleStyle?.fontWeight || undefined,
+  };
+
+  const subtitleDynamic: CSSProperties = {
+    fontFamily: 'var(--theme-font-body, inherit)',
+    color: content.subtitleStyle?.color || undefined,
+    fontSize: content.subtitleStyle?.fontSize ? `${content.subtitleStyle.fontSize}px` : undefined,
+    textAlign: content.subtitleStyle?.align || undefined,
+    fontWeight: content.subtitleStyle?.fontWeight || undefined,
+  };
+
   const editableTitle = onUpdate ? (
-    <InlineEditable value={content.title} onChange={(v) => set('title', v)} as="h2" className="text-3xl md:text-4xl font-bold" style={{ fontFamily: 'var(--theme-font-display, inherit)' }} />
+    <InlineEditable value={content.title} onChange={(v) => set('title', v)} as="h2" className="text-3xl md:text-4xl font-bold" style={titleDynamic} />
   ) : (
-    <h2 className="text-3xl md:text-4xl font-bold" style={{ fontFamily: 'var(--theme-font-display, inherit)' }}>{content.title}</h2>
+    <h2 className="text-3xl md:text-4xl font-bold" style={titleDynamic}>{content.title}</h2>
   );
 
   const editableSubtitle = onUpdate ? (
-    <InlineEditable value={content.subtitle} onChange={(v) => set('subtitle', v)} as="p" className="mt-4 text-muted-foreground text-lg" style={{ fontFamily: 'var(--theme-font-body, inherit)' }} multiline />
+    <InlineEditable value={content.subtitle} onChange={(v) => set('subtitle', v)} as="p" className="mt-4 text-muted-foreground text-lg" style={subtitleDynamic} multiline />
   ) : (
-    <p className="mt-4 text-muted-foreground text-lg" style={{ fontFamily: 'var(--theme-font-body, inherit)' }}>{content.subtitle}</p>
+    <p className="mt-4 text-muted-foreground text-lg" style={subtitleDynamic}>{content.subtitle}</p>
   );
 
   const renderPlanName = (plan: typeof content.plans[0], i: number) =>

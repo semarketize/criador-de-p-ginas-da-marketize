@@ -1,6 +1,7 @@
 import { ContactContent } from '@/types/editor';
 import { Mail, Send } from 'lucide-react';
 import { InlineEditable } from '../InlineEditable';
+import { CSSProperties } from 'react';
 
 interface Props {
   content: ContactContent;
@@ -11,13 +12,35 @@ export function ContactSection({ content, onUpdate }: Props) {
   const set = <K extends keyof ContactContent>(key: K, value: ContactContent[K]) =>
     onUpdate?.({ ...content, [key]: value });
 
+  const titleDynamic: CSSProperties = {
+    fontFamily: 'var(--theme-font-display, inherit)',
+    color: content.titleStyle?.color || undefined,
+    fontSize: content.titleStyle?.fontSize ? `${content.titleStyle.fontSize}px` : undefined,
+    textAlign: content.titleStyle?.align || undefined,
+    fontWeight: content.titleStyle?.fontWeight || undefined,
+  };
+
+  const subtitleDynamic: CSSProperties = {
+    fontFamily: 'var(--theme-font-body, inherit)',
+    color: content.subtitleStyle?.color || undefined,
+    fontSize: content.subtitleStyle?.fontSize ? `${content.subtitleStyle.fontSize}px` : undefined,
+    textAlign: content.subtitleStyle?.align || undefined,
+    fontWeight: content.subtitleStyle?.fontWeight || undefined,
+  };
+
+  const btnStyle: CSSProperties = {
+    background: content.buttonStyle?.bgColor || 'hsl(var(--theme-primary))',
+    color: content.buttonStyle?.textColor || 'hsl(var(--theme-primary-fg))',
+    borderRadius: content.buttonStyle?.borderRadius != null ? `${content.buttonStyle.borderRadius}px` : undefined,
+  };
+
   const title = onUpdate ? (
-    <InlineEditable value={content.title} onChange={(v) => set('title', v)} as="h2" />
-  ) : <>{content.title}</>;
+    <InlineEditable value={content.title} onChange={(v) => set('title', v)} as="h2" style={titleDynamic} />
+  ) : <h2 style={titleDynamic}>{content.title}</h2>;
 
   const subtitle = onUpdate ? (
-    <InlineEditable value={content.subtitle} onChange={(v) => set('subtitle', v)} as="p" multiline />
-  ) : <>{content.subtitle}</>;
+    <InlineEditable value={content.subtitle} onChange={(v) => set('subtitle', v)} as="p" style={subtitleDynamic} multiline />
+  ) : <p style={subtitleDynamic}>{content.subtitle}</p>;
 
   const btnText = onUpdate ? (
     <InlineEditable value={content.buttonText} onChange={(v) => set('buttonText', v)} as="span" />
@@ -37,7 +60,7 @@ export function ContactSection({ content, onUpdate }: Props) {
           )}
         </div>
       ))}
-      <button className="inline-flex items-center justify-center gap-2 h-11 px-8 text-sm font-medium rounded-lg transition-colors hover:opacity-90 w-full" style={{ background: 'hsl(var(--theme-primary))', color: 'hsl(var(--theme-primary-fg))' }}>
+      <button className="inline-flex items-center justify-center gap-2 h-11 px-8 text-sm font-medium rounded-lg transition-colors hover:opacity-90 w-full" style={btnStyle}>
         <Send className="h-4 w-4" />
         {btnText}
       </button>
@@ -50,8 +73,8 @@ export function ContactSection({ content, onUpdate }: Props) {
         <section className="py-20 px-6">
           <div className="mx-auto max-w-6xl grid grid-cols-1 md:grid-cols-2 gap-16 items-start">
             <div>
-              <h2 className="text-3xl md:text-4xl font-bold" style={{ fontFamily: 'var(--theme-font-display, inherit)' }}>{title}</h2>
-              <p className="mt-4 text-muted-foreground text-lg" style={{ fontFamily: 'var(--theme-font-body, inherit)' }}>{subtitle}</p>
+              <div className="text-3xl md:text-4xl font-bold">{title}</div>
+              <div className="mt-4 text-muted-foreground text-lg">{subtitle}</div>
               <div className="mt-8 space-y-4">
                 <div className="flex items-center gap-3 text-sm text-muted-foreground">
                   <Mail className="h-5 w-5" style={{ color: 'hsl(var(--theme-primary))' }} />
@@ -73,8 +96,8 @@ export function ContactSection({ content, onUpdate }: Props) {
                 <div className="w-12 h-12 mx-auto rounded-full flex items-center justify-center mb-4" style={{ background: 'hsl(var(--theme-primary) / 0.1)' }}>
                   <Mail className="h-6 w-6" style={{ color: 'hsl(var(--theme-primary))' }} />
                 </div>
-                <h2 className="text-2xl font-bold" style={{ fontFamily: 'var(--theme-font-display, inherit)' }}>{title}</h2>
-                <p className="mt-2 text-muted-foreground text-sm" style={{ fontFamily: 'var(--theme-font-body, inherit)' }}>{subtitle}</p>
+                <div className="text-2xl font-bold">{title}</div>
+                <div className="mt-2 text-muted-foreground text-sm">{subtitle}</div>
               </div>
               {renderFields()}
             </div>
@@ -86,8 +109,8 @@ export function ContactSection({ content, onUpdate }: Props) {
       return (
         <section className="py-16 px-6">
           <div className="mx-auto max-w-md">
-            <h2 className="text-2xl font-bold text-center" style={{ fontFamily: 'var(--theme-font-display, inherit)' }}>{title}</h2>
-            <p className="mt-2 text-muted-foreground text-center text-sm">{subtitle}</p>
+            <div className="text-2xl font-bold text-center">{title}</div>
+            <div className="mt-2 text-muted-foreground text-center text-sm">{subtitle}</div>
             <div className="mt-8">{renderFields()}</div>
           </div>
         </section>
@@ -99,8 +122,8 @@ export function ContactSection({ content, onUpdate }: Props) {
         <section className="py-20 px-6">
           <div className="mx-auto max-w-2xl">
             <div className="text-center mb-10">
-              <h2 className="text-3xl md:text-4xl font-bold" style={{ fontFamily: 'var(--theme-font-display, inherit)' }}>{title}</h2>
-              <p className="mt-4 text-muted-foreground text-lg" style={{ fontFamily: 'var(--theme-font-body, inherit)' }}>{subtitle}</p>
+              <div className="text-3xl md:text-4xl font-bold">{title}</div>
+              <div className="mt-4 text-muted-foreground text-lg">{subtitle}</div>
             </div>
             {renderFields()}
           </div>

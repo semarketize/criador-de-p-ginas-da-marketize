@@ -1,6 +1,7 @@
 import { TestimonialsContent } from '@/types/editor';
 import { Quote } from 'lucide-react';
 import { InlineEditable } from '../InlineEditable';
+import { CSSProperties } from 'react';
 
 interface Props {
   content: TestimonialsContent;
@@ -28,10 +29,18 @@ export function TestimonialsSection({ content, onUpdate }: Props) {
     set('items', items);
   };
 
+  const titleDynamic: CSSProperties = {
+    fontFamily: 'var(--theme-font-display, inherit)',
+    color: content.titleStyle?.color || undefined,
+    fontSize: content.titleStyle?.fontSize ? `${content.titleStyle.fontSize}px` : undefined,
+    textAlign: content.titleStyle?.align || undefined,
+    fontWeight: content.titleStyle?.fontWeight || undefined,
+  };
+
   const editableTitle = onUpdate ? (
-    <InlineEditable value={content.title} onChange={(v) => set('title', v)} as="h2" className="text-3xl md:text-4xl font-bold text-foreground" style={{ fontFamily: 'var(--theme-font-display, inherit)' }} />
+    <InlineEditable value={content.title} onChange={(v) => set('title', v)} as="h2" className="text-3xl md:text-4xl font-bold text-foreground" style={titleDynamic} />
   ) : (
-    <h2 className="text-3xl md:text-4xl font-bold text-foreground" style={{ fontFamily: 'var(--theme-font-display, inherit)' }}>{content.title}</h2>
+    <h2 className="text-3xl md:text-4xl font-bold text-foreground" style={titleDynamic}>{content.title}</h2>
   );
 
   const header = <div className="text-center mb-14">{editableTitle}</div>;
