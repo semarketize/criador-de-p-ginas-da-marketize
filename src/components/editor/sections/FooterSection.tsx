@@ -1,5 +1,6 @@
 import { FooterContent } from '@/types/editor';
 import { InlineEditable } from '../InlineEditable';
+import { CSSProperties } from 'react';
 
 interface Props {
   content: FooterContent;
@@ -10,13 +11,27 @@ export function FooterSection({ content, onUpdate }: Props) {
   const set = <K extends keyof FooterContent>(key: K, value: FooterContent[K]) =>
     onUpdate?.({ ...content, [key]: value });
 
+  const titleDynamic: CSSProperties = {
+    color: content.titleStyle?.color || undefined,
+    fontSize: content.titleStyle?.fontSize ? `${content.titleStyle.fontSize}px` : undefined,
+    textAlign: content.titleStyle?.align || undefined,
+    fontWeight: content.titleStyle?.fontWeight || undefined,
+  };
+
+  const descDynamic: CSSProperties = {
+    color: content.descriptionStyle?.color || undefined,
+    fontSize: content.descriptionStyle?.fontSize ? `${content.descriptionStyle.fontSize}px` : undefined,
+    textAlign: content.descriptionStyle?.align || undefined,
+    fontWeight: content.descriptionStyle?.fontWeight || undefined,
+  };
+
   const companyName = onUpdate ? (
-    <InlineEditable value={content.companyName} onChange={(v) => set('companyName', v)} as="span" />
-  ) : <>{content.companyName}</>;
+    <InlineEditable value={content.companyName} onChange={(v) => set('companyName', v)} as="span" style={titleDynamic} />
+  ) : <span style={titleDynamic}>{content.companyName}</span>;
 
   const description = onUpdate ? (
-    <InlineEditable value={content.description} onChange={(v) => set('description', v)} as="span" multiline />
-  ) : <>{content.description}</>;
+    <InlineEditable value={content.description} onChange={(v) => set('description', v)} as="span" style={descDynamic} multiline />
+  ) : <span style={descDynamic}>{content.description}</span>;
 
   const copyright = (
     <div className="mt-8 pt-8 border-t border-background/10 text-center text-xs opacity-50">

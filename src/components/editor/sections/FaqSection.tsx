@@ -1,6 +1,7 @@
 import { FaqContent } from '@/types/editor';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { InlineEditable } from '../InlineEditable';
+import { CSSProperties } from 'react';
 
 interface Props {
   content: FaqContent;
@@ -17,17 +18,31 @@ export function FaqSection({ content, onUpdate }: Props) {
     set('items', items);
   };
 
+  const titleDynamic: CSSProperties = {
+    color: content.titleStyle?.color || undefined,
+    fontSize: content.titleStyle?.fontSize ? `${content.titleStyle.fontSize}px` : undefined,
+    textAlign: content.titleStyle?.align || undefined,
+    fontWeight: content.titleStyle?.fontWeight || undefined,
+  };
+
+  const subtitleDynamic: CSSProperties = {
+    color: content.subtitleStyle?.color || undefined,
+    fontSize: content.subtitleStyle?.fontSize ? `${content.subtitleStyle.fontSize}px` : undefined,
+    textAlign: content.subtitleStyle?.align || undefined,
+    fontWeight: content.subtitleStyle?.fontWeight || undefined,
+  };
+
   const editableTitle = onUpdate ? (
-    <InlineEditable value={content.title} onChange={(v) => set('title', v)} as="h2" className="font-display text-3xl md:text-4xl font-bold text-foreground" />
+    <InlineEditable value={content.title} onChange={(v) => set('title', v)} as="h2" className="font-display text-3xl md:text-4xl font-bold text-foreground" style={titleDynamic} />
   ) : (
-    <h2 className="font-display text-3xl md:text-4xl font-bold text-foreground">{content.title}</h2>
+    <h2 className="font-display text-3xl md:text-4xl font-bold text-foreground" style={titleDynamic}>{content.title}</h2>
   );
 
   const editableSubtitle = content.subtitle ? (
     onUpdate ? (
-      <InlineEditable value={content.subtitle} onChange={(v) => set('subtitle', v)} as="p" className="mt-4 text-lg text-muted-foreground" multiline />
+      <InlineEditable value={content.subtitle} onChange={(v) => set('subtitle', v)} as="p" className="mt-4 text-lg text-muted-foreground" style={subtitleDynamic} multiline />
     ) : (
-      <p className="mt-4 text-lg text-muted-foreground">{content.subtitle}</p>
+      <p className="mt-4 text-lg text-muted-foreground" style={subtitleDynamic}>{content.subtitle}</p>
     )
   ) : null;
 

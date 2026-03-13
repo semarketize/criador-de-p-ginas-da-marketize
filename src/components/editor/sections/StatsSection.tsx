@@ -1,5 +1,6 @@
 import { StatsContent } from '@/types/editor';
 import { InlineEditable } from '../InlineEditable';
+import { CSSProperties } from 'react';
 
 interface Props {
   content: StatsContent;
@@ -16,16 +17,31 @@ export function StatsSection({ content, onUpdate }: Props) {
     set('items', items);
   };
 
+  const titleDynamic: CSSProperties = {
+    fontFamily: 'var(--theme-font-display, inherit)',
+    color: content.titleStyle?.color || undefined,
+    fontSize: content.titleStyle?.fontSize ? `${content.titleStyle.fontSize}px` : undefined,
+    textAlign: content.titleStyle?.align || undefined,
+    fontWeight: content.titleStyle?.fontWeight || undefined,
+  };
+
+  const subtitleDynamic: CSSProperties = {
+    color: content.subtitleStyle?.color || undefined,
+    fontSize: content.subtitleStyle?.fontSize ? `${content.subtitleStyle.fontSize}px` : undefined,
+    textAlign: content.subtitleStyle?.align || undefined,
+    fontWeight: content.subtitleStyle?.fontWeight || undefined,
+  };
+
   const editableTitle = onUpdate && content.title ? (
-    <InlineEditable value={content.title} onChange={(v) => set('title', v)} as="h2" className="text-3xl font-bold" style={{ fontFamily: 'var(--theme-font-display, inherit)' }} />
+    <InlineEditable value={content.title} onChange={(v) => set('title', v)} as="h2" className="text-3xl font-bold" style={titleDynamic} />
   ) : content.title ? (
-    <h2 className="text-3xl font-bold" style={{ fontFamily: 'var(--theme-font-display, inherit)' }}>{content.title}</h2>
+    <h2 className="text-3xl font-bold" style={titleDynamic}>{content.title}</h2>
   ) : null;
 
   const editableSubtitle = onUpdate && content.subtitle ? (
-    <InlineEditable value={content.subtitle} onChange={(v) => set('subtitle', v)} as="p" className="mt-3 text-muted-foreground" multiline />
+    <InlineEditable value={content.subtitle} onChange={(v) => set('subtitle', v)} as="p" className="mt-3 text-muted-foreground" style={subtitleDynamic} multiline />
   ) : content.subtitle ? (
-    <p className="mt-3 text-muted-foreground">{content.subtitle}</p>
+    <p className="mt-3 text-muted-foreground" style={subtitleDynamic}>{content.subtitle}</p>
   ) : null;
 
   const renderValue = (item: typeof content.items[0], i: number) =>
@@ -85,8 +101,8 @@ export function StatsSection({ content, onUpdate }: Props) {
         <section className="relative py-20 px-6 overflow-hidden">
           <div className="absolute inset-0" style={{ background: 'linear-gradient(135deg, hsl(var(--theme-primary)), hsl(var(--theme-primary) / 0.7))' }} />
           <div className="relative mx-auto max-w-6xl text-center">
-            {editableTitle && <h2 className="text-3xl font-bold" style={{ fontFamily: 'var(--theme-font-display, inherit)', color: 'hsl(var(--theme-primary-fg))' }}>{onUpdate ? <InlineEditable value={content.title} onChange={(v) => set('title', v)} as="span" /> : content.title}</h2>}
-            {content.subtitle && <p className="mt-3 text-lg" style={{ color: 'hsl(var(--theme-primary-fg) / 0.8)' }}>{onUpdate ? <InlineEditable value={content.subtitle} onChange={(v) => set('subtitle', v)} as="span" multiline /> : content.subtitle}</p>}
+            {editableTitle && <h2 className="text-3xl font-bold" style={{ ...titleDynamic, color: content.titleStyle?.color || 'hsl(var(--theme-primary-fg))' }}>{onUpdate ? <InlineEditable value={content.title} onChange={(v) => set('title', v)} as="span" /> : content.title}</h2>}
+            {content.subtitle && <p className="mt-3 text-lg" style={{ ...subtitleDynamic, color: content.subtitleStyle?.color || 'hsl(var(--theme-primary-fg) / 0.8)' }}>{onUpdate ? <InlineEditable value={content.subtitle} onChange={(v) => set('subtitle', v)} as="span" multiline /> : content.subtitle}</p>}
             <div className={`mt-12 grid gap-8 grid-cols-2 md:grid-cols-${Math.min(content.items.length, 4)}`}>
               {content.items.map((item, i) => (
                 <div key={i} className="text-center">
