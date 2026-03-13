@@ -192,6 +192,8 @@ export interface FooterContent {
   links: FooterLink[];
   socialLinks: { platform: string; url: string }[];
   variant: 'simple' | 'columns' | 'minimal' | 'centered' | 'dark-gradient';
+  titleStyle?: TextStyle;
+  descriptionStyle?: TextStyle;
 }
 
 export interface PricingPlan {
