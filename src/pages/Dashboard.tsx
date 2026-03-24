@@ -26,7 +26,7 @@ export default function Dashboard() {
       <header className="border-b border-border/50 bg-card/80 backdrop-blur-sm sticky top-0 z-10">
         <div className="mx-auto max-w-6xl flex items-center justify-between px-6 h-14">
           <h1 className="font-display text-lg font-bold tracking-tight text-foreground">
-            PageForge
+            Marketize
           </h1>
           <div className="flex items-center gap-2">
             <span className="text-sm text-muted-foreground hidden sm:block">{user?.email}</span>
