@@ -1,38 +1,70 @@
 
 
-# Corrigir verificacao DNS para aceitar proxy.semarketize.com
+# Corrigir erro 522 no Cloudflare Worker
 
-## Problema
+## Diagnóstico
 
-A funcao `verify-dns` valida CNAMEs contra `cname.lovable.app` (linha 10). Como o setup usa um Cloudflare Worker em `proxy.semarketize.com`, os subdomínios dos utilizadores apontam para `proxy.semarketize.com` — que a funcao rejeita como "misconfigured".
+- A Edge Function `serve-page` funciona corretamente (testada internamente, retorna HTML com status 200)
+- O erro 522 vem do Cloudflare Worker que faz proxy para a Edge Function
+- Possíveis causas no Worker: uso incorreto de `request.waitUntil` (não existe), ou erro de fetch silencioso
 
-Nos logs de rede:
-- `teste.semarketize.com` CNAME → `proxy.semarketize.com` → status: `misconfigured`
-- Resultado: status atualizado para `error`
+## O que verificar e corrigir
 
-## Solucao
+### 1. Código correto do Worker (para o utilizador aplicar no Cloudflare)
 
-Adicionar `proxy.semarketize.com` como alvo CNAME válido na funcao `verify-dns`.
+```javascript
+export default {
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+    const hostname = url.hostname;
+    const path = url.pathname;
 
-## Alteracoes
+    const edgeFnUrl = `https://flsmuaimzweevjdxdapp.supabase.co/functions/v1/serve-page?hostname=${encodeURIComponent(hostname)}&path=${encodeURIComponent(path)}`;
 
-### `supabase/functions/verify-dns/index.ts`
+    try {
+      const response = await fetch(edgeFnUrl);
+      const html = await response.text();
 
-Linha 10 — adicionar constante para o proxy:
-```typescript
-const LOVABLE_CNAME = 'cname.lovable.app'
-const PROXY_CNAME = 'proxy.semarketize.com'
+      const newResponse = new Response(html, {
+        status: response.status,
+        headers: {
+          'Content-Type': 'text/html; charset=utf-8',
+          'Cache-Control': response.status === 200
+            ? 'public, max-age=300, s-maxage=600'
+            : 'no-cache',
+        },
+      });
+
+      if (response.status === 200) {
+        const cache = caches.default;
+        ctx.waitUntil(cache.put(new Request(url.toString()), newResponse.clone()));
+      }
+
+      return newResponse;
+    } catch (err) {
+      return new Response('Erro ao carregar página: ' + err.message, {
+        status: 502,
+        headers: { 'Content-Type': 'text/plain' },
+      });
+    }
+  },
+};
 ```
 
-Linha ~88 — atualizar a validacao CNAME para aceitar ambos:
-```typescript
-dnsConfigured = records.some((r: any) => 
-  r.value.toLowerCase() === LOVABLE_CNAME || 
-  r.value.toLowerCase().endsWith('.' + LOVABLE_CNAME) ||
-  r.value.toLowerCase() === PROXY_CNAME ||
-  r.value.toLowerCase().endsWith('.' + PROXY_CNAME)
-)
-```
+Diferenças-chave vs versão anterior:
+- `ctx.waitUntil` (correto) em vez de `request.waitUntil` (não existe, causa crash silencioso)
+- Try/catch para evitar 522 — retorna 502 com mensagem se falhar
+- Parâmetro `ctx` explícito na assinatura `(request, env, ctx)`
 
-Nenhuma outra alteracao necessaria — apos o deploy, basta verificar novamente `teste.semarketize.com` e o status passara a `dns_ok` ou `active`.
+### 2. Acesso às páginas
+
+As páginas ficam acessíveis como:
+- `teste.semarketize.com/` — primeira página publicada
+- `teste.semarketize.com/SLUG` — página pelo slug (sem `/p/`)
+
+O utilizador estava a aceder com `/p/teste` — o prefixo `/p/` não é necessário no novo modelo.
+
+## Ficheiros a alterar
+
+Nenhum ficheiro do projeto precisa de alteração. A correção é apenas no Worker do Cloudflare (código acima para o utilizador copiar e colar).
 
