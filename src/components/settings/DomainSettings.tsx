@@ -34,6 +34,8 @@ export default function DomainSettings() {
   const saveDomain = useSaveDomain();
   const deleteDomain = useDeleteDomain();
   const verifyDomain = useVerifyDomain();
+  const updateDomainPage = useUpdateDomainPage();
+  const { data: pages = [] } = usePages();
 
   const isSubdomain = recordType === 'subdomain';
   const [pollingActive, setPollingActive] = useState(true);
