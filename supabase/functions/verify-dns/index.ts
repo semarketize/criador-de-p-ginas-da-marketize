@@ -82,7 +82,12 @@ Deno.serve(async (req) => {
     if (type === 'A') {
       dnsConfigured = records.some((r: any) => r.value === LOVABLE_IP)
     } else {
-      dnsConfigured = records.some((r: any) => r.value.toLowerCase() === LOVABLE_CNAME || r.value.toLowerCase().endsWith('.' + LOVABLE_CNAME))
+      dnsConfigured = records.some((r: any) => 
+        r.value.toLowerCase() === LOVABLE_CNAME || 
+        r.value.toLowerCase().endsWith('.' + LOVABLE_CNAME) ||
+        r.value.toLowerCase() === PROXY_CNAME ||
+        r.value.toLowerCase().endsWith('.' + PROXY_CNAME)
+      )
     }
 
     // If DNS is configured, perform HTTP health check
