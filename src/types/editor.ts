@@ -32,6 +32,9 @@ export interface ElementStyle {
   padding?: number;
   width?: string; // e.g. '100%', '50%', 'auto'
   backgroundColor?: string;
+  mobileHidden?: boolean;
+  mobileFontSize?: number;
+  mobileWidth?: string;
 }
 
 // ── Element types for blank sections ──
