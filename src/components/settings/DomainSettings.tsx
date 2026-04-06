@@ -394,23 +394,23 @@ export default function DomainSettings() {
         </CardContent>
       </Card>
 
-      {/* Step 3: Verification */}
+      {/* Step 3: How it works */}
       <Card>
         <CardHeader>
           <CardTitle className="text-base flex items-center gap-2">
             <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-primary-foreground text-xs font-bold">3</span>
-            Verificação e SSL
+            Como funciona
           </CardTitle>
-          <CardDescription>Após configurar o DNS, aguarde a propagação e o certificado SSL será emitido automaticamente</CardDescription>
+          <CardDescription>Após configurar o DNS e associar a página, o domínio personalizado estará pronto</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-2">
+          <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-3">
             <div className="flex items-center gap-2">
               <ShieldCheck className="h-5 w-5 text-primary" />
-              <p className="text-sm font-medium text-foreground">SSL automático</p>
+              <p className="text-sm font-medium text-foreground">SSL automático via Cloudflare</p>
             </div>
             <p className="text-sm text-muted-foreground">
-              Após a propagação DNS (pode demorar até 72 horas), o certificado HTTPS será provisionado automaticamente. Não é necessária nenhuma ação adicional.
+              Os seus clientes apontam o CNAME para <code className="bg-muted px-1 rounded font-mono text-xs">proxy.semarketize.com</code>. O proxy resolve o domínio, busca a página associada e serve o HTML completo com SSL automático.
             </p>
           </div>
         </CardContent>
@@ -434,28 +434,27 @@ export default function DomainSettings() {
                 </p>
               </AccordionContent>
             </AccordionItem>
-            <AccordionItem value="cloudflare-proxy">
-              <AccordionTrigger className="text-sm">Posso usar o proxy do Cloudflare (nuvem laranja)?</AccordionTrigger>
+            <AccordionItem value="how-it-works">
+              <AccordionTrigger className="text-sm">Como o domínio personalizado funciona?</AccordionTrigger>
               <AccordionContent>
                 <p className="text-sm text-muted-foreground">
-                  Recomendamos desativar o proxy do Cloudflare (nuvem cinza — <strong>DNS only</strong>) para evitar conflitos como o erro 1034. Se preferir manter o proxy ativo, ative a opção "Domínio usa Cloudflare ou proxy similar" durante a configuração para usar verificação por CNAME.
+                  O cliente aponta o seu domínio (CNAME) para o nosso proxy. Quando alguém acede ao domínio, o proxy identifica qual página está associada e serve o HTML completo. O SSL é automático.
                 </p>
               </AccordionContent>
             </AccordionItem>
-            <AccordionItem value="www">
-              <AccordionTrigger className="text-sm">Como adicionar o subdomínio www?</AccordionTrigger>
+            <AccordionItem value="registrars">
+              <AccordionTrigger className="text-sm">Funciona com qualquer registrador?</AccordionTrigger>
               <AccordionContent>
                 <p className="text-sm text-muted-foreground">
-                  Adicione um registo A separado com o nome <code className="bg-muted px-1 rounded font-mono text-xs">www</code> apontando para o mesmo IP <code className="bg-muted px-1 rounded font-mono text-xs">185.158.133.1</code>. Ambos os domínios (com e sem www) ficarão ativos.
+                  Sim! Funciona com Cloudflare, GoDaddy, Namecheap, Hostinger, e qualquer outro registrador que permita criar registos CNAME.
                 </p>
               </AccordionContent>
             </AccordionItem>
-            <AccordionItem value="subdomain-explain">
-              <AccordionTrigger className="text-sm">Qual a diferença entre domínio raiz e subdomínio?</AccordionTrigger>
+            <AccordionItem value="page-required">
+              <AccordionTrigger className="text-sm">Preciso de publicar a página primeiro?</AccordionTrigger>
               <AccordionContent>
                 <p className="text-sm text-muted-foreground">
-                  Um <strong>domínio raiz</strong> é como <code className="bg-muted px-1 rounded font-mono text-xs">meusite.com</code> e usa registos A.
-                  Um <strong>subdomínio</strong> é como <code className="bg-muted px-1 rounded font-mono text-xs">blog.meusite.com</code> e usa um registo CNAME. Use subdomínios quando quiser manter o domínio principal noutra plataforma.
+                  Sim, apenas páginas publicadas podem ser servidas através de domínios personalizados. Certifique-se de que a página está publicada antes de associá-la a um domínio.
                 </p>
               </AccordionContent>
             </AccordionItem>
