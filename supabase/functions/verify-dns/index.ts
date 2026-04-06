@@ -10,17 +10,23 @@ const LOVABLE_IP = '185.158.133.1'
 const LOVABLE_CNAME = 'cname.lovable.app'
 const PROXY_CNAME = 'proxy.semarketize.com'
 
-async function checkReachable(domain: string): Promise<boolean> {
+// HTTP status codes that indicate origin/proxy is unreachable
+const ORIGIN_ERROR_CODES = new Set([502, 520, 521, 522, 523, 524, 525, 526, 527, 530])
+
+async function checkReachable(domain: string): Promise<{ ok: boolean; statusCode?: number }> {
   try {
     const res = await fetch(`https://${domain}`, {
       method: 'GET',
       redirect: 'manual',
-      signal: AbortSignal.timeout(5000),
+      signal: AbortSignal.timeout(8000),
     })
+    if (ORIGIN_ERROR_CODES.has(res.status)) {
+      return { ok: false, statusCode: res.status }
+    }
     // 2xx or 3xx means reachable
-    return res.status >= 200 && res.status < 400
+    return { ok: res.status >= 200 && res.status < 400, statusCode: res.status }
   } catch {
-    return false
+    return { ok: false }
   }
 }
 
@@ -100,43 +106,25 @@ Deno.serve(async (req) => {
       
       if (aRecords.length > 0) {
         // Domain resolves via A records — likely Cloudflare proxied
-        // Verify it actually points to our proxy by doing an HTTP check
-        try {
-          const probeRes = await fetch(`https://${domain}`, {
-            method: 'HEAD',
-            redirect: 'manual',
-            signal: AbortSignal.timeout(5000),
+        dnsConfigured = true
+        aRecords.forEach((a: any) => {
+          records.push({
+            type: 'A (proxied)',
+            name: a.name,
+            value: (a.data || '').replace(/\.$/, ''),
+            ttl: a.TTL,
           })
-          // If we get any response, the domain is routing through Cloudflare to our worker
-          dnsConfigured = true
-          // Add the A records to the response for transparency
-          aRecords.forEach((a: any) => {
-            records.push({
-              type: 'A (proxied)',
-              name: a.name,
-              value: (a.data || '').replace(/\.$/, ''),
-              ttl: a.TTL,
-            })
-          })
-        } catch {
-          // Domain resolves but isn't reachable — might still be propagating
-          dnsConfigured = true
-          aRecords.forEach((a: any) => {
-            records.push({
-              type: 'A (proxied)',
-              name: a.name,
-              value: (a.data || '').replace(/\.$/, ''),
-              ttl: a.TTL,
-            })
-          })
-        }
+        })
       }
     }
 
     // If DNS is configured, perform HTTP health check
     let reachable = false
+    let httpStatusCode: number | undefined
     if (dnsConfigured) {
-      reachable = await checkReachable(domain)
+      const check = await checkReachable(domain)
+      reachable = check.ok
+      httpStatusCode = check.statusCode
     }
 
     // Check if domain is Cloudflare-proxied (A records with proxied type)
@@ -147,9 +135,9 @@ Deno.serve(async (req) => {
       status = records.length > 0 ? 'misconfigured' : 'not_found'
     } else if (reachable) {
       status = 'active'
-    } else if (isCloudflareProxied) {
-      // Cloudflare-proxied domains: reachability depends on the Worker, not DNS
-      status = 'active'
+    } else if (httpStatusCode && ORIGIN_ERROR_CODES.has(httpStatusCode)) {
+      // DNS is correct but origin/proxy returned an error (522, etc.)
+      status = 'origin_unreachable'
     } else {
       status = 'dns_ok'
     }
@@ -160,6 +148,7 @@ Deno.serve(async (req) => {
       records,
       configured: dnsConfigured,
       reachable,
+      httpStatusCode,
       status,
       checkedAt: new Date().toISOString(),
     }), {
