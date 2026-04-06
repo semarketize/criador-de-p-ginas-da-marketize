@@ -204,6 +204,7 @@ export interface HeroContent {
   titleStyle?: TextStyle;
   subtitleStyle?: TextStyle;
   ctaStyle?: { bgColor?: string; textColor?: string; borderRadius?: number; fontSize?: number };
+  extraElements?: PageElement[];
 }
 
 export interface FeatureItem {
@@ -224,6 +225,7 @@ export interface FeaturesContent {
   itemDescColor?: string;
   iconColor?: string;
   iconBgColor?: string;
+  extraElements?: PageElement[];
 }
 
 export interface CtaContent {
@@ -235,6 +237,7 @@ export interface CtaContent {
   titleStyle?: TextStyle;
   subtitleStyle?: TextStyle;
   buttonStyle?: { bgColor?: string; textColor?: string; borderRadius?: number; fontSize?: number };
+  extraElements?: PageElement[];
 }
 
 export interface TestimonialItem {
@@ -252,6 +255,7 @@ export interface TestimonialsContent {
   quoteColor?: string;
   authorColor?: string;
   cardBgColor?: string;
+  extraElements?: PageElement[];
 }
 
 export interface FaqItem {
@@ -266,6 +270,7 @@ export interface FaqContent {
   variant: 'accordion' | 'two-column' | 'cards' | 'minimal';
   titleStyle?: TextStyle;
   subtitleStyle?: TextStyle;
+  extraElements?: PageElement[];
 }
 
 export interface FooterLink {
@@ -281,6 +286,7 @@ export interface FooterContent {
   variant: 'simple' | 'columns' | 'minimal' | 'centered' | 'dark-gradient';
   titleStyle?: TextStyle;
   descriptionStyle?: TextStyle;
+  extraElements?: PageElement[];
 }
 
 export interface PricingPlan {
@@ -302,6 +308,7 @@ export interface PricingContent {
   titleStyle?: TextStyle;
   subtitleStyle?: TextStyle;
   buttonStyle?: { bgColor?: string; textColor?: string; borderRadius?: number };
+  extraElements?: PageElement[];
 }
 
 export interface ContactContent {
@@ -313,6 +320,7 @@ export interface ContactContent {
   titleStyle?: TextStyle;
   subtitleStyle?: TextStyle;
   buttonStyle?: { bgColor?: string; textColor?: string; borderRadius?: number };
+  extraElements?: PageElement[];
 }
 
 export interface StatItem {
@@ -331,12 +339,14 @@ export interface StatsContent {
   subtitleStyle?: TextStyle;
   valueColor?: string;
   labelColor?: string;
+  extraElements?: PageElement[];
 }
 
 export interface LogoBarContent {
   title: string;
   logos: { name: string; imageUrl: string }[];
   variant: 'scroll' | 'grid' | 'minimal';
+  extraElements?: PageElement[];
 }
 
 export interface NavbarLink {
@@ -357,6 +367,7 @@ export interface NavbarContent {
   linkColor?: string;
   linkHoverColor?: string;
   ctaStyle?: { bgColor?: string; textColor?: string; borderRadius?: number; fontSize?: number };
+  extraElements?: PageElement[];
 }
 
 export interface BlankContent {
