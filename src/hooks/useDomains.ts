@@ -12,6 +12,27 @@ export interface CustomDomain {
   verified_at: string | null;
   created_at: string;
   updated_at: string;
+  page_id: string | null;
+}
+
+export function useUpdateDomainPage() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, pageId }: { id: string; pageId: string | null }) => {
+      const { error } = await supabase
+        .from('custom_domains' as any)
+        .update({ page_id: pageId } as any)
+        .eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['custom-domains'] });
+      toast.success('Página associada ao domínio!');
+    },
+    onError: (err: any) => {
+      toast.error('Erro ao associar página: ' + err.message);
+    },
+  });
 }
 
 export function useDomains() {
