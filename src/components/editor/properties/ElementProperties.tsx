@@ -297,6 +297,50 @@ export function ElementProperties({ element, onUpdate, onUpdateStyle, onDelete }
         );
       })()}
 
+      {element.type === 'whatsapp' && (() => {
+        const wp = p as WhatsAppElementProps;
+        return (
+          <>
+            <div className="space-y-1.5">
+              <Label className="text-xs">Número de telefone</Label>
+              <Input value={wp.phone} onChange={(e) => set('phone', e.target.value)} placeholder="+351912345678" className="h-8 text-xs" />
+              <p className="text-[10px] text-muted-foreground">Com código do país (ex: +55, +351)</p>
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs">Mensagem padrão</Label>
+              <textarea value={wp.message || ''} onChange={(e) => set('message', e.target.value)} className="w-full h-16 text-xs rounded-md border border-input bg-background px-3 py-2 resize-none" placeholder="Olá! Gostaria de saber mais..." />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs">Texto do botão</Label>
+              <Input value={wp.label || ''} onChange={(e) => set('label', e.target.value)} placeholder="Fale connosco" className="h-8 text-xs" />
+              <p className="text-[10px] text-muted-foreground">Deixe vazio para mostrar só o ícone</p>
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs">Posição</Label>
+              <Select value={wp.position || 'floating-right'} onValueChange={(v) => set('position', v)}>
+                <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="inline">Inline (dentro da secção)</SelectItem>
+                  <SelectItem value="floating-right">Flutuante — Canto inferior direito</SelectItem>
+                  <SelectItem value="floating-left">Flutuante — Canto inferior esquerdo</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs">Tamanho: {wp.size || 56}px</Label>
+              <Slider value={[wp.size || 56]} onValueChange={([v]) => set('size', v)} min={40} max={80} step={4} />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs">Cor de fundo</Label>
+              <div className="flex gap-1">
+                <Input type="color" value={wp.bgColor || '#25D366'} onChange={(e) => set('bgColor', e.target.value)} className="h-8 w-12 p-0.5 cursor-pointer" />
+                <button onClick={() => set('bgColor', '#25D366')} className="h-8 px-2 text-[10px] rounded border border-border text-muted-foreground hover:bg-muted">WhatsApp</button>
+              </div>
+            </div>
+          </>
+        );
+      })()}
+
       {/* Element Spacing Controls */}
       {onUpdateStyle && (
         <Collapsible open={showSpacing} onOpenChange={setShowSpacing}>
