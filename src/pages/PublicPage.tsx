@@ -95,6 +95,29 @@ export default function PublicPage() {
       `));
     }
 
+    // Google Tag Manager
+    const gtmId = seo?.gtmId;
+    if (gtmId && SAFE_ID.test(gtmId)) {
+      injected.push(injectScript('gtm-init', `
+        (function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+        new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+        j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+        'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+        })(window,document,'script','dataLayer','${gtmId}');
+      `));
+      const ns = document.createElement('noscript');
+      ns.id = 'gtm-ns';
+      const iframe = document.createElement('iframe');
+      iframe.src = `https://www.googletagmanager.com/ns.html?id=${gtmId}`;
+      iframe.height = '0';
+      iframe.width = '0';
+      iframe.style.display = 'none';
+      iframe.style.visibility = 'hidden';
+      ns.appendChild(iframe);
+      document.body.insertBefore(ns, document.body.firstChild);
+      injected.push(ns);
+    }
+
     return () => {
       injected.forEach(el => el.parentNode?.removeChild(el));
     };
