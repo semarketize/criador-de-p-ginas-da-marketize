@@ -221,6 +221,14 @@ ${body}
 </html>`;
 }
 
+// Fire-and-forget page view tracking
+async function trackView(supabase: any, pageId: string, referrer: string | null, req: Request) {
+  try {
+    const country = req.headers.get('cf-ipcountry') || req.headers.get('x-country') || null;
+    await supabase.from('page_views').insert({ page_id: pageId, referrer, country });
+  } catch { /* silent */ }
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders })
