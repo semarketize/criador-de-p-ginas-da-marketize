@@ -1,4 +1,4 @@
-import { PageElement, ElementStyle, TextElementProps, HeadingElementProps, ImageElementProps, ButtonElementProps, DividerElementProps, SpacerElementProps, IconElementProps, VideoElementProps } from '@/types/editor';
+import { PageElement, ElementStyle, TextElementProps, HeadingElementProps, ImageElementProps, ButtonElementProps, DividerElementProps, SpacerElementProps, IconElementProps, VideoElementProps, WhatsAppElementProps } from '@/types/editor';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
@@ -46,7 +46,7 @@ export function ElementProperties({ element, onUpdate, onUpdateStyle, onDelete }
 
   const ELEMENT_LABELS: Record<string, string> = {
     heading: 'Título', text: 'Texto', image: 'Imagem', button: 'Botão',
-    divider: 'Separador', spacer: 'Espaçador', icon: 'Ícone', video: 'Vídeo', columns: 'Colunas',
+    divider: 'Separador', spacer: 'Espaçador', icon: 'Ícone', video: 'Vídeo', columns: 'Colunas', whatsapp: 'WhatsApp',
   };
 
   return (
