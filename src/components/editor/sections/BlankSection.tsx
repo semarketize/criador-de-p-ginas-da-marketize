@@ -86,6 +86,8 @@ export function RenderElement({ element, onUpdate, isEditing, isSelected, onSele
   const selectionRing = isSelected ? 'ring-2 ring-primary/40 ring-offset-1' : '';
   const hoverRing = isEditing && !isSelected ? 'hover:ring-1 hover:ring-primary/20' : '';
 
+  const mobileClass = getMobileClassName(element.elementStyle);
+
   switch (element.type) {
     case 'heading': {
       const hp = p as HeadingElementProps;
@@ -93,7 +95,8 @@ export function RenderElement({ element, onUpdate, isEditing, isSelected, onSele
       const sizes: Record<string, string> = { h1: 'text-4xl md:text-5xl', h2: 'text-3xl md:text-4xl', h3: 'text-2xl md:text-3xl', h4: 'text-xl md:text-2xl' };
       const customSize = hp.fontSize ? { fontSize: `${hp.fontSize}px` } : {};
       return (
-        <div onClickCapture={wrapperClickCapture} className={`rounded-md transition-all ${selectionRing} ${hoverRing}`} style={{ textAlign: hp.align || 'center', ...getElementWrapperStyle(element.elementStyle) }}>
+        <div onClickCapture={wrapperClickCapture} data-el-id={element.id} className={`rounded-md transition-all ${selectionRing} ${hoverRing} ${mobileClass}`} style={{ textAlign: hp.align || 'center', ...getElementWrapperStyle(element.elementStyle) }}>
+          <MobileStyleTag elementId={element.id} elStyle={element.elementStyle} />
           {isEditing && onUpdate ? (
             <InlineEditable value={hp.text} onChange={(v) => onUpdate({ ...p, text: v })} as={Tag} className={`${sizes[Tag]} font-bold`} style={{ color: hp.color, fontFamily: 'var(--theme-font-display, inherit)', ...customSize }} />
           ) : (
@@ -105,6 +108,9 @@ export function RenderElement({ element, onUpdate, isEditing, isSelected, onSele
 
     case 'text': {
       const tp = p as TextElementProps;
+      return (
+        <div onClickCapture={wrapperClickCapture} data-el-id={element.id} className={`rounded-md transition-all ${selectionRing} ${hoverRing} ${mobileClass}`} style={{ textAlign: tp.align || 'left', ...getElementWrapperStyle(element.elementStyle) }}>
+          <MobileStyleTag elementId={element.id} elStyle={element.elementStyle} />
       return (
         <div onClickCapture={wrapperClickCapture} className={`rounded-md transition-all ${selectionRing} ${hoverRing}`} style={{ textAlign: tp.align || 'left', ...getElementWrapperStyle(element.elementStyle) }}>
           {isEditing && onUpdate ? (
