@@ -299,7 +299,8 @@ Deno.serve(async (req) => {
       .single()
 
     if (pageErr || !page) {
-      return new Response(`<html><body><h1>Página não encontrada</h1><p>A página <strong>/${esc(slug)}</strong> não existe ou não está publicada.</p></body></html>`, {
+      const searchIcon = '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>';
+      return new Response(brandedErrorPage(searchIcon, 'Página não encontrada', `A página <strong style="color:#e2e8f0">/${esc(slug)}</strong> não existe ou não está publicada neste domínio.`, 'Voltar ao início', '/'), {
         status: 404,
         headers: { ...corsHeaders, 'Content-Type': 'text/html; charset=utf-8' },
       })
