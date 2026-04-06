@@ -403,7 +403,177 @@ export function ElementProperties({ element, onUpdate, onUpdateStyle, onDelete }
         );
       })()}
 
+      {/* New element types */}
+      {element.type === 'list' && (() => {
+        const lp = p as ListElementProps;
+        return (
+          <>
+            <div className="space-y-1.5">
+              <Label className="text-xs">Itens (um por linha)</Label>
+              <textarea value={(lp.items || []).join('\n')} onChange={(e) => set('items', e.target.value.split('\n'))} className="w-full h-24 text-xs rounded-md border border-input bg-background px-3 py-2 resize-none" />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs">Estilo</Label>
+              <Select value={lp.style || 'bullet'} onValueChange={(v) => set('style', v)}>
+                <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="bullet">Bullets</SelectItem>
+                  <SelectItem value="numbered">Numerada</SelectItem>
+                  <SelectItem value="icon">Com ícone</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs">Tamanho: {lp.fontSize || 16}px</Label>
+              <Slider value={[lp.fontSize || 16]} onValueChange={([v]) => set('fontSize', v)} min={12} max={24} step={1} />
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <div className="space-y-1">
+                <Label className="text-[10px] text-muted-foreground">Cor texto</Label>
+                <Input type="color" value={lp.textColor || '#000000'} onChange={(e) => set('textColor', e.target.value)} className="h-8 w-full p-0.5 cursor-pointer" />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-[10px] text-muted-foreground">Cor ícone</Label>
+                <Input type="color" value={lp.iconColor || '#3b82f6'} onChange={(e) => set('iconColor', e.target.value)} className="h-8 w-full p-0.5 cursor-pointer" />
+              </div>
+            </div>
+          </>
+        );
+      })()}
+
+      {element.type === 'badge' && (() => {
+        const bp = p as BadgeElementProps;
+        return (
+          <>
+            <div className="space-y-1.5">
+              <Label className="text-xs">Texto</Label>
+              <Input value={bp.text} onChange={(e) => set('text', e.target.value)} className="h-8 text-xs" />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs">Tamanho</Label>
+              <Select value={bp.size || 'md'} onValueChange={(v) => set('size', v)}>
+                <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="sm">Pequeno</SelectItem>
+                  <SelectItem value="md">Médio</SelectItem>
+                  <SelectItem value="lg">Grande</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs">Alinhamento</Label>
+              <AlignPicker value={bp.align} onChange={(v) => set('align', v)} />
+            </div>
+            <div className="grid grid-cols-2 gap-2">
+              <div className="space-y-1">
+                <Label className="text-[10px] text-muted-foreground">Cor fundo</Label>
+                <Input type="color" value={bp.bgColor || '#3b82f6'} onChange={(e) => set('bgColor', e.target.value)} className="h-8 p-0.5 cursor-pointer" />
+              </div>
+              <div className="space-y-1">
+                <Label className="text-[10px] text-muted-foreground">Cor texto</Label>
+                <Input type="color" value={bp.textColor || '#ffffff'} onChange={(e) => set('textColor', e.target.value)} className="h-8 p-0.5 cursor-pointer" />
+              </div>
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs">Raio: {bp.borderRadius ?? 999}px</Label>
+              <Slider value={[bp.borderRadius ?? 999]} onValueChange={([v]) => set('borderRadius', v)} min={0} max={999} step={1} />
+            </div>
+          </>
+        );
+      })()}
+
+      {element.type === 'social-icons' && (() => {
+        const sp = p as SocialIconsElementProps;
+        const platforms = ['facebook', 'instagram', 'twitter', 'linkedin', 'youtube', 'github', 'mail', 'globe'];
+        return (
+          <>
+            <div className="space-y-2">
+              <Label className="text-xs">Redes sociais</Label>
+              {(sp.links || []).map((link, i) => (
+                <div key={i} className="flex gap-1">
+                  <Select value={link.platform} onValueChange={(v) => {
+                    const links = [...(sp.links || [])];
+                    links[i] = { ...links[i], platform: v };
+                    set('links', links);
+                  }}>
+                    <SelectTrigger className="h-8 text-xs w-28"><SelectValue /></SelectTrigger>
+                    <SelectContent>
+                      {platforms.map(pl => <SelectItem key={pl} value={pl}>{pl}</SelectItem>)}
+                    </SelectContent>
+                  </Select>
+                  <Input value={link.url} onChange={(e) => {
+                    const links = [...(sp.links || [])];
+                    links[i] = { ...links[i], url: e.target.value };
+                    set('links', links);
+                  }} placeholder="URL" className="h-8 text-xs flex-1" />
+                  <button onClick={() => set('links', (sp.links || []).filter((_, j) => j !== i))} className="h-8 px-2 text-xs text-destructive hover:bg-muted rounded">✕</button>
+                </div>
+              ))}
+              <Button variant="outline" size="sm" onClick={() => set('links', [...(sp.links || []), { platform: 'facebook', url: '#' }])} className="w-full text-xs h-8">+ Adicionar rede</Button>
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs">Tamanho: {sp.size || 24}px</Label>
+              <Slider value={[sp.size || 24]} onValueChange={([v]) => set('size', v)} min={16} max={48} step={2} />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs">Alinhamento</Label>
+              <AlignPicker value={sp.align} onChange={(v) => set('align', v)} />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs">Cor</Label>
+              <div className="flex gap-1">
+                <Input type="color" value={sp.color || '#000000'} onChange={(e) => set('color', e.target.value)} className="h-8 w-12 p-0.5 cursor-pointer" />
+                <button onClick={() => set('color', undefined)} className="h-8 px-2 text-[10px] rounded border border-border text-muted-foreground hover:bg-muted">Auto</button>
+              </div>
+            </div>
+          </>
+        );
+      })()}
+
+      {element.type === 'map' && (() => {
+        const mp = p as MapElementProps;
+        return (
+          <>
+            <div className="space-y-1.5">
+              <Label className="text-xs">Endereço</Label>
+              <Input value={mp.address || ''} onChange={(e) => set('address', e.target.value)} placeholder="Rua, Cidade, País" className="h-8 text-xs" />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs">Altura: {mp.height || 300}px</Label>
+              <Slider value={[mp.height || 300]} onValueChange={([v]) => set('height', v)} min={150} max={600} step={25} />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs">Zoom: {mp.zoom || 14}</Label>
+              <Slider value={[mp.zoom || 14]} onValueChange={([v]) => set('zoom', v)} min={1} max={20} step={1} />
+            </div>
+          </>
+        );
+      })()}
+
+      {element.type === 'html-embed' && (() => {
+        const hp = p as HtmlEmbedElementProps;
+        return (
+          <>
+            <div className="space-y-1.5">
+              <Label className="text-xs">Código HTML</Label>
+              <textarea value={hp.code || ''} onChange={(e) => set('code', e.target.value)} className="w-full h-32 text-xs rounded-md border border-input bg-background px-3 py-2 resize-none font-mono" placeholder="<div>...</div>" />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs">Altura mínima: {hp.height || 200}px</Label>
+              <Slider value={[hp.height || 200]} onValueChange={([v]) => set('height', v)} min={50} max={600} step={25} />
+            </div>
+          </>
+        );
+      })()}
+
+      {/* Advanced Style Panel */}
       {onUpdateStyle && (
+        <div className="pt-2 border-t border-border/50">
+          <Label className="text-xs font-semibold text-muted-foreground mb-2 block">Estilos Avançados</Label>
+          <ElementStylePanel style={elStyle} onChange={(newStyle) => onUpdateStyle?.(newStyle)} />
+        </div>
+      )}
+
         <Collapsible open={showSpacing} onOpenChange={setShowSpacing}>
           <CollapsibleTrigger className="w-full flex items-center gap-2 px-3 py-2 rounded-lg border border-border text-xs font-medium hover:bg-muted/50 transition-colors">
             <Ruler className="h-3.5 w-3.5 text-muted-foreground" />
