@@ -91,6 +91,11 @@ export function SectionRenderer({ section, onUpdateContent, selectedElementId, o
   const animation = s.animation && s.animation !== 'none' ? s.animation : null;
   const variants = animation ? ANIMATION_VARIANTS[animation] : null;
 
+  // Get extra elements from template sections
+  const extraElements: PageElement[] = section.type !== 'blank' && (section.content as any).extraElements
+    ? (section.content as any).extraElements
+    : [];
+
   const inner = (
     <>
       {s.backgroundImage && s.backgroundOverlay && (
@@ -98,6 +103,16 @@ export function SectionRenderer({ section, onUpdateContent, selectedElementId, o
       )}
       <div style={{ position: s.backgroundImage ? 'relative' : undefined, zIndex: s.backgroundImage ? 1 : undefined }}>
         {renderSection()}
+        {/* Render extra elements for template sections */}
+        {extraElements.length > 0 && (
+          <div className="mx-auto max-w-4xl px-6 py-4 space-y-4">
+            {extraElements.map((el: PageElement) => (
+              <div key={el.id}>
+                <RenderElement element={el} isEditing={!!onUpdateContent} isSelected={false} />
+              </div>
+            ))}
+          </div>
+        )}
       </div>
     </>
   );
