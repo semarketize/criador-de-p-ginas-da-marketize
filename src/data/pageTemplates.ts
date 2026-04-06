@@ -16,7 +16,7 @@ export interface PageTemplate {
   theme: PageTheme;
 }
 
-export type TemplateCategory = 'todos' | 'servicos' | 'ecommerce' | 'restauracao' | 'saude' | 'educacao' | 'imobiliario' | 'portfolio' | 'evento' | 'tecnologia' | 'landing' | 'institucional' | 'freelancer' | 'viagens' | 'animais' | 'fitness' | 'juridico' | 'fotografia';
+export type TemplateCategory = 'todos' | 'servicos' | 'ecommerce' | 'restauracao' | 'saude' | 'educacao' | 'imobiliario' | 'portfolio' | 'evento' | 'tecnologia' | 'landing' | 'institucional' | 'freelancer' | 'viagens' | 'animais' | 'fitness' | 'juridico' | 'fotografia' | 'dentista' | 'beleza' | 'coworking' | 'ong';
 
 export const TEMPLATE_CATEGORIES: { value: TemplateCategory; label: string }[] = [
   { value: 'todos', label: 'Todos' },
@@ -34,6 +34,10 @@ export const TEMPLATE_CATEGORIES: { value: TemplateCategory; label: string }[] =
   { value: 'viagens', label: 'Viagens' },
   { value: 'animais', label: 'Pet Shop' },
   { value: 'juridico', label: 'Jurídico' },
+  { value: 'dentista', label: 'Dentista' },
+  { value: 'beleza', label: 'Beleza' },
+  { value: 'coworking', label: 'Coworking' },
+  { value: 'ong', label: 'ONG' },
   { value: 'landing', label: 'Landing Page' },
   { value: 'institucional', label: 'Institucional' },
   { value: 'freelancer', label: 'Freelancer' },
@@ -1055,5 +1059,345 @@ export const PAGE_TEMPLATES: PageTemplate[] = [
       }},
     ],
     theme: { palette: 'rose', fonts: 'classic' },
+  },
+
+  // ─── Clínica Dentária ───
+  {
+    id: 'clinica-dentaria',
+    name: 'Clínica Dentária',
+    description: 'Para clínicas dentárias, ortodontia e medicina dentária estética',
+    category: 'dentista',
+    icon: 'Heart',
+    sections: [
+      { type: 'navbar', variant: 'simple', contentOverrides: { logo: 'DentCare Clínica', ctaText: 'Marcar Consulta', ctaLink: '#contact' } },
+      { type: 'hero', variant: 'split', contentOverrides: {
+        title: 'O Seu Sorriso Merece o Melhor Cuidado',
+        subtitle: 'Clínica dentária moderna com tecnologia de ponta. Tratamentos estéticos, ortodontia e implantologia com profissionais experientes.',
+        ctaText: 'Marcar Consulta',
+        ctaLink: '#contact',
+      }},
+      { type: 'features', variant: 'cards', contentOverrides: {
+        title: 'Os Nossos Tratamentos',
+        subtitle: 'Cuidados dentários completos para toda a família.',
+        items: [
+          { icon: 'Star', title: 'Estética Dentária', description: 'Branqueamento, facetas e design de sorriso personalizado.' },
+          { icon: 'Shield', title: 'Implantologia', description: 'Implantes dentários de última geração com taxa de sucesso de 98%.' },
+          { icon: 'Heart', title: 'Ortodontia Invisível', description: 'Alinhadores transparentes para corrigir o seu sorriso discretamente.' },
+          { icon: 'CheckCircle', title: 'Higiene & Prevenção', description: 'Limpezas profissionais e programas de prevenção oral.' },
+          { icon: 'Zap', title: 'Urgências Dentárias', description: 'Atendimento de urgência no próprio dia, sem tempo de espera.' },
+          { icon: 'Users', title: 'Odontopediatria', description: 'Tratamentos especializados e ambiente acolhedor para crianças.' },
+        ],
+      }},
+      { type: 'stats', variant: 'cards', contentOverrides: {
+        title: 'Porquê Escolher a DentCare',
+        subtitle: 'Resultados que inspiram confiança.',
+        items: [
+          { value: '12000', label: 'Sorrisos transformados', suffix: '+' },
+          { value: '20', label: 'Anos de experiência', suffix: '+' },
+          { value: '98', label: 'Taxa de sucesso em implantes', suffix: '%' },
+          { value: '4.9', label: 'Avaliação Google', suffix: '★' },
+        ],
+      }},
+      { type: 'testimonials', variant: 'cards', contentOverrides: {
+        title: 'Sorrisos Que Falam Por Si',
+        items: [
+          { quote: 'Tinha medo de ir ao dentista, mas a equipa da DentCare fez-me sentir completamente à vontade. O resultado ficou incrível!', author: 'Sofia Mendes', role: 'Paciente de Estética Dentária' },
+          { quote: 'Os meus implantes ficaram perfeitos. Voltei a comer e sorrir com total confiança. Recomendo a 100%.', author: 'Carlos Ferreira', role: 'Paciente de Implantologia' },
+          { quote: 'Os meus filhos adoram ir à DentCare. A equipa de pediatria é fantástica e muito paciente.', author: 'Ana Rodrigues', role: 'Mãe de 2 pacientes' },
+        ],
+      }},
+      { type: 'faq', variant: 'accordion', contentOverrides: {
+        title: 'Perguntas Frequentes',
+        subtitle: 'Tire as suas dúvidas sobre os nossos tratamentos.',
+        items: [
+          { question: 'Aceitam seguros de saúde?', answer: 'Sim, trabalhamos com as principais seguradoras e subsistemas de saúde em Portugal.' },
+          { question: 'O branqueamento dentário é seguro?', answer: 'Absolutamente. Utilizamos técnicas aprovadas e supervisionadas por médicos dentistas especializados.' },
+          { question: 'Quanto tempo dura um tratamento de ortodontia invisível?', answer: 'Depende do caso, mas a maioria dos tratamentos demora entre 6 a 18 meses.' },
+          { question: 'Fazem atendimento de urgência?', answer: 'Sim, reservamos horários diariamente para urgências. Ligue-nos e será atendido no próprio dia.' },
+        ],
+      }},
+      { type: 'contact', variant: 'split', contentOverrides: {
+        title: 'Marque a Sua Consulta',
+        subtitle: 'Primeira consulta de avaliação gratuita. Estamos prontos para cuidar do seu sorriso.',
+        buttonText: 'Marcar Consulta',
+      }},
+      { type: 'footer', variant: 'columns', contentOverrides: {
+        companyName: 'DentCare Clínica',
+        description: 'Clínica dentária de referência com 20 anos de experiência. Estética, implantologia e ortodontia.',
+      }},
+    ],
+    theme: { palette: 'blue', fonts: 'modern' },
+  },
+
+  // ─── Barbeiro / Cabeleireiro ───
+  {
+    id: 'barbeiro-cabeleireiro',
+    name: 'Barbeiro / Cabeleireiro',
+    description: 'Para barbearias, salões de beleza e cabeleireiros',
+    category: 'beleza',
+    icon: 'Star',
+    sections: [
+      { type: 'navbar', variant: 'minimal', contentOverrides: { logo: 'BLADE & Co.', ctaText: 'Reservar', ctaLink: '#contact' } },
+      { type: 'hero', variant: 'full-image', contentOverrides: {
+        title: 'Estilo Que Define Quem Você É',
+        subtitle: 'Barbearia premium com ambiente exclusivo. Cortes clássicos e modernos, barbas esculpidas e tratamentos capilares.',
+        ctaText: 'Reservar Horário',
+        ctaLink: '#contact',
+      }},
+      { type: 'features', variant: 'icon-left', contentOverrides: {
+        title: 'Os Nossos Serviços',
+        subtitle: 'Cada detalhe pensado para a sua experiência.',
+        items: [
+          { icon: 'Star', title: 'Corte Clássico', description: 'Cortes tradicionais executados com maestria e atenção ao detalhe.' },
+          { icon: 'Zap', title: 'Barba Completa', description: 'Aparar, esculpir e hidratar — a barba perfeita em cada visita.' },
+          { icon: 'Award', title: 'Coloração & Mechas', description: 'Técnicas modernas de cor para um visual único e personalizado.' },
+          { icon: 'Heart', title: 'Tratamento Capilar', description: 'Hidratação profunda, queratina e tratamentos antiqueda.' },
+        ],
+      }},
+      { type: 'pricing', variant: 'cards', contentOverrides: {
+        title: 'Tabela de Preços',
+        subtitle: 'Qualidade premium a preços acessíveis.',
+        plans: [
+          { name: 'Essencial', price: '15', period: '', description: 'O básico com qualidade.', features: ['Corte de cabelo', 'Lavagem', 'Finalização'], ctaText: 'Reservar', ctaLink: '#contact', highlighted: false },
+          { name: 'Completo', price: '25', period: '', description: 'O mais popular.', features: ['Corte de cabelo', 'Barba completa', 'Lavagem premium', 'Toalha quente'], ctaText: 'Reservar', ctaLink: '#contact', highlighted: true },
+          { name: 'Premium', price: '40', period: '', description: 'A experiência total.', features: ['Corte personalizado', 'Barba esculpida', 'Tratamento capilar', 'Massagem relaxante', 'Bebida à escolha'], ctaText: 'Reservar', ctaLink: '#contact', highlighted: false },
+        ],
+      }},
+      { type: 'testimonials', variant: 'simple', contentOverrides: {
+        title: 'O Que Dizem Os Nossos Clientes',
+        items: [
+          { quote: 'Melhor barbearia da cidade. O ambiente é incrível e o atendimento é sempre de primeira.', author: 'Miguel Torres', role: 'Cliente regular há 3 anos' },
+          { quote: 'Nunca mais fui a outro sítio. O meu corte fica sempre impecável.', author: 'Rui Martins', role: 'Cliente desde 2021' },
+        ],
+      }},
+      { type: 'contact', variant: 'minimal', contentOverrides: {
+        title: 'Reserve o Seu Horário',
+        subtitle: 'Agende por telefone, WhatsApp ou preencha o formulário abaixo.',
+        buttonText: 'Enviar Pedido',
+      }},
+      { type: 'footer', variant: 'minimal', contentOverrides: {
+        companyName: 'BLADE & Co.',
+        description: '© 2024 BLADE & Co. · Barbearia Premium · Aberto de Terça a Sábado, 10h-20h',
+      }},
+    ],
+    theme: { palette: 'slate', fonts: 'bold' },
+  },
+
+  // ─── Espaço Coworking ───
+  {
+    id: 'espaco-coworking',
+    name: 'Espaço Coworking',
+    description: 'Para espaços de coworking, escritórios partilhados e hubs de inovação',
+    category: 'coworking',
+    icon: 'Layers',
+    sections: [
+      { type: 'navbar', variant: 'centered', contentOverrides: { logo: 'HUB360', ctaText: 'Visita Gratuita', ctaLink: '#contact' } },
+      { type: 'hero', variant: 'gradient', contentOverrides: {
+        title: 'O Seu Espaço de Trabalho Ideal',
+        subtitle: 'Escritórios flexíveis, salas de reunião e comunidade inspiradora no coração da cidade. Internet ultrarrápida e café ilimitado incluído.',
+        ctaText: 'Agendar Visita Gratuita',
+        ctaLink: '#contact',
+      }},
+      { type: 'features', variant: 'grid', contentOverrides: {
+        title: 'Tudo o Que Precisa Para Trabalhar',
+        subtitle: 'Infraestrutura completa para profissionais e equipas.',
+        items: [
+          { icon: 'Zap', title: 'Internet Fibra 1Gbps', description: 'Conexão ultrarrápida e redundante para trabalhar sem interrupções.' },
+          { icon: 'Lock', title: 'Acesso 24/7', description: 'Entre e saia quando quiser com cartão de acesso pessoal.' },
+          { icon: 'Users', title: 'Comunidade Ativa', description: 'Networking, eventos e workshops mensais com empreendedores.' },
+          { icon: 'Globe', title: 'Salas de Reunião', description: 'Salas equipadas com ecrã, câmara e som para reuniões presenciais ou remotas.' },
+          { icon: 'Coffee', title: 'Café & Snacks', description: 'Café de especialidade, chá e snacks saudáveis sempre disponíveis.' },
+          { icon: 'MapPin', title: 'Localização Central', description: 'A 5 minutos do metro, com estacionamento e bicicletas partilhadas.' },
+        ],
+      }},
+      { type: 'pricing', variant: 'cards', contentOverrides: {
+        title: 'Planos Flexíveis',
+        subtitle: 'Sem fidelização. Mude ou cancele a qualquer momento.',
+        plans: [
+          { name: 'Hot Desk', price: '99', period: '/mês', description: 'Secretária partilhada.', features: ['Acesso em horário útil', 'Internet fibra', 'Café incluído', '2h sala reunião/mês', 'Comunidade & eventos'], ctaText: 'Começar', ctaLink: '#contact', highlighted: false },
+          { name: 'Dedicated Desk', price: '199', period: '/mês', description: 'A sua secretária fixa.', features: ['Secretária dedicada', 'Acesso 24/7', 'Armário pessoal', '5h sala reunião/mês', 'Endereço fiscal', 'Impressora ilimitada'], ctaText: 'Começar', ctaLink: '#contact', highlighted: true },
+          { name: 'Escritório Privado', price: '499', period: '/mês', description: 'Para equipas de 2-6.', features: ['Sala privada', 'Acesso 24/7', 'Salas reunião ilimitadas', 'Endereço fiscal', 'Personalização do espaço', 'Apoio administrativo'], ctaText: 'Contactar', ctaLink: '#contact', highlighted: false },
+        ],
+      }},
+      { type: 'stats', variant: 'inline', contentOverrides: {
+        title: 'A Nossa Comunidade em Números',
+        items: [
+          { value: '150', label: 'Membros ativos', suffix: '+' },
+          { value: '40', label: 'Empresas residentes', suffix: '+' },
+          { value: '200', label: 'Eventos realizados', suffix: '+' },
+          { value: '98', label: 'Taxa de ocupação', suffix: '%' },
+        ],
+      }},
+      { type: 'testimonials', variant: 'cards', contentOverrides: {
+        title: 'O Que Dizem Os Nossos Membros',
+        items: [
+          { quote: 'Mudei para o HUB360 há um ano e a minha produtividade disparou. A comunidade é fantástica.', author: 'Inês Cardoso', role: 'Designer Freelancer' },
+          { quote: 'O melhor investimento que fiz para a minha startup. O networking aqui é incrível.', author: 'Pedro Almeida', role: 'CEO, TechFlow' },
+        ],
+      }},
+      { type: 'contact', variant: 'split', contentOverrides: {
+        title: 'Agende Uma Visita',
+        subtitle: 'Venha conhecer o espaço e experimente um dia grátis.',
+        buttonText: 'Agendar Visita',
+      }},
+      { type: 'footer', variant: 'columns', contentOverrides: {
+        companyName: 'HUB360',
+        description: 'Espaço de coworking premium no centro da cidade. Comunidade, inovação e produtividade.',
+      }},
+    ],
+    theme: { palette: 'violet', fonts: 'modern' },
+  },
+
+  // ─── Startup Tech ───
+  {
+    id: 'startup-tech',
+    name: 'Startup Tech',
+    description: 'Para startups tecnológicas, apps SaaS e produtos digitais',
+    category: 'tecnologia',
+    icon: 'Rocket',
+    sections: [
+      { type: 'navbar', variant: 'simple', contentOverrides: { logo: 'NovaTech', ctaText: 'Começar Grátis', ctaLink: '#pricing' } },
+      { type: 'hero', variant: 'gradient', contentOverrides: {
+        title: 'Automatize. Escale. Domine.',
+        subtitle: 'A plataforma all-in-one que transforma a forma como a sua equipa trabalha. Menos ferramentas, mais resultados.',
+        ctaText: 'Começar Grátis — 14 dias',
+        ctaLink: '#pricing',
+      }},
+      { type: 'logobar', variant: 'scroll', contentOverrides: {
+        title: 'Empresas que confiam na NovaTech',
+        logos: [
+          { name: 'TechCorp', imageUrl: '' },
+          { name: 'ScaleUp', imageUrl: '' },
+          { name: 'InnovatePT', imageUrl: '' },
+          { name: 'DigiFlow', imageUrl: '' },
+          { name: 'CloudFirst', imageUrl: '' },
+        ],
+      }},
+      { type: 'features', variant: 'alternating', contentOverrides: {
+        title: 'Tudo Numa Só Plataforma',
+        subtitle: 'Simplifique o seu stack tecnológico.',
+        items: [
+          { icon: 'Zap', title: 'Automação Inteligente', description: 'Workflows automáticos que eliminam tarefas repetitivas e poupam horas por semana.' },
+          { icon: 'BarChart', title: 'Analytics em Tempo Real', description: 'Dashboards interativos com métricas que importam para tomar decisões rápidas.' },
+          { icon: 'Lock', title: 'Segurança Enterprise', description: 'Encriptação end-to-end, SSO e conformidade RGPD de origem.' },
+          { icon: 'Globe', title: 'API & Integrações', description: 'Conecte com mais de 200 ferramentas via API REST e webhooks.' },
+        ],
+      }},
+      { type: 'stats', variant: 'gradient', contentOverrides: {
+        title: 'Resultados Comprovados',
+        items: [
+          { value: '10K', label: 'Utilizadores ativos', suffix: '+' },
+          { value: '99.9', label: 'Uptime garantido', suffix: '%' },
+          { value: '3x', label: 'Aumento de produtividade', suffix: '' },
+          { value: '50', label: 'Países', suffix: '+' },
+        ],
+      }},
+      { type: 'pricing', variant: 'cards', contentOverrides: {
+        title: 'Planos Simples e Transparentes',
+        subtitle: 'Comece grátis, escale quando precisar.',
+        plans: [
+          { name: 'Starter', price: '0', period: '/mês', description: 'Para experimentar.', features: ['Até 3 utilizadores', '1.000 automações/mês', 'Dashboards básicos', 'Suporte por email'], ctaText: 'Começar Grátis', ctaLink: '#', highlighted: false },
+          { name: 'Pro', price: '29', period: '/utilizador/mês', description: 'Para equipas em crescimento.', features: ['Utilizadores ilimitados', 'Automações ilimitadas', 'Analytics avançado', 'Integrações premium', 'Suporte prioritário'], ctaText: 'Começar Trial', ctaLink: '#', highlighted: true },
+          { name: 'Enterprise', price: 'Custom', period: '', description: 'Para grandes organizações.', features: ['Tudo do Pro', 'SSO & SAML', 'SLA dedicado', 'Account manager', 'Implementação assistida'], ctaText: 'Falar com Vendas', ctaLink: '#contact', highlighted: false },
+        ],
+      }},
+      { type: 'testimonials', variant: 'large-quote', contentOverrides: {
+        title: 'O Que Dizem Os Nossos Clientes',
+        items: [
+          { quote: 'A NovaTech substituiu 5 ferramentas diferentes na nossa stack. Poupamos tempo e dinheiro todos os meses.', author: 'Mariana Costa', role: 'CTO, ScaleUp Labs' },
+          { quote: 'O onboarding foi incrivelmente rápido. Em menos de uma hora já tínhamos os workflows a funcionar.', author: 'Tiago Oliveira', role: 'Head of Ops, DigiFlow' },
+        ],
+      }},
+      { type: 'faq', variant: 'accordion', contentOverrides: {
+        title: 'Perguntas Frequentes',
+        items: [
+          { question: 'Posso experimentar antes de pagar?', answer: 'Sim! O plano Starter é gratuito para sempre e o Pro tem 14 dias de trial sem cartão de crédito.' },
+          { question: 'Os meus dados estão seguros?', answer: 'Absolutamente. Utilizamos encriptação AES-256, servidores na UE e somos totalmente compatíveis com o RGPD.' },
+          { question: 'Quanto tempo demora a implementação?', answer: 'A maioria das equipas está operacional em menos de 1 hora. Para planos Enterprise, oferecemos implementação assistida.' },
+          { question: 'Posso cancelar a qualquer momento?', answer: 'Sim, sem fidelização nem taxas de cancelamento. Os seus dados ficam disponíveis para exportação durante 30 dias.' },
+        ],
+      }},
+      { type: 'cta', variant: 'gradient', contentOverrides: {
+        title: 'Pronto Para Transformar a Sua Equipa?',
+        subtitle: 'Junte-se a mais de 10.000 profissionais que já automatizaram o seu trabalho.',
+        buttonText: 'Começar Grátis Agora',
+        buttonLink: '#pricing',
+      }},
+      { type: 'footer', variant: 'columns', contentOverrides: {
+        companyName: 'NovaTech',
+        description: 'A plataforma all-in-one para equipas produtivas. Made in Portugal 🇵🇹',
+      }},
+    ],
+    theme: { palette: 'blue', fonts: 'modern' },
+  },
+
+  // ─── ONG / Associação ───
+  {
+    id: 'ong-associacao',
+    name: 'ONG / Associação',
+    description: 'Para organizações sem fins lucrativos, associações e projetos sociais',
+    category: 'ong',
+    icon: 'Heart',
+    sections: [
+      { type: 'navbar', variant: 'simple', contentOverrides: { logo: 'Mãos Unidas', ctaText: 'Doar Agora', ctaLink: '#contact' } },
+      { type: 'hero', variant: 'centered', contentOverrides: {
+        title: 'Juntos Podemos Mudar Vidas',
+        subtitle: 'Há 10 anos a construir um futuro melhor para comunidades vulneráveis. Cada gesto conta, cada doação transforma.',
+        ctaText: 'Fazer Uma Doação',
+        ctaLink: '#contact',
+      }},
+      { type: 'features', variant: 'cards', contentOverrides: {
+        title: 'As Nossas Causas',
+        subtitle: 'Áreas de atuação onde o seu contributo faz a diferença.',
+        items: [
+          { icon: 'Heart', title: 'Apoio Alimentar', description: 'Distribuímos mais de 50.000 refeições por ano a famílias carenciadas.' },
+          { icon: 'Users', title: 'Educação Inclusiva', description: 'Programas de literacia e formação profissional para jovens em risco.' },
+          { icon: 'Globe', title: 'Ambiente & Sustentabilidade', description: 'Projetos de reflorestação e limpeza de ecossistemas costeiros.' },
+          { icon: 'Shield', title: 'Proteção de Menores', description: 'Acolhimento temporário e acompanhamento psicológico para crianças.' },
+        ],
+      }},
+      { type: 'stats', variant: 'centered', contentOverrides: {
+        title: 'O Nosso Impacto',
+        subtitle: 'Cada número representa uma vida transformada.',
+        items: [
+          { value: '50000', label: 'Refeições distribuídas', suffix: '+' },
+          { value: '2000', label: 'Famílias apoiadas', suffix: '+' },
+          { value: '500', label: 'Voluntários ativos', suffix: '+' },
+          { value: '10', label: 'Anos de missão', suffix: '' },
+        ],
+      }},
+      { type: 'testimonials', variant: 'large-quote', contentOverrides: {
+        title: 'Histórias de Impacto',
+        items: [
+          { quote: 'Graças ao programa de formação da Mãos Unidas, consegui o meu primeiro emprego. Hoje posso dar uma vida digna aos meus filhos.', author: 'Maria João', role: 'Beneficiária do programa de formação' },
+          { quote: 'Ser voluntário aqui mudou a minha perspetiva de vida. Ver o impacto direto do nosso trabalho é indescritível.', author: 'André Santos', role: 'Voluntário há 4 anos' },
+        ],
+      }},
+      { type: 'cta', variant: 'banner', contentOverrides: {
+        title: 'O Seu Contributo Faz a Diferença',
+        subtitle: 'Com apenas 1€ por dia pode alimentar uma família durante um mês. Junte-se a nós.',
+        buttonText: 'Quero Ajudar',
+        buttonLink: '#contact',
+      }},
+      { type: 'faq', variant: 'accordion', contentOverrides: {
+        title: 'Perguntas Frequentes',
+        items: [
+          { question: 'Como posso fazer uma doação?', answer: 'Pode doar online, por transferência bancária ou presencialmente na nossa sede. Todas as doações são dedutíveis em IRS.' },
+          { question: 'Posso ser voluntário?', answer: 'Sim! Temos programas de voluntariado regulares e pontuais. Preencha o formulário de contacto para saber mais.' },
+          { question: 'Como é utilizado o dinheiro das doações?', answer: '85% vai diretamente para os programas. 10% para operações e 5% para captação de fundos. Publicamos relatórios anuais de transparência.' },
+          { question: 'A associação é reconhecida oficialmente?', answer: 'Sim, somos uma IPSS registada com estatuto de utilidade pública. As doações são dedutíveis em sede de IRS até 140%.' },
+        ],
+      }},
+      { type: 'contact', variant: 'card', contentOverrides: {
+        title: 'Entre em Contacto',
+        subtitle: 'Quer ajudar, ser voluntário ou saber mais? Fale connosco.',
+        buttonText: 'Enviar Mensagem',
+      }},
+      { type: 'footer', variant: 'columns', contentOverrides: {
+        companyName: 'Mãos Unidas',
+        description: 'IPSS — Instituição Particular de Solidariedade Social. Juntos por um futuro melhor.',
+      }},
+    ],
+    theme: { palette: 'emerald', fonts: 'classic' },
   },
 ];
