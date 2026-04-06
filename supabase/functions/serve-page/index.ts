@@ -273,7 +273,8 @@ Deno.serve(async (req) => {
         .order('created_at', { ascending: true })
 
       if (pagesErr || !pages || pages.length === 0) {
-        return new Response(`<html><body><h1>Nenhuma página publicada</h1><p>Este domínio ainda não tem páginas publicadas.</p></body></html>`, {
+        const pageIcon = '<svg viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>';
+        return new Response(brandedErrorPage(pageIcon, 'Nenhuma página publicada', 'Este domínio está configurado, mas ainda não tem páginas publicadas. Publique a sua primeira página para que fique visível aqui.', 'Ir para SeMarketize', 'https://semarketize.com'), {
           status: 404,
           headers: { ...corsHeaders, 'Content-Type': 'text/html; charset=utf-8' },
         })
