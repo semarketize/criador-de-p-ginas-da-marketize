@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -33,6 +33,39 @@ export default function DomainSettings() {
   const verifyDomain = useVerifyDomain();
 
   const isSubdomain = recordType === 'subdomain';
+  const [pollingActive, setPollingActive] = useState(true);
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  // Auto-poll pending domains every 30s
+  const pendingDomains = savedDomains.filter((d) => d.status === 'pending');
+
+  useEffect(() => {
+    if (!pollingActive || pendingDomains.length === 0) {
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+        intervalRef.current = null;
+      }
+      return;
+    }
+
+    // Run immediately on first pending detection
+    pendingDomains.forEach((d) => {
+      verifyDomain.mutate({ id: d.id, domain: d.domain, recordType: d.record_type });
+    });
+
+    intervalRef.current = setInterval(() => {
+      pendingDomains.forEach((d) => {
+        verifyDomain.mutate({ id: d.id, domain: d.domain, recordType: d.record_type });
+      });
+    }, 30000);
+
+    return () => {
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+        intervalRef.current = null;
+      }
+    };
+  }, [pendingDomains.length, pollingActive]);
 
   const handleDomainChange = (value: string) => {
     setDomain(value);
