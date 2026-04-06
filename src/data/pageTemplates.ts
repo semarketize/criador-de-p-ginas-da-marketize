@@ -16,7 +16,7 @@ export interface PageTemplate {
   theme: PageTheme;
 }
 
-export type TemplateCategory = 'todos' | 'servicos' | 'ecommerce' | 'restauracao' | 'saude' | 'educacao' | 'imobiliario' | 'portfolio' | 'evento' | 'tecnologia' | 'landing' | 'institucional' | 'freelancer';
+export type TemplateCategory = 'todos' | 'servicos' | 'ecommerce' | 'restauracao' | 'saude' | 'educacao' | 'imobiliario' | 'portfolio' | 'evento' | 'tecnologia' | 'landing' | 'institucional' | 'freelancer' | 'viagens' | 'animais' | 'fitness' | 'juridico' | 'fotografia';
 
 export const TEMPLATE_CATEGORIES: { value: TemplateCategory; label: string }[] = [
   { value: 'todos', label: 'Todos' },
@@ -25,10 +25,15 @@ export const TEMPLATE_CATEGORIES: { value: TemplateCategory; label: string }[] =
   { value: 'ecommerce', label: 'E-commerce' },
   { value: 'restauracao', label: 'Restauração' },
   { value: 'saude', label: 'Saúde' },
+  { value: 'fitness', label: 'Ginásio' },
   { value: 'educacao', label: 'Educação' },
   { value: 'imobiliario', label: 'Imobiliário' },
   { value: 'portfolio', label: 'Portfolio' },
+  { value: 'fotografia', label: 'Fotografia' },
   { value: 'evento', label: 'Evento' },
+  { value: 'viagens', label: 'Viagens' },
+  { value: 'animais', label: 'Pet Shop' },
+  { value: 'juridico', label: 'Jurídico' },
   { value: 'landing', label: 'Landing Page' },
   { value: 'institucional', label: 'Institucional' },
   { value: 'freelancer', label: 'Freelancer' },
