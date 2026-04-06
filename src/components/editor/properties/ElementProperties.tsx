@@ -6,8 +6,9 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Button } from '@/components/ui/button';
 import { IconPicker } from '../IconPicker';
 import { ImageUpload } from '../ImageUpload';
-import { AlignLeft, AlignCenter, AlignRight, Bold, Italic, Underline, Strikethrough, Trash2, ChevronDown, Ruler } from 'lucide-react';
+import { AlignLeft, AlignCenter, AlignRight, Bold, Italic, Underline, Strikethrough, Trash2, ChevronDown, Ruler, Smartphone } from 'lucide-react';
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
+import { Switch } from '@/components/ui/switch';
 import { useState } from 'react';
 
 interface Props {
@@ -35,6 +36,7 @@ function AlignPicker({ value, onChange }: { value?: string; onChange: (v: string
 
 export function ElementProperties({ element, onUpdate, onUpdateStyle, onDelete }: Props) {
   const [showSpacing, setShowSpacing] = useState(false);
+  const [showMobile, setShowMobile] = useState(false);
   const p = element.props;
   const set = (key: string, value: any) => onUpdate({ ...p, [key]: value });
   const elStyle = element.elementStyle || {};
@@ -334,6 +336,58 @@ export function ElementProperties({ element, onUpdate, onUpdateStyle, onDelete }
                 <Input type="color" value={elStyle.backgroundColor || '#ffffff'} onChange={(e) => setStyle('backgroundColor', e.target.value)} className="h-7 w-10 p-0.5 cursor-pointer" />
                 <button onClick={() => setStyle('backgroundColor', undefined)} className="h-7 px-1.5 text-[10px] rounded border border-border text-muted-foreground hover:bg-muted">Auto</button>
               </div>
+            </div>
+          </CollapsibleContent>
+        </Collapsible>
+      )}
+
+      {/* Mobile Responsive Controls */}
+      {onUpdateStyle && (
+        <Collapsible open={showMobile} onOpenChange={setShowMobile}>
+          <CollapsibleTrigger className="w-full flex items-center gap-2 px-3 py-2 rounded-lg border border-border text-xs font-medium hover:bg-muted/50 transition-colors">
+            <Smartphone className="h-3.5 w-3.5 text-muted-foreground" />
+            <span className="flex-1 text-left">Responsivo (Mobile)</span>
+            <ChevronDown className={`h-3 w-3 text-muted-foreground transition-transform ${showMobile ? 'rotate-180' : ''}`} />
+          </CollapsibleTrigger>
+          <CollapsibleContent className="pt-3 space-y-3 border border-border/50 rounded-lg p-3 mt-2">
+            <div className="flex items-center justify-between">
+              <Label className="text-[10px] text-muted-foreground">Esconder no mobile</Label>
+              <Switch
+                checked={elStyle.mobileHidden || false}
+                onCheckedChange={(v) => setStyle('mobileHidden', v)}
+              />
+            </div>
+            {['heading', 'text', 'button'].includes(element.type) && (
+              <div className="space-y-1.5">
+                <Label className="text-[10px] text-muted-foreground">
+                  Tamanho de fonte mobile: {elStyle.mobileFontSize || 'Auto'}px
+                </Label>
+                <Slider
+                  value={[elStyle.mobileFontSize || (p.fontSize || 16)]}
+                  onValueChange={([v]) => setStyle('mobileFontSize', v)}
+                  min={10}
+                  max={48}
+                  step={1}
+                />
+                <button
+                  onClick={() => setStyle('mobileFontSize', undefined)}
+                  className="h-6 px-2 text-[10px] rounded border border-border text-muted-foreground hover:bg-muted"
+                >
+                  Auto
+                </button>
+              </div>
+            )}
+            <div className="space-y-1.5">
+              <Label className="text-[10px] text-muted-foreground">Largura no mobile</Label>
+              <Select value={elStyle.mobileWidth || '100%'} onValueChange={(v) => setStyle('mobileWidth', v)}>
+                <SelectTrigger className="h-7 text-xs"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="auto">Auto</SelectItem>
+                  <SelectItem value="50%">50%</SelectItem>
+                  <SelectItem value="75%">75%</SelectItem>
+                  <SelectItem value="100%">100%</SelectItem>
+                </SelectContent>
+              </Select>
             </div>
           </CollapsibleContent>
         </Collapsible>

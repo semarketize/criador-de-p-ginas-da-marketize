@@ -109,3 +109,10 @@
     font-family: 'Sora', system-ui, sans-serif;
   }
 }
+
+/* Responsive element utilities */
+@media (max-width: 767px) {
+  .el-mobile-hidden {
+    display: none !important;
+  }
+}
