@@ -11,6 +11,7 @@ import Settings from "./pages/Settings";
 import PublicPage from "./pages/PublicPage";
 import ResetPassword from "./pages/ResetPassword";
 import Submissions from "./pages/Submissions";
+import AdminPanel from "./pages/AdminPanel";
 import NotFound from "./pages/NotFound";
 import { Loader2 } from "lucide-react";
 
@@ -74,6 +75,14 @@ function AppRoutes() {
         element={
           <ProtectedRoute>
             <Submissions />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/admin"
+        element={
+          <ProtectedRoute>
+            <AdminPanel />
           </ProtectedRoute>
         }
       />

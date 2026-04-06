@@ -4,6 +4,7 @@ import { useAuth } from '@/contexts/AuthContext';
 import { usePages, useDeletePage, useDuplicatePage, useUpdatePage } from '@/hooks/usePages';
 import { usePageViewStats } from '@/hooks/usePageViews';
 import { useAllSubmissions } from '@/hooks/useFormSubmissions';
+import { useIsSuperAdmin } from '@/hooks/useAdminRole';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
@@ -14,7 +15,7 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Plus, MoreHorizontal, Copy, Trash2, ExternalLink, LogOut, FileText, Loader2, Settings, Pencil, Search, Eye, Mail, Inbox } from 'lucide-react';
+import { Plus, MoreHorizontal, Copy, Trash2, ExternalLink, LogOut, FileText, Loader2, Settings, Pencil, Search, Eye, Mail, Inbox, Shield } from 'lucide-react';
 import { Page } from '@/types/editor';
 import { NewPageDialog } from '@/components/editor/NewPageDialog';
 import { formatDistanceToNow } from 'date-fns';
@@ -29,6 +30,7 @@ export default function Dashboard() {
   const { data: pages, isLoading } = usePages();
   const { data: viewStats } = usePageViewStats();
   const { data: submissions } = useAllSubmissions();
+  const { data: isSuperAdmin } = useIsSuperAdmin();
   const deletePage = useDeletePage();
   const duplicatePage = useDuplicatePage();
   const updatePage = useUpdatePage();
@@ -95,6 +97,12 @@ export default function Dashboard() {
             Construtor de Sites da Marketize
           </h1>
           <div className="flex items-center gap-2">
+            {isSuperAdmin && (
+              <Button variant="outline" size="sm" className="gap-2 text-xs border-primary/30 text-primary hover:bg-primary/10" onClick={() => navigate('/admin')}>
+                <Shield className="h-3.5 w-3.5" />
+                <span className="hidden sm:inline">Admin</span>
+              </Button>
+            )}
             <Button variant="ghost" size="sm" className="gap-2 text-xs" onClick={() => navigate('/submissions')}>
               <Inbox className="h-3.5 w-3.5" />
               <span className="hidden sm:inline">Submissões</span>
