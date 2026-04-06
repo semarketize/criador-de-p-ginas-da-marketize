@@ -239,6 +239,7 @@ export default function Editor() {
                 icon: { icon: 'Star', size: 48, align: 'center' },
                 video: { url: '', aspectRatio: '16/9' },
                 columns: { layout: '50-50', columns: [{ elements: [] }, { elements: [] }], gap: 16 },
+                whatsapp: { phone: '', message: 'Olá! Gostaria de saber mais informações.', label: 'Fale connosco', position: 'floating-right', size: 56, bgColor: '#25D366' },
               };
               const el = { id: nanoid(6), type, props: defaults[type] || {} };
               handleUpdateSection(activeSectionData.id, {
