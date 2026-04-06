@@ -38,7 +38,7 @@ export default function DomainSettings() {
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   // Auto-poll pending domains every 30s
-  const pendingDomains = savedDomains.filter((d) => d.status === 'pending');
+  const pendingDomains = savedDomains.filter((d) => d.status === 'pending' || d.status === 'dns_ok');
 
   useEffect(() => {
     if (!pollingActive || pendingDomains.length === 0) {
@@ -156,7 +156,7 @@ export default function DomainSettings() {
                   {savedDomains.map((d) => {
                     const sc = STATUS_CONFIG[d.status] || STATUS_CONFIG.pending;
                     return (
-                      <TableRow key={d.id}>
+                      <>
                         <TableCell className="font-mono text-sm">{d.domain}</TableCell>
                         <TableCell>
                           <Badge variant="outline" className="text-xs">
@@ -164,7 +164,7 @@ export default function DomainSettings() {
                           </Badge>
                         </TableCell>
                         <TableCell>
-                          <Badge variant={sc.variant} className="text-xs">{sc.label}</Badge>
+                          <Badge variant={sc.variant} className={`text-xs ${sc.className || ''}`}>{sc.label}</Badge>
                         </TableCell>
                         <TableCell className="text-right">
                           <div className="flex items-center justify-end gap-1">
@@ -190,7 +190,17 @@ export default function DomainSettings() {
                             </Button>
                           </div>
                         </TableCell>
-                      </TableRow>
+                        {d.status === 'dns_ok' && (
+                          <TableRow key={`${d.id}-warn`}>
+                            <TableCell colSpan={4} className="bg-yellow-50 dark:bg-yellow-950/30 border-t-0 pt-0">
+                              <p className="text-xs text-yellow-700 dark:text-yellow-400 flex items-center gap-1.5">
+                                <AlertCircle className="h-3 w-3 shrink-0" />
+                                O DNS está correto, mas o domínio ainda não está acessível. Se usa Cloudflare, desative o proxy (nuvem cinza — DNS only). Configure também o domínio nas Definições do Projeto → Domínios.
+                              </p>
+                            </TableCell>
+                          </TableRow>
+                        )}
+                      </>
                     );
                   })}
                 </TableBody>
