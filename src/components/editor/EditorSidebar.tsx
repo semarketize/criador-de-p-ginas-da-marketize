@@ -91,8 +91,8 @@ export function EditorSidebar({ sections, activeId, onSelectSection, onReorder, 
     onReorder(arrayMove(sections, oldIndex, newIndex));
   };
 
-  const handleAdd = (type: SectionType) => {
-    const section = createDefaultSection(type, nanoid(8));
+  const handleAdd = (type: SectionType, variant?: string) => {
+    const section = createDefaultSection(type, nanoid(8), variant);
     onAdd(section);
     setAddOpen(false);
   };
