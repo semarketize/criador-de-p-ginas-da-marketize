@@ -156,8 +156,8 @@ export default function DomainSettings() {
                   {savedDomains.map((d) => {
                     const sc = STATUS_CONFIG[d.status] || STATUS_CONFIG.pending;
                     return (
-                      <>
-                        <TableCell className="font-mono text-sm">{d.domain}</TableCell>
+                      <React.Fragment key={d.id}>
+                        <TableRow>
                         <TableCell>
                           <Badge variant="outline" className="text-xs">
                             {d.record_type === 'subdomain' ? 'CNAME' : 'A'}
@@ -343,7 +343,7 @@ export default function DomainSettings() {
                   <li>Selecione o tipo <strong>{isSubdomain ? 'CNAME' : 'A'}</strong></li>
                   <li>No campo Name, insira <code className="bg-muted px-1 rounded font-mono text-xs">{isSubdomain ? domain.split('.')[0] || 'blog' : '@'}</code></li>
                   <li>No campo {isSubdomain ? 'Target' : 'IPv4 address'}, insira <code className="bg-muted px-1 rounded font-mono text-xs">{isSubdomain ? 'cname.lovable.app' : '185.158.133.1'}</code></li>
-                  <li>Pode manter o proxy (nuvem laranja) ativo</li>
+                   <li>Recomendamos desativar o proxy (nuvem cinza — <strong>DNS only</strong>) para evitar conflitos</li>
                 </ol>
               </AccordionContent>
             </AccordionItem>
