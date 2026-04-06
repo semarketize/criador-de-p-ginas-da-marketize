@@ -3,8 +3,23 @@ import { usePublicPage } from '@/hooks/usePages';
 import { SectionRenderer } from '@/components/editor/SectionRenderer';
 import { getThemeCSSVars } from '@/components/editor/ThemeSelector';
 import { Loader2 } from 'lucide-react';
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+
+function trackPageView(pageId: string) {
+  const key = `pv_${pageId}_${new Date().toISOString().slice(0, 13)}`;
+  if (sessionStorage.getItem(key)) return; // debounce: 1 per page per hour per session
+  sessionStorage.setItem(key, '1');
+  
+  const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/track-view`;
+  const body = JSON.stringify({ page_id: pageId, referrer: document.referrer || null });
+  
+  if (navigator.sendBeacon) {
+    navigator.sendBeacon(url, new Blob([body], { type: 'application/json' }));
+  } else {
+    fetch(url, { method: 'POST', body, headers: { 'Content-Type': 'application/json' }, keepalive: true }).catch(() => {});
+  }
+}
 
 const SAFE_ID = /^[a-zA-Z0-9\-_]+$/;
 
@@ -29,6 +44,23 @@ export default function PublicPage() {
   const { slug } = useParams<{ slug: string }>();
   const [staticHtml, setStaticHtml] = useState<string | null>(null);
   const [staticChecked, setStaticChecked] = useState(false);
+
+  // Track page view for static HTML path (we need the page_id from DB)
+  useEffect(() => {
+    if (!slug) return;
+    // Look up page_id by slug to track view
+    supabase
+      .from('pages')
+      .select('id')
+      .eq('slug', slug)
+      .eq('status', 'published')
+      .maybeSingle()
+      .then(({ data }) => {
+        if (data?.id) {
+          trackPageView(data.id);
+        }
+      });
+  }, [slug]);
 
   // Try to load static HTML first
   useEffect(() => {
