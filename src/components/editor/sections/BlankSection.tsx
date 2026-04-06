@@ -1,6 +1,6 @@
-import { BlankContent, PageElement, ElementStyle, TextElementProps, HeadingElementProps, ImageElementProps, ButtonElementProps, DividerElementProps, SpacerElementProps, IconElementProps, VideoElementProps, ColumnsElementProps, getColumnWidths, COLUMN_LAYOUTS } from '@/types/editor';
+import { BlankContent, PageElement, ElementStyle, TextElementProps, HeadingElementProps, ImageElementProps, ButtonElementProps, DividerElementProps, SpacerElementProps, IconElementProps, VideoElementProps, ColumnsElementProps, WhatsAppElementProps, getColumnWidths, COLUMN_LAYOUTS } from '@/types/editor';
 import { InlineEditable } from '../InlineEditable';
-import { Plus, Type, Heading, ImageIcon, MousePointer, Minus, MoveVertical, Sparkles, Video, GripVertical, Columns } from 'lucide-react';
+import { Plus, Type, Heading, ImageIcon, MousePointer, Minus, MoveVertical, Sparkles, Video, GripVertical, Columns, MessageCircle } from 'lucide-react';
 import * as Icons from 'lucide-react';
 import { nanoid } from 'nanoid';
 import { useState } from 'react';
@@ -18,6 +18,7 @@ export const ELEMENT_TYPES = [
   { type: 'icon', label: 'Ícone', icon: Sparkles },
   { type: 'video', label: 'Vídeo', icon: Video },
   { type: 'columns', label: 'Colunas', icon: Columns },
+  { type: 'whatsapp', label: 'WhatsApp', icon: MessageCircle },
 ] as const;
 
 export function createDefaultElement(type: string): PageElement {
@@ -32,6 +33,7 @@ export function createDefaultElement(type: string): PageElement {
     icon: { icon: 'Star', size: 48, align: 'center' },
     video: { url: '', aspectRatio: '16/9' },
     columns: { layout: '50-50', columns: [{ elements: [] }, { elements: [] }], gap: 16 },
+    whatsapp: { phone: '', message: 'Olá! Gostaria de saber mais informações.', label: 'Fale connosco', position: 'floating-right', size: 56, bgColor: '#25D366' },
   };
   return { id, type: type as any, props: defaults[type] || {} };
 }
