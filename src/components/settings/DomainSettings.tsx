@@ -127,8 +127,18 @@ export default function DomainSettings() {
       {savedDomains.length > 0 && (
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Domínios guardados</CardTitle>
-            <CardDescription>Os seus domínios configurados e o respetivo estado</CardDescription>
+            <div className="flex items-center justify-between">
+              <div>
+                <CardTitle className="text-base">Domínios guardados</CardTitle>
+                <CardDescription>Os seus domínios configurados e o respetivo estado</CardDescription>
+              </div>
+              {pendingDomains.length > 0 && (
+                <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  <span>A verificar automaticamente a cada 30s</span>
+                </div>
+              )}
+            </div>
           </CardHeader>
           <CardContent>
             <div className="rounded-lg border border-border overflow-hidden">
