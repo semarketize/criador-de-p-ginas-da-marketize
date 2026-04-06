@@ -22,6 +22,7 @@ import { formatDistanceToNow } from 'date-fns';
 import { pt } from 'date-fns/locale';
 import { motion } from 'framer-motion';
 import { toast } from 'sonner';
+import { NotificationBell } from '@/components/NotificationBell';
 
 const SLUG_REGEX = /^[a-z0-9-]+$/;
 
@@ -113,6 +114,7 @@ export default function Dashboard() {
               ) : null}
             </Button>
             <span className="text-sm text-muted-foreground hidden sm:block">{user?.email}</span>
+            <NotificationBell />
             <Button variant="ghost" size="icon" onClick={() => navigate('/settings')} title="Definições">
               <Settings className="h-4 w-4" />
             </Button>
