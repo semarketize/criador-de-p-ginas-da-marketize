@@ -1,6 +1,6 @@
-import { BlankContent, PageElement, ElementStyle, TextElementProps, HeadingElementProps, ImageElementProps, ButtonElementProps, DividerElementProps, SpacerElementProps, IconElementProps, VideoElementProps, ColumnsElementProps, WhatsAppElementProps, CountdownElementProps, getColumnWidths, COLUMN_LAYOUTS } from '@/types/editor';
+import { BlankContent, PageElement, ElementStyle, TextElementProps, HeadingElementProps, ImageElementProps, ButtonElementProps, DividerElementProps, SpacerElementProps, IconElementProps, VideoElementProps, ColumnsElementProps, WhatsAppElementProps, CountdownElementProps, ListElementProps, BadgeElementProps, SocialIconsElementProps, MapElementProps, HtmlEmbedElementProps, getColumnWidths, COLUMN_LAYOUTS } from '@/types/editor';
 import { InlineEditable } from '../InlineEditable';
-import { Plus, Type, Heading, ImageIcon, MousePointer, Minus, MoveVertical, Sparkles, Video, GripVertical, Columns, MessageCircle, Timer } from 'lucide-react';
+import { Plus, Type, Heading, ImageIcon, MousePointer, Minus, MoveVertical, Sparkles, Video, GripVertical, Columns, MessageCircle, Timer, List, Tag, Share2, MapPin, Code } from 'lucide-react';
 import * as Icons from 'lucide-react';
 import { nanoid } from 'nanoid';
 import { useState, useEffect } from 'react';
