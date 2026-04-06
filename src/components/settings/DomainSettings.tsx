@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -15,8 +15,9 @@ const DOMAIN_REGEX = /^([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}$/;
 
 type RecordType = 'root' | 'subdomain';
 
-const STATUS_CONFIG: Record<string, { label: string; variant: 'default' | 'secondary' | 'destructive' | 'outline' }> = {
+const STATUS_CONFIG: Record<string, { label: string; variant: 'default' | 'secondary' | 'destructive' | 'outline'; className?: string }> = {
   pending: { label: 'Pendente', variant: 'secondary' },
+  dns_ok: { label: 'DNS OK — Aguardando ativação', variant: 'outline', className: 'border-yellow-500 text-yellow-600 bg-yellow-50 dark:bg-yellow-950 dark:text-yellow-400' },
   active: { label: 'Ativo', variant: 'default' },
   error: { label: 'Erro DNS', variant: 'destructive' },
 };
@@ -37,7 +38,7 @@ export default function DomainSettings() {
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   // Auto-poll pending domains every 30s
-  const pendingDomains = savedDomains.filter((d) => d.status === 'pending');
+  const pendingDomains = savedDomains.filter((d) => d.status === 'pending' || d.status === 'dns_ok');
 
   useEffect(() => {
     if (!pollingActive || pendingDomains.length === 0) {
@@ -155,41 +156,53 @@ export default function DomainSettings() {
                   {savedDomains.map((d) => {
                     const sc = STATUS_CONFIG[d.status] || STATUS_CONFIG.pending;
                     return (
-                      <TableRow key={d.id}>
-                        <TableCell className="font-mono text-sm">{d.domain}</TableCell>
-                        <TableCell>
-                          <Badge variant="outline" className="text-xs">
-                            {d.record_type === 'subdomain' ? 'CNAME' : 'A'}
-                          </Badge>
-                        </TableCell>
-                        <TableCell>
-                          <Badge variant={sc.variant} className="text-xs">{sc.label}</Badge>
-                        </TableCell>
-                        <TableCell className="text-right">
-                          <div className="flex items-center justify-end gap-1">
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="h-8 w-8"
-                              disabled={verifyDomain.isPending}
-                              onClick={() => verifyDomain.mutate({ id: d.id, domain: d.domain, recordType: d.record_type })}
-                              title="Verificar DNS"
-                            >
-                              {verifyDomain.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="h-8 w-8 text-destructive hover:text-destructive"
-                              disabled={deleteDomain.isPending}
-                              onClick={() => deleteDomain.mutate(d.id)}
-                              title="Remover"
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
-                          </div>
-                        </TableCell>
-                      </TableRow>
+                      <React.Fragment key={d.id}>
+                        <TableRow>
+                          <TableCell className="font-mono text-sm">{d.domain}</TableCell>
+                          <TableCell>
+                            <Badge variant="outline" className="text-xs">
+                              {d.record_type === 'subdomain' ? 'CNAME' : 'A'}
+                            </Badge>
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant={sc.variant} className={`text-xs ${sc.className || ''}`}>{sc.label}</Badge>
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <div className="flex items-center justify-end gap-1">
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-8 w-8"
+                                disabled={verifyDomain.isPending}
+                                onClick={() => verifyDomain.mutate({ id: d.id, domain: d.domain, recordType: d.record_type })}
+                                title="Verificar DNS"
+                              >
+                                {verifyDomain.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-8 w-8 text-destructive hover:text-destructive"
+                                disabled={deleteDomain.isPending}
+                                onClick={() => deleteDomain.mutate(d.id)}
+                                title="Remover"
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            </div>
+                          </TableCell>
+                        </TableRow>
+                        {d.status === 'dns_ok' && (
+                          <TableRow>
+                            <TableCell colSpan={4} className="bg-yellow-50 dark:bg-yellow-950/30 border-t-0 pt-0">
+                              <p className="text-xs text-yellow-700 dark:text-yellow-400 flex items-center gap-1.5">
+                                <AlertCircle className="h-3 w-3 shrink-0" />
+                                O DNS está correto, mas o domínio ainda não está acessível. Se usa Cloudflare, desative o proxy (nuvem cinza — DNS only). Configure também o domínio nas Definições do Projeto → Domínios.
+                              </p>
+                            </TableCell>
+                          </TableRow>
+                        )}
+                      </React.Fragment>
                     );
                   })}
                 </TableBody>
@@ -332,7 +345,7 @@ export default function DomainSettings() {
                   <li>Selecione o tipo <strong>{isSubdomain ? 'CNAME' : 'A'}</strong></li>
                   <li>No campo Name, insira <code className="bg-muted px-1 rounded font-mono text-xs">{isSubdomain ? domain.split('.')[0] || 'blog' : '@'}</code></li>
                   <li>No campo {isSubdomain ? 'Target' : 'IPv4 address'}, insira <code className="bg-muted px-1 rounded font-mono text-xs">{isSubdomain ? 'cname.lovable.app' : '185.158.133.1'}</code></li>
-                  <li>Pode manter o proxy (nuvem laranja) ativo</li>
+                   <li>Recomendamos desativar o proxy (nuvem cinza — <strong>DNS only</strong>) para evitar conflitos</li>
                 </ol>
               </AccordionContent>
             </AccordionItem>
@@ -406,7 +419,7 @@ export default function DomainSettings() {
               <AccordionTrigger className="text-sm">Posso usar o proxy do Cloudflare (nuvem laranja)?</AccordionTrigger>
               <AccordionContent>
                 <p className="text-sm text-muted-foreground">
-                  Sim! O proxy do Cloudflare é compatível. Se usar proxy, ative a opção "Domínio usa Cloudflare ou proxy similar" durante a configuração para usar verificação por CNAME.
+                  Recomendamos desativar o proxy do Cloudflare (nuvem cinza — <strong>DNS only</strong>) para evitar conflitos como o erro 1034. Se preferir manter o proxy ativo, ative a opção "Domínio usa Cloudflare ou proxy similar" durante a configuração para usar verificação por CNAME.
                 </p>
               </AccordionContent>
             </AccordionItem>

@@ -9,6 +9,20 @@ const DOMAIN_REGEX = /^([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}$/
 const LOVABLE_IP = '185.158.133.1'
 const LOVABLE_CNAME = 'cname.lovable.app'
 
+async function checkReachable(domain: string): Promise<boolean> {
+  try {
+    const res = await fetch(`https://${domain}`, {
+      method: 'GET',
+      redirect: 'manual',
+      signal: AbortSignal.timeout(5000),
+    })
+    // 2xx or 3xx means reachable
+    return res.status >= 200 && res.status < 400
+  } catch {
+    return false
+  }
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders })
@@ -63,19 +77,35 @@ Deno.serve(async (req) => {
       ttl: a.TTL,
     }))
 
-    let configured = false
+    let dnsConfigured = false
     if (type === 'A') {
-      configured = records.some((r: any) => r.value === LOVABLE_IP)
+      dnsConfigured = records.some((r: any) => r.value === LOVABLE_IP)
     } else {
-      configured = records.some((r: any) => r.value.toLowerCase() === LOVABLE_CNAME || r.value.toLowerCase().endsWith('.' + LOVABLE_CNAME))
+      dnsConfigured = records.some((r: any) => r.value.toLowerCase() === LOVABLE_CNAME || r.value.toLowerCase().endsWith('.' + LOVABLE_CNAME))
+    }
+
+    // If DNS is configured, perform HTTP health check
+    let reachable = false
+    if (dnsConfigured) {
+      reachable = await checkReachable(domain)
+    }
+
+    let status: string
+    if (!dnsConfigured) {
+      status = records.length > 0 ? 'misconfigured' : 'not_found'
+    } else if (reachable) {
+      status = 'active'
+    } else {
+      status = 'dns_ok'
     }
 
     return new Response(JSON.stringify({
       domain,
       type,
       records,
-      configured,
-      status: configured ? 'active' : records.length > 0 ? 'misconfigured' : 'not_found',
+      configured: dnsConfigured,
+      reachable,
+      status,
       checkedAt: new Date().toISOString(),
     }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },

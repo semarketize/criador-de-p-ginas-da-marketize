@@ -90,9 +90,16 @@ export function useVerifyDomain() {
       });
       if (error) throw error;
 
-      const newStatus = data.configured ? 'active' : 'error';
+      let newStatus: string;
+      if (data.status === 'active') {
+        newStatus = 'active';
+      } else if (data.status === 'dns_ok') {
+        newStatus = 'dns_ok';
+      } else {
+        newStatus = 'error';
+      }
       const updates: any = { status: newStatus };
-      if (data.configured) updates.verified_at = new Date().toISOString();
+      if (newStatus === 'active') updates.verified_at = new Date().toISOString();
 
       const { error: updateErr } = await supabase
         .from('custom_domains' as any)
@@ -104,8 +111,10 @@ export function useVerifyDomain() {
     },
     onSuccess: (data) => {
       qc.invalidateQueries({ queryKey: ['custom-domains'] });
-      if (data.configured) {
-        toast.success('DNS verificado com sucesso!');
+      if (data.dbStatus === 'active') {
+        toast.success('DNS verificado e domínio acessível!');
+      } else if (data.dbStatus === 'dns_ok') {
+        toast.warning('DNS configurado corretamente, mas o domínio ainda não está acessível. Verifique se o proxy do Cloudflare está desativado.');
       } else {
         toast.error('DNS ainda não está configurado corretamente.');
       }
