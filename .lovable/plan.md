@@ -1,57 +1,40 @@
 
 
-# Guardar Domínio Personalizado na Base de Dados
+# Melhorar Verificação de Domínio com Health Check Real
 
-## Resumo
-Criar uma tabela `custom_domains` para persistir domínios configurados pelo utilizador, com status de verificação. Atualizar o componente `DomainSettings` para carregar/guardar domínios e refletir o estado real.
+## Problema
+A verificação atual só consulta registos DNS e marca como "active" se o IP/CNAME estiver correto. Isso gera falsos positivos — o domínio pode apontar para o IP certo mas não funcionar (ex: Cloudflare Error 1034).
 
 ## Alterações
 
-### 1. Migração — Criar tabela `custom_domains`
-```sql
-CREATE TABLE public.custom_domains (
-  id uuid PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id uuid NOT NULL,
-  domain text NOT NULL,
-  record_type text NOT NULL DEFAULT 'root', -- 'root' ou 'subdomain'
-  status text NOT NULL DEFAULT 'pending',   -- pending, active, error
-  verified_at timestamptz,
-  created_at timestamptz NOT NULL DEFAULT now(),
-  updated_at timestamptz NOT NULL DEFAULT now(),
-  UNIQUE(domain)
-);
+### 1. Edge Function `verify-dns` — Adicionar health check HTTP
+Após verificar os registos DNS, fazer um `fetch` HTTP ao domínio para confirmar que responde:
+- Tentar `GET https://{domain}` com timeout de 5s
+- Se responder com status 2xx ou 3xx → domínio funcional
+- Se falhar ou retornar erro (como 1034) → marcar como `dns_ok` mas não `active`
+- Novo campo no response: `reachable: boolean`
 
-ALTER TABLE public.custom_domains ENABLE ROW LEVEL SECURITY;
+Novos statuses possíveis:
+- `pending` — sem registos DNS configurados
+- `dns_ok` — DNS aponta corretamente mas o site não responde
+- `active` — DNS correto E site acessível
+- `error` — DNS mal configurado
 
--- RLS: utilizadores só veem/gerem os seus domínios
-CREATE POLICY "Users can view own domains" ON public.custom_domains FOR SELECT USING (auth.uid() = user_id);
-CREATE POLICY "Users can insert own domains" ON public.custom_domains FOR INSERT WITH CHECK (auth.uid() = user_id);
-CREATE POLICY "Users can update own domains" ON public.custom_domains FOR UPDATE USING (auth.uid() = user_id);
-CREATE POLICY "Users can delete own domains" ON public.custom_domains FOR DELETE USING (auth.uid() = user_id);
+### 2. Hook `useDomains.ts` — Atualizar lógica de status
+- Mapear o novo status `dns_ok` para a UI
+- Continuar polling enquanto status for `pending` ou `dns_ok`
 
--- Trigger para updated_at
-CREATE TRIGGER update_custom_domains_updated_at
-  BEFORE UPDATE ON public.custom_domains
-  FOR EACH ROW EXECUTE FUNCTION update_updated_at_column();
-```
+### 3. `DomainSettings.tsx` — UI melhorada
+- Novo badge para `dns_ok`: "DNS OK — Aguardando ativação" (cor amarela/warning)
+- Adicionar aviso no Cloudflare: "Desative o proxy (nuvem laranja) ou configure o domínio via Definições do Projeto → Domínios"
+- Mostrar mensagem explicativa quando o domínio está em `dns_ok`
 
-### 2. Hook `src/hooks/useDomains.ts`
-- `useDomains()` — query que carrega todos os domínios do utilizador autenticado
-- `useSaveDomain()` — mutation para inserir/atualizar (upsert por domínio)
-- `useDeleteDomain()` — mutation para remover um domínio
-- `useVerifyDomain()` — mutation que chama a edge function `verify-dns` e atualiza o status na tabela
-
-### 3. `src/components/settings/DomainSettings.tsx` — Integrar persistência
-- Ao montar, carregar domínios do utilizador via `useDomains()`
-- Mostrar lista de domínios já guardados com status e ações (verificar, remover)
-- Botão "Guardar domínio" que persiste na tabela via `useSaveDomain()`
-- Botão "Verificar DNS" atualiza o status na BD após chamar a edge function
-- Botão "Remover" para eliminar domínios guardados
-- O formulário de input mantém-se para adicionar novos domínios
+### 4. Instruções Cloudflare — Corrigir texto
+- Remover "pode manter o proxy ativo"
+- Substituir por: "Recomendamos desativar o proxy (nuvem cinza — DNS only) para evitar conflitos"
 
 ## Detalhes Técnicos
-- Constraint `UNIQUE(domain)` evita duplicados globais
-- RLS garante isolamento por utilizador
-- Reutiliza o trigger `update_updated_at_column` já existente
-- Componentes UI existentes: Card, Badge, Button, Table
+- O health check usa `fetch` com `signal: AbortSignal.timeout(5000)` no Deno
+- Não segue redirects (`redirect: 'manual'`) para detetar respostas válidas sem loops
+- O status `dns_ok` indica que o utilizador precisa de conectar o domínio no Lovable para completar a ativação
 
