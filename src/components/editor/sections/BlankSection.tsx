@@ -1,6 +1,6 @@
-import { BlankContent, PageElement, ElementStyle, TextElementProps, HeadingElementProps, ImageElementProps, ButtonElementProps, DividerElementProps, SpacerElementProps, IconElementProps, VideoElementProps, ColumnsElementProps, WhatsAppElementProps, CountdownElementProps, getColumnWidths, COLUMN_LAYOUTS } from '@/types/editor';
+import { BlankContent, PageElement, ElementStyle, TextElementProps, HeadingElementProps, ImageElementProps, ButtonElementProps, DividerElementProps, SpacerElementProps, IconElementProps, VideoElementProps, ColumnsElementProps, WhatsAppElementProps, CountdownElementProps, ListElementProps, BadgeElementProps, SocialIconsElementProps, MapElementProps, HtmlEmbedElementProps, getColumnWidths, COLUMN_LAYOUTS } from '@/types/editor';
 import { InlineEditable } from '../InlineEditable';
-import { Plus, Type, Heading, ImageIcon, MousePointer, Minus, MoveVertical, Sparkles, Video, GripVertical, Columns, MessageCircle, Timer } from 'lucide-react';
+import { Plus, Type, Heading, ImageIcon, MousePointer, Minus, MoveVertical, Sparkles, Video, GripVertical, Columns, MessageCircle, Timer, List, Tag, Share2, MapPin, Code } from 'lucide-react';
 import * as Icons from 'lucide-react';
 import { nanoid } from 'nanoid';
 import { useState, useEffect } from 'react';
@@ -78,6 +78,11 @@ export const ELEMENT_TYPES = [
   { type: 'columns', label: 'Colunas', icon: Columns },
   { type: 'whatsapp', label: 'WhatsApp', icon: MessageCircle },
   { type: 'countdown', label: 'Countdown', icon: Timer },
+  { type: 'list', label: 'Lista', icon: List },
+  { type: 'badge', label: 'Badge', icon: Tag },
+  { type: 'social-icons', label: 'Social', icon: Share2 },
+  { type: 'map', label: 'Mapa', icon: MapPin },
+  { type: 'html-embed', label: 'HTML', icon: Code },
 ] as const;
 
 export function createDefaultElement(type: string): PageElement {
@@ -94,6 +99,11 @@ export function createDefaultElement(type: string): PageElement {
     columns: { layout: '50-50', columns: [{ elements: [] }, { elements: [] }], gap: 16 },
     whatsapp: { phone: '', message: 'Olá! Gostaria de saber mais informações.', label: 'Fale connosco', position: 'floating-right', size: 56, bgColor: '#25D366' },
     countdown: { targetDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(), label: 'Oferta termina em:', expiredMessage: 'Oferta expirada!', variant: 'boxes', size: 'md', bgColor: '', textColor: '', labelColor: '' },
+    list: { items: ['Item 1', 'Item 2', 'Item 3'], style: 'bullet', fontSize: 16, gap: 8 },
+    badge: { text: 'Novo', bgColor: '#3b82f6', textColor: '#ffffff', borderRadius: 999, size: 'md', align: 'center' },
+    'social-icons': { links: [{ platform: 'facebook', url: '#' }, { platform: 'instagram', url: '#' }, { platform: 'twitter', url: '#' }], size: 24, align: 'center', gap: 12 },
+    map: { address: 'Lisboa, Portugal', height: 300, zoom: 14 },
+    'html-embed': { code: '<div style="padding:20px;text-align:center;color:#999;">Código HTML personalizado</div>', height: 200 },
   };
   return { id, type: type as any, props: defaults[type] || {} };
 }
@@ -106,15 +116,61 @@ interface Props {
   onSelectElement?: (id: string | null) => void;
 }
 
+const ELEMENT_SHADOW_MAP: Record<string, string> = {
+  none: 'none',
+  sm: '0 1px 3px rgba(0,0,0,0.1)',
+  md: '0 4px 12px rgba(0,0,0,0.1)',
+  lg: '0 10px 30px rgba(0,0,0,0.12)',
+  xl: '0 20px 50px rgba(0,0,0,0.15)',
+};
+
 function getElementWrapperStyle(elStyle?: ElementStyle): React.CSSProperties {
   if (!elStyle) return {};
-  return {
+  const s: React.CSSProperties = {
     marginTop: elStyle.marginTop ? `${elStyle.marginTop}px` : undefined,
     marginBottom: elStyle.marginBottom ? `${elStyle.marginBottom}px` : undefined,
     padding: elStyle.padding ? `${elStyle.padding}px` : undefined,
     width: elStyle.width || undefined,
     backgroundColor: elStyle.backgroundColor || undefined,
   };
+
+  // Gradient overrides bg
+  if (elStyle.gradientFrom || elStyle.gradientTo) {
+    s.background = `linear-gradient(${elStyle.gradientDirection ?? 135}deg, ${elStyle.gradientFrom || 'transparent'}, ${elStyle.gradientTo || 'transparent'})`;
+  }
+
+  // Borders
+  if (elStyle.borderStyle && elStyle.borderStyle !== 'none') {
+    s.borderStyle = elStyle.borderStyle;
+    s.borderWidth = elStyle.borderWidth ?? 1;
+    s.borderColor = elStyle.borderColor || '#e5e7eb';
+  }
+  if (elStyle.borderRadiusTL || elStyle.borderRadiusTR || elStyle.borderRadiusBL || elStyle.borderRadiusBR) {
+    s.borderRadius = `${elStyle.borderRadiusTL ?? 0}px ${elStyle.borderRadiusTR ?? 0}px ${elStyle.borderRadiusBR ?? 0}px ${elStyle.borderRadiusBL ?? 0}px`;
+  }
+
+  // Shadow
+  if (elStyle.shadow && elStyle.shadow !== 'none') {
+    const base = ELEMENT_SHADOW_MAP[elStyle.shadow] || 'none';
+    if (elStyle.shadowColor) {
+      s.boxShadow = base.replace(/rgba\([^)]+\)/g, elStyle.shadowColor + '40');
+    } else {
+      s.boxShadow = base;
+    }
+  }
+
+  // Transform
+  const transforms: string[] = [];
+  if (elStyle.rotation) transforms.push(`rotate(${elStyle.rotation}deg)`);
+  if (elStyle.scale && elStyle.scale !== 1) transforms.push(`scale(${elStyle.scale})`);
+  if (transforms.length > 0) s.transform = transforms.join(' ');
+
+  // Transition for hover
+  if (elStyle.hoverBgColor || (elStyle.hoverScale && elStyle.hoverScale !== 1)) {
+    s.transition = 'all 0.2s ease';
+  }
+
+  return s;
 }
 
 function getMobileClassName(elStyle?: ElementStyle): string {
@@ -127,8 +183,16 @@ function MobileStyleTag({ elementId, elStyle }: { elementId: string; elStyle?: E
   const rules: string[] = [];
   if (elStyle.mobileFontSize) rules.push(`font-size: ${elStyle.mobileFontSize}px !important`);
   if (elStyle.mobileWidth) rules.push(`width: ${elStyle.mobileWidth} !important`);
-  if (rules.length === 0) return null;
-  return <style>{`@media (max-width: 767px) { [data-el-id="${elementId}"] { ${rules.join('; ')} } }`}</style>;
+  // Hover styles
+  const hoverRules: string[] = [];
+  if (elStyle.hoverBgColor) hoverRules.push(`background-color: ${elStyle.hoverBgColor} !important`);
+  if (elStyle.hoverScale && elStyle.hoverScale !== 1) hoverRules.push(`transform: scale(${elStyle.hoverScale}) !important`);
+  const hoverCss = hoverRules.length > 0
+    ? `[data-el-id="${elementId}"]:hover { ${hoverRules.join('; ')} }`
+    : '';
+  if (rules.length === 0 && !hoverCss) return null;
+  const mediaCss = rules.length > 0 ? `@media (max-width: 767px) { [data-el-id="${elementId}"] { ${rules.join('; ')} } }` : '';
+  return <style>{`${mediaCss} ${hoverCss}`}</style>;
 }
 
 export function RenderElement({ element, onUpdate, isEditing, isSelected, onSelect }: {
@@ -345,6 +409,106 @@ export function RenderElement({ element, onUpdate, isEditing, isSelected, onSele
       return (
         <div onClickCapture={wrapperClickCapture} data-el-id={element.id} className={`rounded-md transition-all ${selectionRing} ${hoverRing} ${mobileClass}`} style={getElementWrapperStyle(element.elementStyle)}>
           <CountdownDisplay {...cd} />
+        </div>
+      );
+    }
+
+    case 'list': {
+      const lp = p as ListElementProps;
+      const ListIcon = lp.icon ? ((Icons as any)[lp.icon] || Icons.Check) : Icons.Check;
+      return (
+        <div onClickCapture={wrapperClickCapture} data-el-id={element.id} className={`rounded-md transition-all ${selectionRing} ${hoverRing} ${mobileClass}`} style={getElementWrapperStyle(element.elementStyle)}>
+          <MobileStyleTag elementId={element.id} elStyle={element.elementStyle} />
+          <ul className={`space-y-${Math.round((lp.gap || 8) / 4)}`} style={{ listStyle: lp.style === 'numbered' ? 'decimal' : 'none', paddingLeft: lp.style === 'numbered' ? '1.5em' : 0, fontSize: lp.fontSize || 16, color: lp.textColor }}>
+            {(lp.items || []).map((item, i) => (
+              <li key={i} className="flex items-start gap-2">
+                {lp.style !== 'numbered' && (
+                  lp.style === 'icon'
+                    ? <ListIcon className="h-4 w-4 mt-1 shrink-0" style={{ color: lp.iconColor || 'hsl(var(--theme-primary))' }} />
+                    : <span className="mt-1.5 h-1.5 w-1.5 rounded-full shrink-0" style={{ backgroundColor: lp.iconColor || 'currentColor' }} />
+                )}
+                <span>{item}</span>
+              </li>
+            ))}
+          </ul>
+        </div>
+      );
+    }
+
+    case 'badge': {
+      const bp = p as BadgeElementProps;
+      const sizeClass = { sm: 'text-xs px-2 py-0.5', md: 'text-sm px-3 py-1', lg: 'text-base px-4 py-1.5' };
+      return (
+        <div onClickCapture={wrapperClickCapture} data-el-id={element.id} className={`rounded-md transition-all ${selectionRing} ${hoverRing} ${mobileClass}`} style={{ textAlign: bp.align || 'center', ...getElementWrapperStyle(element.elementStyle) }}>
+          <MobileStyleTag elementId={element.id} elStyle={element.elementStyle} />
+          <span className={`inline-block font-medium ${sizeClass[bp.size || 'md']}`} style={{ backgroundColor: bp.bgColor || '#3b82f6', color: bp.textColor || '#fff', borderRadius: bp.borderRadius ?? 999 }}>
+            {bp.text}
+          </span>
+        </div>
+      );
+    }
+
+    case 'social-icons': {
+      const sp = p as SocialIconsElementProps;
+      const SOCIAL_ICONS: Record<string, any> = {
+        facebook: Icons.Facebook,
+        instagram: Icons.Instagram,
+        twitter: Icons.Twitter,
+        linkedin: Icons.Linkedin,
+        youtube: Icons.Youtube,
+        github: Icons.Github,
+        mail: Icons.Mail,
+        globe: Icons.Globe,
+      };
+      return (
+        <div onClickCapture={wrapperClickCapture} data-el-id={element.id} className={`rounded-md transition-all ${selectionRing} ${hoverRing} ${mobileClass}`} style={{ textAlign: sp.align || 'center', ...getElementWrapperStyle(element.elementStyle) }}>
+          <MobileStyleTag elementId={element.id} elStyle={element.elementStyle} />
+          <div className="inline-flex items-center" style={{ gap: sp.gap || 12 }}>
+            {(sp.links || []).map((link, i) => {
+              const SIcon = SOCIAL_ICONS[link.platform] || Icons.Link;
+              return (
+                <a key={i} href={isEditing ? undefined : link.url} target="_blank" rel="noopener noreferrer" className="hover:opacity-70 transition-opacity">
+                  <SIcon style={{ width: sp.size || 24, height: sp.size || 24, color: sp.color || 'currentColor' }} />
+                </a>
+              );
+            })}
+          </div>
+        </div>
+      );
+    }
+
+    case 'map': {
+      const mp = p as MapElementProps;
+      const mapSrc = mp.address ? `https://maps.google.com/maps?q=${encodeURIComponent(mp.address)}&z=${mp.zoom || 14}&output=embed` : '';
+      return (
+        <div onClickCapture={wrapperClickCapture} data-el-id={element.id} className={`rounded-md transition-all ${selectionRing} ${hoverRing} ${mobileClass}`} style={getElementWrapperStyle(element.elementStyle)}>
+          <MobileStyleTag elementId={element.id} elStyle={element.elementStyle} />
+          {mp.address ? (
+            <iframe src={mapSrc} className="w-full rounded-lg border-0" style={{ height: mp.height || 300 }} allowFullScreen loading="lazy" />
+          ) : (
+            <div className="flex flex-col items-center justify-center border-2 border-dashed border-border rounded-lg bg-muted/30 text-muted-foreground text-sm gap-2" style={{ height: mp.height || 300 }}>
+              <MapPin className="h-8 w-8" />
+              <span>Configure o endereço no painel lateral</span>
+            </div>
+          )}
+        </div>
+      );
+    }
+
+    case 'html-embed': {
+      const hp = p as HtmlEmbedElementProps;
+      return (
+        <div onClickCapture={wrapperClickCapture} data-el-id={element.id} className={`rounded-md transition-all ${selectionRing} ${hoverRing} ${mobileClass}`} style={getElementWrapperStyle(element.elementStyle)}>
+          <MobileStyleTag elementId={element.id} elStyle={element.elementStyle} />
+          {isEditing ? (
+            <div className="border border-dashed border-border rounded-lg bg-muted/10 p-4 text-center text-xs text-muted-foreground" style={{ minHeight: hp.height || 200 }}>
+              <Code className="h-6 w-6 mx-auto mb-2" />
+              <p>HTML Personalizado</p>
+              <p className="text-[10px] mt-1">Pré-visualização disponível na publicação</p>
+            </div>
+          ) : (
+            <div dangerouslySetInnerHTML={{ __html: hp.code || '' }} style={{ minHeight: hp.height || 200 }} />
+          )}
         </div>
       );
     }

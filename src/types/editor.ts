@@ -30,16 +30,35 @@ export interface ElementStyle {
   marginTop?: number;
   marginBottom?: number;
   padding?: number;
-  width?: string; // e.g. '100%', '50%', 'auto'
+  width?: string;
   backgroundColor?: string;
   mobileHidden?: boolean;
   mobileFontSize?: number;
   mobileWidth?: string;
+  // Phase 1: Advanced styles
+  borderColor?: string;
+  borderWidth?: number;
+  borderStyle?: 'solid' | 'dashed' | 'dotted' | 'none';
+  borderRadiusTL?: number;
+  borderRadiusTR?: number;
+  borderRadiusBL?: number;
+  borderRadiusBR?: number;
+  shadow?: 'none' | 'sm' | 'md' | 'lg' | 'xl';
+  shadowColor?: string;
+  gradient?: string; // e.g. "from #color1 to #color2"
+  gradientFrom?: string;
+  gradientTo?: string;
+  gradientDirection?: number; // degrees
+  rotation?: number;
+  scale?: number;
+  animation?: 'none' | 'fade' | 'slide-up' | 'zoom' | 'bounce';
+  hoverBgColor?: string;
+  hoverScale?: number;
 }
 
 // ── Element types for blank sections ──
 
-export type ElementType = 'text' | 'heading' | 'image' | 'button' | 'divider' | 'spacer' | 'icon' | 'video' | 'columns' | 'whatsapp' | 'countdown';
+export type ElementType = 'text' | 'heading' | 'image' | 'button' | 'divider' | 'spacer' | 'icon' | 'video' | 'columns' | 'whatsapp' | 'countdown' | 'list' | 'badge' | 'social-icons' | 'map' | 'html-embed';
 
 export interface CountdownElementProps {
   targetDate: string; // ISO string
@@ -133,6 +152,44 @@ export interface WhatsAppElementProps {
   bgColor?: string;
 }
 
+export interface ListElementProps {
+  items: string[];
+  style?: 'bullet' | 'numbered' | 'icon';
+  icon?: string;
+  iconColor?: string;
+  textColor?: string;
+  fontSize?: number;
+  gap?: number;
+}
+
+export interface BadgeElementProps {
+  text: string;
+  bgColor?: string;
+  textColor?: string;
+  borderRadius?: number;
+  size?: 'sm' | 'md' | 'lg';
+  align?: 'left' | 'center' | 'right';
+}
+
+export interface SocialIconsElementProps {
+  links: { platform: string; url: string }[];
+  size?: number;
+  color?: string;
+  align?: 'left' | 'center' | 'right';
+  gap?: number;
+}
+
+export interface MapElementProps {
+  address: string;
+  height?: number;
+  zoom?: number;
+}
+
+export interface HtmlEmbedElementProps {
+  code: string;
+  height?: number;
+}
+
 export type PageElement = ElementBase;
 
 // ── Section content types ──
@@ -147,6 +204,7 @@ export interface HeroContent {
   titleStyle?: TextStyle;
   subtitleStyle?: TextStyle;
   ctaStyle?: { bgColor?: string; textColor?: string; borderRadius?: number; fontSize?: number };
+  extraElements?: PageElement[];
 }
 
 export interface FeatureItem {
@@ -167,6 +225,7 @@ export interface FeaturesContent {
   itemDescColor?: string;
   iconColor?: string;
   iconBgColor?: string;
+  extraElements?: PageElement[];
 }
 
 export interface CtaContent {
@@ -178,6 +237,7 @@ export interface CtaContent {
   titleStyle?: TextStyle;
   subtitleStyle?: TextStyle;
   buttonStyle?: { bgColor?: string; textColor?: string; borderRadius?: number; fontSize?: number };
+  extraElements?: PageElement[];
 }
 
 export interface TestimonialItem {
@@ -195,6 +255,7 @@ export interface TestimonialsContent {
   quoteColor?: string;
   authorColor?: string;
   cardBgColor?: string;
+  extraElements?: PageElement[];
 }
 
 export interface FaqItem {
@@ -209,6 +270,7 @@ export interface FaqContent {
   variant: 'accordion' | 'two-column' | 'cards' | 'minimal';
   titleStyle?: TextStyle;
   subtitleStyle?: TextStyle;
+  extraElements?: PageElement[];
 }
 
 export interface FooterLink {
@@ -224,6 +286,7 @@ export interface FooterContent {
   variant: 'simple' | 'columns' | 'minimal' | 'centered' | 'dark-gradient';
   titleStyle?: TextStyle;
   descriptionStyle?: TextStyle;
+  extraElements?: PageElement[];
 }
 
 export interface PricingPlan {
@@ -245,6 +308,7 @@ export interface PricingContent {
   titleStyle?: TextStyle;
   subtitleStyle?: TextStyle;
   buttonStyle?: { bgColor?: string; textColor?: string; borderRadius?: number };
+  extraElements?: PageElement[];
 }
 
 export interface ContactContent {
@@ -256,6 +320,7 @@ export interface ContactContent {
   titleStyle?: TextStyle;
   subtitleStyle?: TextStyle;
   buttonStyle?: { bgColor?: string; textColor?: string; borderRadius?: number };
+  extraElements?: PageElement[];
 }
 
 export interface StatItem {
@@ -274,12 +339,14 @@ export interface StatsContent {
   subtitleStyle?: TextStyle;
   valueColor?: string;
   labelColor?: string;
+  extraElements?: PageElement[];
 }
 
 export interface LogoBarContent {
   title: string;
   logos: { name: string; imageUrl: string }[];
   variant: 'scroll' | 'grid' | 'minimal';
+  extraElements?: PageElement[];
 }
 
 export interface NavbarLink {
@@ -300,6 +367,7 @@ export interface NavbarContent {
   linkColor?: string;
   linkHoverColor?: string;
   ctaStyle?: { bgColor?: string; textColor?: string; borderRadius?: number; fontSize?: number };
+  extraElements?: PageElement[];
 }
 
 export interface BlankContent {

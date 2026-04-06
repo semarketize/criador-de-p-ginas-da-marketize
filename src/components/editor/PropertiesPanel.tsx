@@ -1,6 +1,6 @@
-import { Section, SectionContent, SectionStyle, BlankContent, ElementStyle, SECTION_LABELS } from '@/types/editor';
+import { Section, SectionContent, SectionStyle, BlankContent, ElementStyle, PageElement, SECTION_LABELS } from '@/types/editor';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { X, Sparkles, Loader2, Type, Heading, ImageIcon, MousePointer, Minus, MoveVertical, Video, Columns, MessageCircle, Timer } from 'lucide-react';
+import { X, Sparkles, Loader2, Type, Heading, ImageIcon, MousePointer, Minus, MoveVertical, Video, Columns, MessageCircle, Timer, List, Tag, Share2, MapPin, Code, Plus } from 'lucide-react';
 import * as Icons from 'lucide-react';
 import { NavbarProperties } from './properties/NavbarProperties';
 import { HeroProperties } from './properties/HeroProperties';
@@ -32,6 +32,8 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import { Separator } from '@/components/ui/separator';
 import { Label } from '@/components/ui/label';
+import { createDefaultElement } from './sections/BlankSection';
+import { nanoid } from 'nanoid';
 
 interface Props {
   section: Section;
@@ -55,16 +57,26 @@ const ELEMENT_TYPES = [
   { type: 'columns', label: 'Colunas', icon: Columns },
   { type: 'whatsapp', label: 'WhatsApp', icon: MessageCircle },
   { type: 'countdown', label: 'Countdown', icon: Timer },
+  { type: 'list', label: 'Lista', icon: List },
+  { type: 'badge', label: 'Badge', icon: Tag },
+  { type: 'social-icons', label: 'Social', icon: Share2 },
+  { type: 'map', label: 'Mapa', icon: MapPin },
+  { type: 'html-embed', label: 'HTML', icon: Code },
 ] as const;
 
 export function PropertiesPanel({ section, onUpdateContent, onUpdateStyle, onClose, selectedElementId, onSelectElement, onAddElement }: Props) {
   const [isImproving, setIsImproving] = useState(false);
   const [aiPrompt, setAiPrompt] = useState('');
   const [showPrompt, setShowPrompt] = useState(false);
+  const [showExtraElements, setShowExtraElements] = useState(false);
 
   const isBlank = section.type === 'blank';
   const blankContent = isBlank ? (section.content as BlankContent) : null;
   const selectedElement = blankContent?.elements.find((el) => el.id === selectedElementId);
+
+  // For template sections with extraElements
+  const hasExtraElements = !isBlank && 'extraElements' in (section.content as any);
+  const extraElements: PageElement[] = (!isBlank && (section.content as any).extraElements) || [];
 
   const canImprove = !isBlank;
 
@@ -115,6 +127,18 @@ export function PropertiesPanel({ section, onUpdateContent, onUpdateStyle, onClo
     });
   };
 
+  const addExtraElement = (type: string) => {
+    const newEl = createDefaultElement(type);
+    const content = section.content as any;
+    const extras = content.extraElements || [];
+    onUpdateContent({ ...content, extraElements: [...extras, newEl] });
+  };
+
+  const removeExtraElement = (elId: string) => {
+    const content = section.content as any;
+    onUpdateContent({ ...content, extraElements: (content.extraElements || []).filter((el: PageElement) => el.id !== elId) });
+  };
+
   const renderContentPanel = () => {
     if (isBlank && selectedElement) {
       return (
@@ -139,44 +163,99 @@ export function PropertiesPanel({ section, onUpdateContent, onUpdateStyle, onClo
     }
 
     const props = { content: section.content as any, onUpdate: onUpdateContent };
-    switch (section.type) {
-      case 'navbar': return <NavbarProperties {...props} />;
-      case 'hero': return <HeroProperties {...props} />;
-      case 'features': return <FeaturesProperties {...props} />;
-      case 'cta': return <CtaProperties {...props} />;
-      case 'testimonials': return <TestimonialsProperties {...props} />;
-      case 'faq': return <FaqProperties {...props} />;
-      case 'footer': return <FooterProperties {...props} />;
-      case 'pricing': return <PricingProperties {...props} />;
-      case 'contact': return <ContactProperties {...props} />;
-      case 'stats': return <StatsProperties {...props} />;
-      case 'logobar': return <LogoBarProperties {...props} />;
-      case 'blank': return onAddElement ? (
-        <div className="space-y-3">
-          <p className="text-xs text-muted-foreground">Adicionar elemento à secção:</p>
-          <div className="grid grid-cols-2 gap-1.5">
-            {ELEMENT_TYPES.map(({ type, label, icon: Icon }) => (
-              <button
-                key={type}
-                onClick={() => onAddElement(type)}
-                className="flex items-center gap-2 px-3 py-2.5 text-sm rounded-lg border border-border hover:bg-muted hover:border-primary/30 transition-colors text-left"
-              >
-                <Icon className="h-4 w-4 text-muted-foreground shrink-0" />
-                {label}
-              </button>
-            ))}
+
+    const templatePanel = (() => {
+      switch (section.type) {
+        case 'navbar': return <NavbarProperties {...props} />;
+        case 'hero': return <HeroProperties {...props} />;
+        case 'features': return <FeaturesProperties {...props} />;
+        case 'cta': return <CtaProperties {...props} />;
+        case 'testimonials': return <TestimonialsProperties {...props} />;
+        case 'faq': return <FaqProperties {...props} />;
+        case 'footer': return <FooterProperties {...props} />;
+        case 'pricing': return <PricingProperties {...props} />;
+        case 'contact': return <ContactProperties {...props} />;
+        case 'stats': return <StatsProperties {...props} />;
+        case 'logobar': return <LogoBarProperties {...props} />;
+        case 'blank': return onAddElement ? (
+          <div className="space-y-3">
+            <p className="text-xs text-muted-foreground">Adicionar elemento à secção:</p>
+            <div className="grid grid-cols-2 gap-1.5">
+              {ELEMENT_TYPES.map(({ type, label, icon: Icon }) => (
+                <button
+                  key={type}
+                  onClick={() => onAddElement(type)}
+                  className="flex items-center gap-2 px-3 py-2.5 text-sm rounded-lg border border-border hover:bg-muted hover:border-primary/30 transition-colors text-left"
+                >
+                  <Icon className="h-4 w-4 text-muted-foreground shrink-0" />
+                  {label}
+                </button>
+              ))}
+            </div>
+            {(section.content as BlankContent).elements.length > 0 && (
+              <p className="text-[11px] text-muted-foreground text-center pt-2">Clique num elemento no canvas para editar</p>
+            )}
           </div>
-          {(section.content as BlankContent).elements.length > 0 && (
-            <p className="text-[11px] text-muted-foreground text-center pt-2">Clique num elemento no canvas para editar</p>
-          )}
-        </div>
-      ) : (
-        <div className="text-center py-8 text-sm text-muted-foreground">
-          <p>Clique num elemento no canvas para editar as suas propriedades</p>
-        </div>
+        ) : (
+          <div className="text-center py-8 text-sm text-muted-foreground">
+            <p>Clique num elemento no canvas para editar as suas propriedades</p>
+          </div>
+        );
+        default: return null;
+      }
+    })();
+
+    // For template sections, add extra elements UI
+    if (!isBlank && section.type !== 'blank') {
+      return (
+        <>
+          {templatePanel}
+
+          {/* Extra elements section */}
+          <Separator className="my-3" />
+          <div className="space-y-3">
+            <div className="flex items-center justify-between">
+              <Label className="text-xs font-semibold text-muted-foreground">Elementos Extra</Label>
+              <button
+                onClick={() => setShowExtraElements(!showExtraElements)}
+                className="flex items-center gap-1 px-2 py-1 text-[11px] rounded-md border border-border text-muted-foreground hover:bg-muted hover:border-primary/30 transition-colors"
+              >
+                <Plus className="h-3 w-3" />
+                Adicionar
+              </button>
+            </div>
+
+            {showExtraElements && (
+              <div className="grid grid-cols-2 gap-1.5">
+                {ELEMENT_TYPES.map(({ type, label, icon: Icon }) => (
+                  <button
+                    key={type}
+                    onClick={() => { addExtraElement(type); setShowExtraElements(false); }}
+                    className="flex items-center gap-2 px-2 py-2 text-xs rounded-lg border border-border hover:bg-muted hover:border-primary/30 transition-colors text-left"
+                  >
+                    <Icon className="h-3.5 w-3.5 text-muted-foreground shrink-0" />
+                    {label}
+                  </button>
+                ))}
+              </div>
+            )}
+
+            {extraElements.length > 0 && (
+              <div className="space-y-1">
+                {extraElements.map((el) => (
+                  <div key={el.id} className="flex items-center justify-between px-2 py-1.5 rounded border border-border/50 text-xs">
+                    <span className="text-muted-foreground">{el.type}</span>
+                    <button onClick={() => removeExtraElement(el.id)} className="text-destructive hover:text-destructive/80 text-[10px]">✕</button>
+                  </div>
+                ))}
+              </div>
+            )}
+          </div>
+        </>
       );
-      default: return null;
     }
+
+    return templatePanel;
   };
 
   const renderSectionStylePanel = () => {
