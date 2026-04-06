@@ -266,8 +266,24 @@ Deno.serve(async (req) => {
     if (!slug || slug === '') {
       // Root path: serve the selected root page or show error
       if (!domainRecord.page_id) {
+        // Check if user has any published pages at all
+        const { data: anyPages } = await supabase
+          .from('pages')
+          .select('id')
+          .eq('user_id', userId)
+          .eq('status', 'published')
+          .limit(1)
+
         const pageIcon = '<svg viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>';
-        return new Response(brandedErrorPage(pageIcon, 'Nenhuma página selecionada', 'Nenhuma página foi selecionada como página inicial deste domínio. Aceda às definições e escolha uma página raiz.', 'Ir para SeMarketize', 'https://semarketize.com'), {
+        
+        if (!anyPages || anyPages.length === 0) {
+          return new Response(brandedErrorPage(pageIcon, 'Domínio sem páginas publicadas', 'Este domínio ainda não possui páginas publicadas. O proprietário precisa publicar uma página e selecioná-la como página inicial para que o conteúdo fique disponível.', 'Ir para SeMarketize', 'https://semarketize.com'), {
+            status: 404,
+            headers: { ...corsHeaders, 'Content-Type': 'text/html; charset=utf-8' },
+          })
+        }
+
+        return new Response(brandedErrorPage(pageIcon, 'Nenhuma página selecionada', 'Nenhuma página foi selecionada como página inicial deste domínio. O proprietário precisa aceder às definições e escolher uma página raiz.', 'Ir para SeMarketize', 'https://semarketize.com'), {
           status: 404,
           headers: { ...corsHeaders, 'Content-Type': 'text/html; charset=utf-8' },
         })
