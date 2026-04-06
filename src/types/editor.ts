@@ -113,6 +113,15 @@ export interface ColumnsElementProps {
   gap?: number;
 }
 
+export interface WhatsAppElementProps {
+  phone: string;
+  message?: string;
+  label?: string;
+  position?: 'inline' | 'floating-right' | 'floating-left';
+  size?: number;
+  bgColor?: string;
+}
+
 export type PageElement = ElementBase;
 
 // ── Section content types ──
