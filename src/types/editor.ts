@@ -152,6 +152,44 @@ export interface WhatsAppElementProps {
   bgColor?: string;
 }
 
+export interface ListElementProps {
+  items: string[];
+  style?: 'bullet' | 'numbered' | 'icon';
+  icon?: string;
+  iconColor?: string;
+  textColor?: string;
+  fontSize?: number;
+  gap?: number;
+}
+
+export interface BadgeElementProps {
+  text: string;
+  bgColor?: string;
+  textColor?: string;
+  borderRadius?: number;
+  size?: 'sm' | 'md' | 'lg';
+  align?: 'left' | 'center' | 'right';
+}
+
+export interface SocialIconsElementProps {
+  links: { platform: string; url: string }[];
+  size?: number;
+  color?: string;
+  align?: 'left' | 'center' | 'right';
+  gap?: number;
+}
+
+export interface MapElementProps {
+  address: string;
+  height?: number;
+  zoom?: number;
+}
+
+export interface HtmlEmbedElementProps {
+  code: string;
+  height?: number;
+}
+
 export type PageElement = ElementBase;
 
 // ── Section content types ──
