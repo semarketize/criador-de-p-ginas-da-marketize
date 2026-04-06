@@ -19,6 +19,7 @@ export type Database = {
           created_at: string
           domain: string
           id: string
+          page_id: string | null
           record_type: string
           status: string
           updated_at: string
@@ -29,6 +30,7 @@ export type Database = {
           created_at?: string
           domain: string
           id?: string
+          page_id?: string | null
           record_type?: string
           status?: string
           updated_at?: string
@@ -39,13 +41,22 @@ export type Database = {
           created_at?: string
           domain?: string
           id?: string
+          page_id?: string | null
           record_type?: string
           status?: string
           updated_at?: string
           user_id?: string
           verified_at?: string | null
         }
-        Relationships: []
+        Relationships: [
+          {
+            foreignKeyName: "custom_domains_page_id_fkey"
+            columns: ["page_id"]
+            isOneToOne: false
+            referencedRelation: "pages"
+            referencedColumns: ["id"]
+          },
+        ]
       }
       pages: {
         Row: {
