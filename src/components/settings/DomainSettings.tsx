@@ -15,8 +15,9 @@ const DOMAIN_REGEX = /^([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}$/;
 
 type RecordType = 'root' | 'subdomain';
 
-const STATUS_CONFIG: Record<string, { label: string; variant: 'default' | 'secondary' | 'destructive' | 'outline' }> = {
+const STATUS_CONFIG: Record<string, { label: string; variant: 'default' | 'secondary' | 'destructive' | 'outline'; className?: string }> = {
   pending: { label: 'Pendente', variant: 'secondary' },
+  dns_ok: { label: 'DNS OK — Aguardando ativação', variant: 'outline', className: 'border-yellow-500 text-yellow-600 bg-yellow-50 dark:bg-yellow-950 dark:text-yellow-400' },
   active: { label: 'Ativo', variant: 'default' },
   error: { label: 'Erro DNS', variant: 'destructive' },
 };

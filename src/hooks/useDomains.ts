@@ -90,9 +90,16 @@ export function useVerifyDomain() {
       });
       if (error) throw error;
 
-      const newStatus = data.configured ? 'active' : 'error';
+      let newStatus: string;
+      if (data.status === 'active') {
+        newStatus = 'active';
+      } else if (data.status === 'dns_ok') {
+        newStatus = 'dns_ok';
+      } else {
+        newStatus = 'error';
+      }
       const updates: any = { status: newStatus };
-      if (data.configured) updates.verified_at = new Date().toISOString();
+      if (newStatus === 'active') updates.verified_at = new Date().toISOString();
 
       const { error: updateErr } = await supabase
         .from('custom_domains' as any)
