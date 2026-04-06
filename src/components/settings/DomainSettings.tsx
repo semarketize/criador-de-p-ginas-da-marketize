@@ -152,6 +152,7 @@ export default function DomainSettings() {
                   <TableRow>
                     <TableHead>Domínio</TableHead>
                     <TableHead className="w-24">Tipo</TableHead>
+                    <TableHead className="w-48">Página</TableHead>
                     <TableHead className="w-28">Estado</TableHead>
                     <TableHead className="w-28 text-right">Ações</TableHead>
                   </TableRow>
@@ -167,6 +168,22 @@ export default function DomainSettings() {
                             <Badge variant="outline" className="text-xs">
                               {d.record_type === 'subdomain' ? 'CNAME' : 'A'}
                             </Badge>
+                          </TableCell>
+                          <TableCell>
+                            <Select
+                              value={d.page_id || 'none'}
+                              onValueChange={(val) => updateDomainPage.mutate({ id: d.id, pageId: val === 'none' ? null : val })}
+                            >
+                              <SelectTrigger className="h-8 text-xs w-full">
+                                <SelectValue placeholder="Selecionar página" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="none">Nenhuma</SelectItem>
+                                {pages.filter(p => p.status === 'published').map(p => (
+                                  <SelectItem key={p.id} value={p.id}>{p.title}</SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
                           </TableCell>
                           <TableCell>
                             <Badge variant={sc.variant} className={`text-xs ${sc.className || ''}`}>{sc.label}</Badge>
@@ -198,10 +215,10 @@ export default function DomainSettings() {
                         </TableRow>
                         {d.status === 'dns_ok' && (
                           <TableRow>
-                            <TableCell colSpan={4} className="bg-yellow-50 dark:bg-yellow-950/30 border-t-0 pt-0">
+                            <TableCell colSpan={5} className="bg-yellow-50 dark:bg-yellow-950/30 border-t-0 pt-0">
                               <p className="text-xs text-yellow-700 dark:text-yellow-400 flex items-center gap-1.5">
                                 <AlertCircle className="h-3 w-3 shrink-0" />
-                                O DNS está correto, mas o domínio ainda não está acessível. Se usa Cloudflare, desative o proxy (nuvem cinza — DNS only). Configure também o domínio nas Definições do Projeto → Domínios.
+                                O DNS está correto, mas o domínio ainda não está acessível. Certifique-se de que associou uma página publicada acima e que o seu proxy está configurado.
                               </p>
                             </TableCell>
                           </TableRow>
