@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef, useCallback } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -158,40 +158,42 @@ export default function DomainSettings() {
                     return (
                       <React.Fragment key={d.id}>
                         <TableRow>
-                        <TableCell>
-                          <Badge variant="outline" className="text-xs">
-                            {d.record_type === 'subdomain' ? 'CNAME' : 'A'}
-                          </Badge>
-                        </TableCell>
-                        <TableCell>
-                          <Badge variant={sc.variant} className={`text-xs ${sc.className || ''}`}>{sc.label}</Badge>
-                        </TableCell>
-                        <TableCell className="text-right">
-                          <div className="flex items-center justify-end gap-1">
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="h-8 w-8"
-                              disabled={verifyDomain.isPending}
-                              onClick={() => verifyDomain.mutate({ id: d.id, domain: d.domain, recordType: d.record_type })}
-                              title="Verificar DNS"
-                            >
-                              {verifyDomain.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
-                            </Button>
-                            <Button
-                              variant="ghost"
-                              size="icon"
-                              className="h-8 w-8 text-destructive hover:text-destructive"
-                              disabled={deleteDomain.isPending}
-                              onClick={() => deleteDomain.mutate(d.id)}
-                              title="Remover"
-                            >
-                              <Trash2 className="h-4 w-4" />
-                            </Button>
-                          </div>
-                        </TableCell>
+                          <TableCell className="font-mono text-sm">{d.domain}</TableCell>
+                          <TableCell>
+                            <Badge variant="outline" className="text-xs">
+                              {d.record_type === 'subdomain' ? 'CNAME' : 'A'}
+                            </Badge>
+                          </TableCell>
+                          <TableCell>
+                            <Badge variant={sc.variant} className={`text-xs ${sc.className || ''}`}>{sc.label}</Badge>
+                          </TableCell>
+                          <TableCell className="text-right">
+                            <div className="flex items-center justify-end gap-1">
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-8 w-8"
+                                disabled={verifyDomain.isPending}
+                                onClick={() => verifyDomain.mutate({ id: d.id, domain: d.domain, recordType: d.record_type })}
+                                title="Verificar DNS"
+                              >
+                                {verifyDomain.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
+                              </Button>
+                              <Button
+                                variant="ghost"
+                                size="icon"
+                                className="h-8 w-8 text-destructive hover:text-destructive"
+                                disabled={deleteDomain.isPending}
+                                onClick={() => deleteDomain.mutate(d.id)}
+                                title="Remover"
+                              >
+                                <Trash2 className="h-4 w-4" />
+                              </Button>
+                            </div>
+                          </TableCell>
+                        </TableRow>
                         {d.status === 'dns_ok' && (
-                          <TableRow key={`${d.id}-warn`}>
+                          <TableRow>
                             <TableCell colSpan={4} className="bg-yellow-50 dark:bg-yellow-950/30 border-t-0 pt-0">
                               <p className="text-xs text-yellow-700 dark:text-yellow-400 flex items-center gap-1.5">
                                 <AlertCircle className="h-3 w-3 shrink-0" />
@@ -200,7 +202,7 @@ export default function DomainSettings() {
                             </TableCell>
                           </TableRow>
                         )}
-                      </>
+                      </React.Fragment>
                     );
                   })}
                 </TableBody>
