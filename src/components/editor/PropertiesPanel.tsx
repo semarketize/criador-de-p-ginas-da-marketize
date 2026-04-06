@@ -68,10 +68,15 @@ export function PropertiesPanel({ section, onUpdateContent, onUpdateStyle, onClo
   const [isImproving, setIsImproving] = useState(false);
   const [aiPrompt, setAiPrompt] = useState('');
   const [showPrompt, setShowPrompt] = useState(false);
+  const [showExtraElements, setShowExtraElements] = useState(false);
 
   const isBlank = section.type === 'blank';
   const blankContent = isBlank ? (section.content as BlankContent) : null;
   const selectedElement = blankContent?.elements.find((el) => el.id === selectedElementId);
+
+  // For template sections with extraElements
+  const hasExtraElements = !isBlank && 'extraElements' in (section.content as any);
+  const extraElements: PageElement[] = (!isBlank && (section.content as any).extraElements) || [];
 
   const canImprove = !isBlank;
 
