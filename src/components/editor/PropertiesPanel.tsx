@@ -1,4 +1,4 @@
-import { Section, SectionContent, SectionStyle, BlankContent, ElementStyle, SECTION_LABELS } from '@/types/editor';
+import { Section, SectionContent, SectionStyle, BlankContent, ElementStyle, PageElement, SECTION_LABELS } from '@/types/editor';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { X, Sparkles, Loader2, Type, Heading, ImageIcon, MousePointer, Minus, MoveVertical, Video, Columns, MessageCircle, Timer, List, Tag, Share2, MapPin, Code, Plus } from 'lucide-react';
 import * as Icons from 'lucide-react';
