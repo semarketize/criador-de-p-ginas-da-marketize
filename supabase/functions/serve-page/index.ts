@@ -251,7 +251,8 @@ Deno.serve(async (req) => {
       .single()
 
     if (domainErr || !domainRecord) {
-      return new Response(`<html><body><h1>Domínio não encontrado</h1><p>${esc(hostname)} não está configurado.</p></body></html>`, {
+      const globeIcon = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>';
+      return new Response(brandedErrorPage(globeIcon, 'Domínio não encontrado', `O domínio <strong style="color:#e2e8f0">${esc(hostname)}</strong> não está configurado na nossa plataforma.`, 'Ir para SeMarketize', 'https://semarketize.com'), {
         status: 404,
         headers: { ...corsHeaders, 'Content-Type': 'text/html; charset=utf-8' },
       })
