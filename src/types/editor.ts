@@ -541,5 +541,11 @@ export function createDefaultSection(type: SectionType, id: string, variant?: st
     } as BlankContent,
   };
 
-  return { id, type, content: defaults[type], visible: true, style: {} };
+  const content = defaults[type];
+  // Apply variant override if provided
+  if (variant && content && 'variant' in content) {
+    (content as any).variant = variant;
+  }
+
+  return { id, type, content, visible: true, style: {} };
 }
