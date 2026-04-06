@@ -21,6 +21,7 @@ const STATUS_CONFIG: Record<string, { label: string; variant: 'default' | 'secon
   pending: { label: 'Pendente', variant: 'secondary' },
   dns_ok: { label: 'DNS OK — Aguardando ativação', variant: 'outline', className: 'border-yellow-500 text-yellow-600 bg-yellow-50 dark:bg-yellow-950 dark:text-yellow-400' },
   active: { label: 'Ativo', variant: 'default' },
+  origin_unreachable: { label: 'Origem indisponível', variant: 'destructive', className: 'bg-orange-500 hover:bg-orange-500/80' },
   error: { label: 'Erro DNS', variant: 'destructive' },
 };
 
@@ -244,6 +245,16 @@ export default function DomainSettings() {
                               <p className="text-xs text-yellow-700 dark:text-yellow-400 flex items-center gap-1.5">
                                 <AlertCircle className="h-3 w-3 shrink-0" />
                                 O DNS está correto. O domínio pode demorar alguns minutos a ficar acessível.
+                              </p>
+                            </TableCell>
+                          </TableRow>
+                        )}
+                        {d.status === 'origin_unreachable' && (
+                          <TableRow>
+                            <TableCell colSpan={5} className="bg-orange-50 dark:bg-orange-950/30 border-t-0 pt-0">
+                              <p className="text-xs text-orange-700 dark:text-orange-400 flex items-center gap-1.5">
+                                <AlertCircle className="h-3 w-3 shrink-0" />
+                                O DNS está correto, mas o servidor de origem/proxy não está a responder (erro 522). Verifique se o proxy em <code className="bg-muted px-1 rounded font-mono">proxy.semarketize.com</code> está ativo e a encaminhar corretamente.
                               </p>
                             </TableCell>
                           </TableRow>
