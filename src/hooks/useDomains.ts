@@ -111,8 +111,10 @@ export function useVerifyDomain() {
     },
     onSuccess: (data) => {
       qc.invalidateQueries({ queryKey: ['custom-domains'] });
-      if (data.configured) {
-        toast.success('DNS verificado com sucesso!');
+      if (data.dbStatus === 'active') {
+        toast.success('DNS verificado e domínio acessível!');
+      } else if (data.dbStatus === 'dns_ok') {
+        toast.warning('DNS configurado corretamente, mas o domínio ainda não está acessível. Verifique se o proxy do Cloudflare está desativado.');
       } else {
         toast.error('DNS ainda não está configurado corretamente.');
       }
