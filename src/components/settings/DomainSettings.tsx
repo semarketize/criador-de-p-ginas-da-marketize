@@ -7,9 +7,11 @@ import { Badge } from '@/components/ui/badge';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Copy, Check, Globe, Server, ShieldCheck, HelpCircle, ChevronRight, AlertCircle, Loader2, Trash2, RefreshCw } from 'lucide-react';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Copy, Check, Globe, Server, ShieldCheck, HelpCircle, ChevronRight, AlertCircle, Loader2, Trash2, RefreshCw, Link } from 'lucide-react';
 import { toast } from 'sonner';
-import { useDomains, useSaveDomain, useDeleteDomain, useVerifyDomain } from '@/hooks/useDomains';
+import { useDomains, useSaveDomain, useDeleteDomain, useVerifyDomain, useUpdateDomainPage } from '@/hooks/useDomains';
+import { usePages } from '@/hooks/usePages';
 
 const DOMAIN_REGEX = /^([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}$/;
 
@@ -32,6 +34,8 @@ export default function DomainSettings() {
   const saveDomain = useSaveDomain();
   const deleteDomain = useDeleteDomain();
   const verifyDomain = useVerifyDomain();
+  const updateDomainPage = useUpdateDomainPage();
+  const { data: pages = [] } = usePages();
 
   const isSubdomain = recordType === 'subdomain';
   const [pollingActive, setPollingActive] = useState(true);
@@ -104,16 +108,16 @@ export default function DomainSettings() {
   );
 
   const dnsRecords = isSubdomain
-    ? [{ type: 'CNAME', name: domain || 'subdomínio', value: 'cname.lovable.app' }]
+    ? [{ type: 'CNAME', name: domain || 'subdomínio', value: 'proxy.semarketize.com' }]
     : [
-        { type: 'A', name: '@', value: '185.158.133.1' },
-        { type: 'A', name: 'www', value: '185.158.133.1' },
+        { type: 'CNAME', name: '@', value: 'proxy.semarketize.com' },
+        { type: 'CNAME', name: 'www', value: 'proxy.semarketize.com' },
       ];
 
   const steps = [
     { number: 1, title: 'Inserir domínio', description: 'Introduza o seu domínio ou subdomínio personalizado', icon: Globe },
-    { number: 2, title: 'Configurar DNS', description: isSubdomain ? 'Adicione um registo CNAME no seu registrador' : 'Adicione registos A no seu registrador de domínio', icon: Server },
-    { number: 3, title: 'Verificação e SSL', description: 'O certificado SSL será emitido automaticamente após a propagação DNS', icon: ShieldCheck },
+    { number: 2, title: 'Configurar DNS', description: 'Adicione um registo CNAME apontando para proxy.semarketize.com', icon: Server },
+    { number: 3, title: 'Associar página', description: 'Selecione qual página publicada o domínio deve servir', icon: Link },
   ];
 
   return (
@@ -148,6 +152,7 @@ export default function DomainSettings() {
                   <TableRow>
                     <TableHead>Domínio</TableHead>
                     <TableHead className="w-24">Tipo</TableHead>
+                    <TableHead className="w-48">Página</TableHead>
                     <TableHead className="w-28">Estado</TableHead>
                     <TableHead className="w-28 text-right">Ações</TableHead>
                   </TableRow>
@@ -163,6 +168,22 @@ export default function DomainSettings() {
                             <Badge variant="outline" className="text-xs">
                               {d.record_type === 'subdomain' ? 'CNAME' : 'A'}
                             </Badge>
+                          </TableCell>
+                          <TableCell>
+                            <Select
+                              value={d.page_id || 'none'}
+                              onValueChange={(val) => updateDomainPage.mutate({ id: d.id, pageId: val === 'none' ? null : val })}
+                            >
+                              <SelectTrigger className="h-8 text-xs w-full">
+                                <SelectValue placeholder="Selecionar página" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="none">Nenhuma</SelectItem>
+                                {pages.filter(p => p.status === 'published').map(p => (
+                                  <SelectItem key={p.id} value={p.id}>{p.title}</SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
                           </TableCell>
                           <TableCell>
                             <Badge variant={sc.variant} className={`text-xs ${sc.className || ''}`}>{sc.label}</Badge>
@@ -194,10 +215,10 @@ export default function DomainSettings() {
                         </TableRow>
                         {d.status === 'dns_ok' && (
                           <TableRow>
-                            <TableCell colSpan={4} className="bg-yellow-50 dark:bg-yellow-950/30 border-t-0 pt-0">
+                            <TableCell colSpan={5} className="bg-yellow-50 dark:bg-yellow-950/30 border-t-0 pt-0">
                               <p className="text-xs text-yellow-700 dark:text-yellow-400 flex items-center gap-1.5">
                                 <AlertCircle className="h-3 w-3 shrink-0" />
-                                O DNS está correto, mas o domínio ainda não está acessível. Se usa Cloudflare, desative o proxy (nuvem cinza — DNS only). Configure também o domínio nas Definições do Projeto → Domínios.
+                                O DNS está correto, mas o domínio ainda não está acessível. Certifique-se de que associou uma página publicada acima e que o seu proxy está configurado.
                               </p>
                             </TableCell>
                           </TableRow>
@@ -292,9 +313,7 @@ export default function DomainSettings() {
             Configuração DNS
           </CardTitle>
           <CardDescription>
-            {isSubdomain
-              ? 'Adicione o seguinte registo CNAME no painel do seu registrador'
-              : 'Adicione os seguintes registos A no painel do seu registrador de domínio'}
+            Adicione um registo CNAME no painel do seu registrador apontando para <code className="bg-muted px-1 rounded font-mono text-xs">proxy.semarketize.com</code>
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -329,9 +348,9 @@ export default function DomainSettings() {
                 <ol className="text-sm text-muted-foreground space-y-1.5 list-decimal list-inside">
                   <li>Aceda ao painel <strong>DNS Management</strong> do seu domínio</li>
                   <li>Clique em <strong>Add Record</strong></li>
-                  <li>Selecione o tipo <strong>{isSubdomain ? 'CNAME' : 'A'}</strong></li>
+                  <li>Selecione o tipo <strong>CNAME</strong></li>
                   <li>Preencha o campo Name com <code className="bg-muted px-1 rounded font-mono text-xs">{isSubdomain ? domain.split('.')[0] || 'blog' : '@'}</code></li>
-                  <li>Preencha o campo Value com <code className="bg-muted px-1 rounded font-mono text-xs">{isSubdomain ? 'cname.lovable.app' : '185.158.133.1'}</code></li>
+                  <li>Preencha o campo Value com <code className="bg-muted px-1 rounded font-mono text-xs">proxy.semarketize.com</code></li>
                   <li>Guarde as alterações</li>
                 </ol>
               </AccordionContent>
@@ -342,10 +361,10 @@ export default function DomainSettings() {
                 <ol className="text-sm text-muted-foreground space-y-1.5 list-decimal list-inside">
                   <li>Aceda ao dashboard do Cloudflare e selecione o seu domínio</li>
                   <li>Vá a <strong>DNS → Records → Add Record</strong></li>
-                  <li>Selecione o tipo <strong>{isSubdomain ? 'CNAME' : 'A'}</strong></li>
+                  <li>Selecione o tipo <strong>CNAME</strong></li>
                   <li>No campo Name, insira <code className="bg-muted px-1 rounded font-mono text-xs">{isSubdomain ? domain.split('.')[0] || 'blog' : '@'}</code></li>
-                  <li>No campo {isSubdomain ? 'Target' : 'IPv4 address'}, insira <code className="bg-muted px-1 rounded font-mono text-xs">{isSubdomain ? 'cname.lovable.app' : '185.158.133.1'}</code></li>
-                   <li>Recomendamos desativar o proxy (nuvem cinza — <strong>DNS only</strong>) para evitar conflitos</li>
+                  <li>No campo Target, insira <code className="bg-muted px-1 rounded font-mono text-xs">proxy.semarketize.com</code></li>
+                  <li>Pode manter o proxy ativo (nuvem laranja) — o SSL será gerido pelo Cloudflare</li>
                 </ol>
               </AccordionContent>
             </AccordionItem>
@@ -355,9 +374,9 @@ export default function DomainSettings() {
                 <ol className="text-sm text-muted-foreground space-y-1.5 list-decimal list-inside">
                   <li>Aceda a <strong>Domain List → Manage → Advanced DNS</strong></li>
                   <li>Clique em <strong>Add New Record</strong></li>
-                  <li>Selecione <strong>{isSubdomain ? 'CNAME Record' : 'A Record'}</strong></li>
+                  <li>Selecione <strong>CNAME Record</strong></li>
                   <li>Host: <code className="bg-muted px-1 rounded font-mono text-xs">{isSubdomain ? domain.split('.')[0] || 'blog' : '@'}</code></li>
-                  <li>Value: <code className="bg-muted px-1 rounded font-mono text-xs">{isSubdomain ? 'cname.lovable.app' : '185.158.133.1'}</code></li>
+                  <li>Value: <code className="bg-muted px-1 rounded font-mono text-xs">proxy.semarketize.com</code></li>
                   <li>Guarde o registo</li>
                 </ol>
               </AccordionContent>
@@ -366,7 +385,7 @@ export default function DomainSettings() {
               <AccordionTrigger className="text-sm">Outro registrador</AccordionTrigger>
               <AccordionContent>
                 <div className="text-sm text-muted-foreground space-y-2">
-                  <p>No painel DNS do seu registrador, crie {isSubdomain ? 'um registo CNAME' : 'registos A'} com os valores indicados na tabela acima.</p>
+                  <p>No painel DNS do seu registrador, crie um registo CNAME apontando para <code className="bg-muted px-1 rounded font-mono text-xs">proxy.semarketize.com</code>.</p>
                   <p>Se tiver dúvidas, consulte a documentação do seu registrador ou contacte o suporte deles.</p>
                 </div>
               </AccordionContent>
@@ -375,23 +394,23 @@ export default function DomainSettings() {
         </CardContent>
       </Card>
 
-      {/* Step 3: Verification */}
+      {/* Step 3: How it works */}
       <Card>
         <CardHeader>
           <CardTitle className="text-base flex items-center gap-2">
             <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-primary-foreground text-xs font-bold">3</span>
-            Verificação e SSL
+            Como funciona
           </CardTitle>
-          <CardDescription>Após configurar o DNS, aguarde a propagação e o certificado SSL será emitido automaticamente</CardDescription>
+          <CardDescription>Após configurar o DNS e associar a página, o domínio personalizado estará pronto</CardDescription>
         </CardHeader>
         <CardContent>
-          <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-2">
+          <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-3">
             <div className="flex items-center gap-2">
               <ShieldCheck className="h-5 w-5 text-primary" />
-              <p className="text-sm font-medium text-foreground">SSL automático</p>
+              <p className="text-sm font-medium text-foreground">SSL automático via Cloudflare</p>
             </div>
             <p className="text-sm text-muted-foreground">
-              Após a propagação DNS (pode demorar até 72 horas), o certificado HTTPS será provisionado automaticamente. Não é necessária nenhuma ação adicional.
+              Os seus clientes apontam o CNAME para <code className="bg-muted px-1 rounded font-mono text-xs">proxy.semarketize.com</code>. O proxy resolve o domínio, busca a página associada e serve o HTML completo com SSL automático.
             </p>
           </div>
         </CardContent>
@@ -415,28 +434,27 @@ export default function DomainSettings() {
                 </p>
               </AccordionContent>
             </AccordionItem>
-            <AccordionItem value="cloudflare-proxy">
-              <AccordionTrigger className="text-sm">Posso usar o proxy do Cloudflare (nuvem laranja)?</AccordionTrigger>
+            <AccordionItem value="how-it-works">
+              <AccordionTrigger className="text-sm">Como o domínio personalizado funciona?</AccordionTrigger>
               <AccordionContent>
                 <p className="text-sm text-muted-foreground">
-                  Recomendamos desativar o proxy do Cloudflare (nuvem cinza — <strong>DNS only</strong>) para evitar conflitos como o erro 1034. Se preferir manter o proxy ativo, ative a opção "Domínio usa Cloudflare ou proxy similar" durante a configuração para usar verificação por CNAME.
+                  O cliente aponta o seu domínio (CNAME) para o nosso proxy. Quando alguém acede ao domínio, o proxy identifica qual página está associada e serve o HTML completo. O SSL é automático.
                 </p>
               </AccordionContent>
             </AccordionItem>
-            <AccordionItem value="www">
-              <AccordionTrigger className="text-sm">Como adicionar o subdomínio www?</AccordionTrigger>
+            <AccordionItem value="registrars">
+              <AccordionTrigger className="text-sm">Funciona com qualquer registrador?</AccordionTrigger>
               <AccordionContent>
                 <p className="text-sm text-muted-foreground">
-                  Adicione um registo A separado com o nome <code className="bg-muted px-1 rounded font-mono text-xs">www</code> apontando para o mesmo IP <code className="bg-muted px-1 rounded font-mono text-xs">185.158.133.1</code>. Ambos os domínios (com e sem www) ficarão ativos.
+                  Sim! Funciona com Cloudflare, GoDaddy, Namecheap, Hostinger, e qualquer outro registrador que permita criar registos CNAME.
                 </p>
               </AccordionContent>
             </AccordionItem>
-            <AccordionItem value="subdomain-explain">
-              <AccordionTrigger className="text-sm">Qual a diferença entre domínio raiz e subdomínio?</AccordionTrigger>
+            <AccordionItem value="page-required">
+              <AccordionTrigger className="text-sm">Preciso de publicar a página primeiro?</AccordionTrigger>
               <AccordionContent>
                 <p className="text-sm text-muted-foreground">
-                  Um <strong>domínio raiz</strong> é como <code className="bg-muted px-1 rounded font-mono text-xs">meusite.com</code> e usa registos A.
-                  Um <strong>subdomínio</strong> é como <code className="bg-muted px-1 rounded font-mono text-xs">blog.meusite.com</code> e usa um registo CNAME. Use subdomínios quando quiser manter o domínio principal noutra plataforma.
+                  Sim, apenas páginas publicadas podem ser servidas através de domínios personalizados. Certifique-se de que a página está publicada antes de associá-la a um domínio.
                 </p>
               </AccordionContent>
             </AccordionItem>

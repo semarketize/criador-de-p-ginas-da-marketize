@@ -5,3 +5,6 @@ verify_jwt = false
 
 [functions.improve-section]
 verify_jwt = false
+
+[functions.serve-page]
+verify_jwt = false
