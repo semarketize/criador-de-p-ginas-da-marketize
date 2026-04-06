@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, useRef, useCallback } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -33,6 +33,39 @@ export default function DomainSettings() {
   const verifyDomain = useVerifyDomain();
 
   const isSubdomain = recordType === 'subdomain';
+  const [pollingActive, setPollingActive] = useState(true);
+  const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
+
+  // Auto-poll pending domains every 30s
+  const pendingDomains = savedDomains.filter((d) => d.status === 'pending');
+
+  useEffect(() => {
+    if (!pollingActive || pendingDomains.length === 0) {
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+        intervalRef.current = null;
+      }
+      return;
+    }
+
+    // Run immediately on first pending detection
+    pendingDomains.forEach((d) => {
+      verifyDomain.mutate({ id: d.id, domain: d.domain, recordType: d.record_type });
+    });
+
+    intervalRef.current = setInterval(() => {
+      pendingDomains.forEach((d) => {
+        verifyDomain.mutate({ id: d.id, domain: d.domain, recordType: d.record_type });
+      });
+    }, 30000);
+
+    return () => {
+      if (intervalRef.current) {
+        clearInterval(intervalRef.current);
+        intervalRef.current = null;
+      }
+    };
+  }, [pendingDomains.length, pollingActive]);
 
   const handleDomainChange = (value: string) => {
     setDomain(value);
@@ -94,8 +127,18 @@ export default function DomainSettings() {
       {savedDomains.length > 0 && (
         <Card>
           <CardHeader>
-            <CardTitle className="text-base">Domínios guardados</CardTitle>
-            <CardDescription>Os seus domínios configurados e o respetivo estado</CardDescription>
+            <div className="flex items-center justify-between">
+              <div>
+                <CardTitle className="text-base">Domínios guardados</CardTitle>
+                <CardDescription>Os seus domínios configurados e o respetivo estado</CardDescription>
+              </div>
+              {pendingDomains.length > 0 && (
+                <div className="flex items-center gap-2 text-xs text-muted-foreground">
+                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
+                  <span>A verificar automaticamente a cada 30s</span>
+                </div>
+              )}
+            </div>
           </CardHeader>
           <CardContent>
             <div className="rounded-lg border border-border overflow-hidden">
