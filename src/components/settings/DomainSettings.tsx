@@ -419,7 +419,7 @@ export default function DomainSettings() {
               <AccordionTrigger className="text-sm">Posso usar o proxy do Cloudflare (nuvem laranja)?</AccordionTrigger>
               <AccordionContent>
                 <p className="text-sm text-muted-foreground">
-                  Sim! O proxy do Cloudflare é compatível. Se usar proxy, ative a opção "Domínio usa Cloudflare ou proxy similar" durante a configuração para usar verificação por CNAME.
+                  Recomendamos desativar o proxy do Cloudflare (nuvem cinza — <strong>DNS only</strong>) para evitar conflitos como o erro 1034. Se preferir manter o proxy ativo, ative a opção "Domínio usa Cloudflare ou proxy similar" durante a configuração para usar verificação por CNAME.
                 </p>
               </AccordionContent>
             </AccordionItem>
