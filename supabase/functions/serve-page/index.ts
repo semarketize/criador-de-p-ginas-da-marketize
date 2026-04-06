@@ -307,6 +307,7 @@ Deno.serve(async (req) => {
       if (staticData) {
         const staticHtml = await staticData.text()
         console.log(`[serve-page] Serving static HTML for page_id=${domainRecord.page_id}`)
+        trackView(supabase, domainRecord.page_id, req.headers.get('referer'), req)
         return new Response(staticHtml, {
           status: 200,
           headers: { ...corsHeaders, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=3600, s-maxage=86400', 'X-Served-By': 'semarketize-static' },
@@ -330,6 +331,7 @@ Deno.serve(async (req) => {
       }
 
       const html = buildFullHtml(rootPage.title, rootPage.content as any[], rootPage.theme as PageTheme)
+      trackView(supabase, domainRecord.page_id, req.headers.get('referer'), req)
       return new Response(html, {
         status: 200,
         headers: { ...corsHeaders, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=60, s-maxage=300', 'X-Served-By': 'semarketize-serve-page' },
