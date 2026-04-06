@@ -223,9 +223,9 @@ Deno.serve(async (req) => {
   }
 
   try {
-    // Get hostname from query param or header
     const url = new URL(req.url)
     const hostname = url.searchParams.get('hostname') || req.headers.get('x-forwarded-host') || ''
+    const path = url.searchParams.get('path') || '/'
 
     if (!hostname) {
       return new Response(JSON.stringify({ error: 'Missing hostname parameter' }), {
@@ -234,67 +234,75 @@ Deno.serve(async (req) => {
       })
     }
 
-    // Use service role to bypass RLS
     const supabase = createClient(
       Deno.env.get('SUPABASE_URL')!,
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!,
     )
 
-    // Look up domain → page_id
+    // Look up domain → user_id
     const { data: domainRecord, error: domainErr } = await supabase
       .from('custom_domains')
-      .select('page_id, status')
+      .select('user_id, status')
       .eq('domain', hostname)
       .single()
 
     if (domainErr || !domainRecord) {
-      return new Response(`<html><body><h1>Domain not found</h1><p>${esc(hostname)} is not configured.</p></body></html>`, {
+      return new Response(`<html><body><h1>Domínio não encontrado</h1><p>${esc(hostname)} não está configurado.</p></body></html>`, {
         status: 404,
         headers: { ...corsHeaders, 'Content-Type': 'text/html; charset=utf-8' },
       })
     }
 
-    if (!domainRecord.page_id) {
-      return new Response(`<html><body><h1>No page assigned</h1><p>This domain is registered but no page has been linked to it yet.</p></body></html>`, {
-        status: 404,
-        headers: { ...corsHeaders, 'Content-Type': 'text/html; charset=utf-8' },
+    const userId = domainRecord.user_id
+
+    // Clean slug from path
+    const slug = path.replace(/^\/+/, '').replace(/\/+$/, '')
+
+    if (!slug || slug === '') {
+      // Root path: show first published page or index
+      const { data: pages, error: pagesErr } = await supabase
+        .from('pages')
+        .select('title, slug, content, theme, status')
+        .eq('user_id', userId)
+        .eq('status', 'published')
+        .order('created_at', { ascending: true })
+
+      if (pagesErr || !pages || pages.length === 0) {
+        return new Response(`<html><body><h1>Nenhuma página publicada</h1><p>Este domínio ainda não tem páginas publicadas.</p></body></html>`, {
+          status: 404,
+          headers: { ...corsHeaders, 'Content-Type': 'text/html; charset=utf-8' },
+        })
+      }
+
+      // Serve the first published page as the homepage
+      const page = pages[0]
+      const html = buildFullHtml(page.title, page.content as any[], page.theme as PageTheme)
+      return new Response(html, {
+        status: 200,
+        headers: { ...corsHeaders, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=60, s-maxage=300' },
       })
     }
 
-    // Fetch the page content
+    // Slug path: find matching published page
     const { data: page, error: pageErr } = await supabase
       .from('pages')
       .select('title, content, theme, status')
-      .eq('id', domainRecord.page_id)
+      .eq('user_id', userId)
+      .eq('slug', slug)
+      .eq('status', 'published')
       .single()
 
     if (pageErr || !page) {
-      return new Response(`<html><body><h1>Page not found</h1><p>The linked page no longer exists.</p></body></html>`, {
+      return new Response(`<html><body><h1>Página não encontrada</h1><p>A página <strong>/${esc(slug)}</strong> não existe ou não está publicada.</p></body></html>`, {
         status: 404,
         headers: { ...corsHeaders, 'Content-Type': 'text/html; charset=utf-8' },
       })
     }
 
-    if (page.status !== 'published') {
-      return new Response(`<html><body><h1>Page not published</h1><p>This page is still in draft mode.</p></body></html>`, {
-        status: 403,
-        headers: { ...corsHeaders, 'Content-Type': 'text/html; charset=utf-8' },
-      })
-    }
-
-    const html = buildFullHtml(
-      page.title,
-      page.content as any[],
-      page.theme as PageTheme,
-    )
-
+    const html = buildFullHtml(page.title, page.content as any[], page.theme as PageTheme)
     return new Response(html, {
       status: 200,
-      headers: {
-        ...corsHeaders,
-        'Content-Type': 'text/html; charset=utf-8',
-        'Cache-Control': 'public, max-age=60, s-maxage=300',
-      },
+      headers: { ...corsHeaders, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=60, s-maxage=300' },
     })
   } catch (err) {
     return new Response(JSON.stringify({ error: 'Internal error: ' + (err as Error).message }), {
