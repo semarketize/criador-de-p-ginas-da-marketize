@@ -313,9 +313,7 @@ export default function DomainSettings() {
             Configuração DNS
           </CardTitle>
           <CardDescription>
-            {isSubdomain
-              ? 'Adicione o seguinte registo CNAME no painel do seu registrador'
-              : 'Adicione os seguintes registos A no painel do seu registrador de domínio'}
+            Adicione um registo CNAME no painel do seu registrador apontando para <code className="bg-muted px-1 rounded font-mono text-xs">proxy.semarketize.com</code>
           </CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
@@ -350,9 +348,9 @@ export default function DomainSettings() {
                 <ol className="text-sm text-muted-foreground space-y-1.5 list-decimal list-inside">
                   <li>Aceda ao painel <strong>DNS Management</strong> do seu domínio</li>
                   <li>Clique em <strong>Add Record</strong></li>
-                  <li>Selecione o tipo <strong>{isSubdomain ? 'CNAME' : 'A'}</strong></li>
+                  <li>Selecione o tipo <strong>CNAME</strong></li>
                   <li>Preencha o campo Name com <code className="bg-muted px-1 rounded font-mono text-xs">{isSubdomain ? domain.split('.')[0] || 'blog' : '@'}</code></li>
-                  <li>Preencha o campo Value com <code className="bg-muted px-1 rounded font-mono text-xs">{isSubdomain ? 'cname.lovable.app' : '185.158.133.1'}</code></li>
+                  <li>Preencha o campo Value com <code className="bg-muted px-1 rounded font-mono text-xs">proxy.semarketize.com</code></li>
                   <li>Guarde as alterações</li>
                 </ol>
               </AccordionContent>
@@ -363,10 +361,10 @@ export default function DomainSettings() {
                 <ol className="text-sm text-muted-foreground space-y-1.5 list-decimal list-inside">
                   <li>Aceda ao dashboard do Cloudflare e selecione o seu domínio</li>
                   <li>Vá a <strong>DNS → Records → Add Record</strong></li>
-                  <li>Selecione o tipo <strong>{isSubdomain ? 'CNAME' : 'A'}</strong></li>
+                  <li>Selecione o tipo <strong>CNAME</strong></li>
                   <li>No campo Name, insira <code className="bg-muted px-1 rounded font-mono text-xs">{isSubdomain ? domain.split('.')[0] || 'blog' : '@'}</code></li>
-                  <li>No campo {isSubdomain ? 'Target' : 'IPv4 address'}, insira <code className="bg-muted px-1 rounded font-mono text-xs">{isSubdomain ? 'cname.lovable.app' : '185.158.133.1'}</code></li>
-                   <li>Recomendamos desativar o proxy (nuvem cinza — <strong>DNS only</strong>) para evitar conflitos</li>
+                  <li>No campo Target, insira <code className="bg-muted px-1 rounded font-mono text-xs">proxy.semarketize.com</code></li>
+                  <li>Pode manter o proxy ativo (nuvem laranja) — o SSL será gerido pelo Cloudflare</li>
                 </ol>
               </AccordionContent>
             </AccordionItem>
@@ -376,9 +374,9 @@ export default function DomainSettings() {
                 <ol className="text-sm text-muted-foreground space-y-1.5 list-decimal list-inside">
                   <li>Aceda a <strong>Domain List → Manage → Advanced DNS</strong></li>
                   <li>Clique em <strong>Add New Record</strong></li>
-                  <li>Selecione <strong>{isSubdomain ? 'CNAME Record' : 'A Record'}</strong></li>
+                  <li>Selecione <strong>CNAME Record</strong></li>
                   <li>Host: <code className="bg-muted px-1 rounded font-mono text-xs">{isSubdomain ? domain.split('.')[0] || 'blog' : '@'}</code></li>
-                  <li>Value: <code className="bg-muted px-1 rounded font-mono text-xs">{isSubdomain ? 'cname.lovable.app' : '185.158.133.1'}</code></li>
+                  <li>Value: <code className="bg-muted px-1 rounded font-mono text-xs">proxy.semarketize.com</code></li>
                   <li>Guarde o registo</li>
                 </ol>
               </AccordionContent>
@@ -387,7 +385,7 @@ export default function DomainSettings() {
               <AccordionTrigger className="text-sm">Outro registrador</AccordionTrigger>
               <AccordionContent>
                 <div className="text-sm text-muted-foreground space-y-2">
-                  <p>No painel DNS do seu registrador, crie {isSubdomain ? 'um registo CNAME' : 'registos A'} com os valores indicados na tabela acima.</p>
+                  <p>No painel DNS do seu registrador, crie um registo CNAME apontando para <code className="bg-muted px-1 rounded font-mono text-xs">proxy.semarketize.com</code>.</p>
                   <p>Se tiver dúvidas, consulte a documentação do seu registrador ou contacte o suporte deles.</p>
                 </div>
               </AccordionContent>
