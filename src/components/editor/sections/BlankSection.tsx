@@ -183,8 +183,16 @@ function MobileStyleTag({ elementId, elStyle }: { elementId: string; elStyle?: E
   const rules: string[] = [];
   if (elStyle.mobileFontSize) rules.push(`font-size: ${elStyle.mobileFontSize}px !important`);
   if (elStyle.mobileWidth) rules.push(`width: ${elStyle.mobileWidth} !important`);
-  if (rules.length === 0) return null;
-  return <style>{`@media (max-width: 767px) { [data-el-id="${elementId}"] { ${rules.join('; ')} } }`}</style>;
+  // Hover styles
+  const hoverRules: string[] = [];
+  if (elStyle.hoverBgColor) hoverRules.push(`background-color: ${elStyle.hoverBgColor} !important`);
+  if (elStyle.hoverScale && elStyle.hoverScale !== 1) hoverRules.push(`transform: scale(${elStyle.hoverScale}) !important`);
+  const hoverCss = hoverRules.length > 0
+    ? `[data-el-id="${elementId}"]:hover { ${hoverRules.join('; ')} }`
+    : '';
+  if (rules.length === 0 && !hoverCss) return null;
+  const mediaCss = rules.length > 0 ? `@media (max-width: 767px) { [data-el-id="${elementId}"] { ${rules.join('; ')} } }` : '';
+  return <style>{`${mediaCss} ${hoverCss}`}</style>;
 }
 
 export function RenderElement({ element, onUpdate, isEditing, isSelected, onSelect }: {
