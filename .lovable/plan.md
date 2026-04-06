@@ -1,31 +1,39 @@
 
 
-# Corrigir mensagem de "dns_ok" e lógica de reachability para Cloudflare proxy
+# Escolher página da raiz do domínio personalizado
 
-## Problema
+## O que vamos fazer
 
-O domínio `teste.semarketize.com` tem DNS configurado corretamente (`configured: true`), mas o `checkReachable` falha porque o Worker no Cloudflare ainda retorna erro (522). Resultado: status fica em `dns_ok` e o toast diz "Verifique se o proxy do Cloudflare está desativado" — mensagem incorreta, pois o proxy **deve** estar ativo.
+Adicionar um seletor de página (Select/dropdown) na tabela de domínios guardados para que o utilizador escolha qual página publicada aparece na raiz (`seudominio.com/`). A coluna `page_id` já existe na tabela `custom_domains`.
 
-## Alteracoes
+## Alterações
 
-### `src/hooks/useDomains.ts`
+### 1. `src/components/settings/DomainSettings.tsx`
 
-1. Atualizar a mensagem do toast para `dns_ok` (linha 119) — remover referencia ao proxy desativado, substituir por mensagem adequada:
-   - "DNS configurado corretamente! O dominio pode demorar alguns minutos a ficar totalmente acessivel."
+- Importar `usePages` e o componente `Select`
+- Na tabela de domínios guardados, adicionar uma nova coluna "Página raiz" entre "Estado" e "Ações"
+- Cada linha mostra um `<Select>` com as páginas publicadas do utilizador como opções, mais uma opção vazia "Nenhuma selecionada"
+- Ao mudar, chamar uma nova mutation `useUpdateDomainPage` para atualizar o `page_id`
+- Atualizar o info banner para refletir que o utilizador pode escolher a página da raiz
 
-2. Para dominios com Cloudflare proxy (record_type `subdomain`), considerar `dns_ok` como suficiente e marcar como `active` quando o DNS esta configurado, pois a reachability depende do Worker estar corretamente deployado (fora do controlo desta app).
+### 2. `src/hooks/useDomains.ts`
 
-### `src/components/settings/DomainSettings.tsx`
+- Adicionar nova mutation `useUpdateDomainPage` que faz `update({ page_id })` na tabela `custom_domains` por `id`
+- Invalida o query cache `custom-domains` no `onSuccess`
 
-3. Atualizar a mensagem amarela do estado `dns_ok` (linha ~170) — substituir "Certifique-se de que o proxy está configurado corretamente" por "O DNS está correto. O domínio pode demorar alguns minutos a ficar acessível."
+### 3. `supabase/functions/serve-page/index.ts`
 
-### `supabase/functions/verify-dns/index.ts`
+- Na consulta do domínio (linha ~247), incluir `page_id` no select: `.select('user_id, status, page_id')`
+- No bloco da raiz (linha ~266), se `domainRecord.page_id` existir:
+  - Buscar essa página específica por ID em vez de buscar a primeira publicada
+  - Se a página não existir ou não estiver publicada, mostrar página de erro "Página raiz não encontrada ou não publicada"
+- Se `page_id` for null, manter o comportamento atual (primeira publicada) -- ATUALIZAÇÃO: como o utilizador escolheu "Mostrar erro", quando `page_id` for null, mostrar erro a dizer "Nenhuma página foi selecionada como página inicial deste domínio"
 
-4. Para dominios Cloudflare-proxied (quando temos A records proxied), tratar como `active` em vez de `dns_ok`, pois a reachability check falha por causa do Worker e nao por problema de DNS.
+### 4. Redeploy da edge function `serve-page`
 
-## Resumo tecnico
+## Resumo técnico
 
-- Linha 119 de `useDomains.ts`: mudar toast text
-- Linha ~148 de `verify-dns/index.ts`: quando records sao `A (proxied)` e DNS configured, marcar status como `active` 
-- Linha ~170 de `DomainSettings.tsx`: mudar texto do aviso amarelo
+- Sem migrações necessárias (coluna `page_id` já existe)
+- 3 ficheiros a alterar: `DomainSettings.tsx`, `useDomains.ts`, `serve-page/index.ts`
+- O Select filtra apenas páginas com `status === 'published'`
 
