@@ -1,54 +1,80 @@
 
-Diagnóstico provável
 
-- O erro 522 significa: o DNS resolve e a Cloudflare atende o pedido, mas a Cloudflare não consegue obter resposta do servidor de origem a tempo.
-- Isso indica que o problema mais provável não está na “página raiz” nem na publicação da página. Se o pedido estivesse a chegar ao `serve-page`, a app devolveria HTML (página publicada ou erro branded), não um 522 da Cloudflare.
-- O motivo de o painel dizer que “está tudo ok” é um falso positivo na verificação atual: em `supabase/functions/verify-dns/index.ts`, subdomínios proxied pela Cloudflare são marcados como `active` só porque o DNS resolve via proxy, mesmo quando `reachable = false`.
-- O log disponível do `serve-page` não mostra tráfego real a entrar; isso reforça que o pedido pode estar a falhar antes de chegar à função que serve as páginas.
+# Causa raiz do erro 522 e plano de correção
 
-O que pode estar a acontecer
+## Diagnóstico definitivo
 
-1. O `teste.semarketize.com` está a resolver para a Cloudflare corretamente, mas o origin por trás de `proxy.semarketize.com` não está a responder.
-2. O proxy/worker externo responsável por encaminhar o domínio para `serve-page` pode estar indisponível, mal configurado, ou a exceder timeout.
-3. Pode haver um problema de forwarding do `hostname/path` no proxy externo, mas o 522 sugere principalmente falha de conexão/timeout upstream.
-4. A app está a confundir “DNS correto” com “site funcional”.
+Os logs da edge function `serve-page` revelam o problema:
 
-Plano de correção
+```text
+hostname=proxy-semarketize.oficialsocialads.workers.dev path=/
+```
 
-1. Corrigir a lógica de verificação em `supabase/functions/verify-dns/index.ts`
-- Deixar de marcar automaticamente domínios Cloudflare-proxied como `active` quando `reachable` for falso.
-- Criar um estado específico, por exemplo `origin_unreachable` ou `proxy_error`, para casos em que:
-  - o DNS está correto
-  - mas o pedido HTTP falha ou devolve erro 522/523/524
+O Cloudflare Worker está a enviar **o seu próprio hostname** (`proxy-semarketize.oficialsocialads.workers.dev`) em vez do hostname original do visitante (`teste.semarketize.com`). Isto acontece porque o código do Worker usa `url.hostname` que, quando o acesso é via workers.dev ou CNAME sem route configurado, retorna o hostname do Worker e não o do domínio personalizado.
 
-2. Atualizar a UI em `src/hooks/useDomains.ts` e `src/components/settings/DomainSettings.tsx`
-- Mostrar badge/mensagem clara como:
-  - “DNS correto, mas a origem/proxy não está a responder”
-- Remover a sensação de que o domínio está totalmente ativo quando ainda existe 522.
+Como resultado, `serve-page` procura `proxy-semarketize.oficialsocialads.workers.dev` na tabela `custom_domains`, não encontra, e devolve 404. A verificação DNS marca como "origin unreachable" ou "active" por causa do 404/522 upstream.
 
-3. Melhorar o diagnóstico em `supabase/functions/serve-page/index.ts`
-- Adicionar logs mínimos de entrada (`hostname`, `path`) e um header de resposta identificável.
-- Isso permite distinguir:
-  - “o pedido chegou à função”
-  - vs “o pedido nunca chegou e morreu no proxy/origin”
+## Correção necessária no Cloudflare Worker
 
-4. Validar a arquitetura externa do proxy
-- Rever o componente externo que responde por `proxy.semarketize.com` e encaminha para a função.
-- Sem esse layer funcional, qualquer domínio customizado continuará a dar 522 mesmo com DNS correto e páginas publicadas.
+O Worker precisa usar o header `Host` da request original (que contém `teste.semarketize.com`) em vez de `url.hostname`:
 
-5. Corrigir uma inconsistência secundária
-- Em `src/components/settings/DomainSettings.tsx`, domínios raiz estão a ser instruídos a usar `CNAME`.
-- Em `src/hooks/useDomains.ts`, a verificação de domínios raiz ainda usa tipo `A`.
-- Isso não parece ser a causa do `teste.semarketize.com` (subdomínio), mas deve ser alinhado para evitar problemas futuros.
+```javascript
+export default {
+  async fetch(request, env, ctx) {
+    const url = new URL(request.url);
+    // Usar o Host header original, que preserva o domínio do visitante
+    const originalHost = request.headers.get('Host') || url.hostname;
+    
+    const cacheKey = new Request(url.toString(), request);
+    const cache = caches.default;
+    
+    let response = await cache.match(cacheKey);
+    if (response) return response;
+    
+    const edgeFnUrl = `https://flsmuaimzweevjdxdapp.supabase.co/functions/v1/serve-page?hostname=${encodeURIComponent(originalHost)}&path=${encodeURIComponent(url.pathname)}`;
+    const origin = await fetch(edgeFnUrl);
+    const html = await origin.text();
+    
+    response = new Response(html, {
+      status: origin.status,
+      headers: {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': origin.status === 200
+          ? 'public, max-age=300, s-maxage=600'
+          : 'no-cache',
+      },
+    });
+    
+    if (origin.status === 200) {
+      ctx.waitUntil(cache.put(cacheKey, response.clone()));
+    }
+    return response;
+  },
+};
+```
 
-Resumo técnico
+## Passo adicional: Route no Cloudflare
 
-- Falso positivo atual: `verify-dns` considera “proxied = active” mesmo com `reachable: false`
-- Evidência de que não é a página: `serve-page` já tem lógica para devolver páginas e erros branded; 522 acontece antes disso
-- Causa mais provável: timeout no origin/proxy externo atrás de `proxy.semarketize.com`, fora da lógica de renderização da página
+Para que `request.headers.get('Host')` contenha `teste.semarketize.com`, o domínio `teste.semarketize.com` precisa de estar configurado como **Custom Domain** ou **Route** no Cloudflare Workers, não apenas como CNAME para o `*.workers.dev`. Caso contrário, o Cloudflare resolve o CNAME e o Host header pode já chegar como o workers.dev.
 
-Resultado esperado após a correção
+Opções:
+1. No Cloudflare Dashboard → Workers → o worker → Settings → Custom Domains → adicionar `teste.semarketize.com`
+2. Ou criar um Route `teste.semarketize.com/*` apontando para o Worker
 
-- O painel deixa de mostrar “Ativo” quando o domínio ainda devolve 522
-- O estado passa a refletir a realidade: “DNS OK, mas origin/proxy indisponível”
-- Fica muito mais claro se o problema está na app ou na infraestrutura de proxy externa
+## Alterações no código do projeto (opcionais mas recomendadas)
+
+Nenhuma alteração é estritamente necessária nos ficheiros do projeto — o problema é 100% no Cloudflare Worker externo. Mas podemos melhorar a mensagem de diagnóstico:
+
+### `src/components/settings/DomainSettings.tsx`
+- Na linha do status `origin_unreachable`, adicionar uma nota mais específica: "O pedido chega ao proxy mas o hostname enviado pode estar incorreto. Verifique a configuração do Worker no Cloudflare."
+
+## Resumo
+
+| Componente | Estado | Ação |
+|---|---|---|
+| DNS (`teste.semarketize.com`) | OK | Nenhuma |
+| Cloudflare Worker | Bug: envia hostname errado | Corrigir `url.hostname` → `request.headers.get('Host')` |
+| Route/Custom Domain no CF | Possivelmente em falta | Adicionar route para `teste.semarketize.com/*` |
+| `serve-page` edge function | OK | Nenhuma |
+| `verify-dns` edge function | OK | Nenhuma |
+
