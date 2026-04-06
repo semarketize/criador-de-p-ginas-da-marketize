@@ -123,7 +123,7 @@ function NavbarPreview({ variant }: { variant: string }) {
 }
 
 function HeroPreview({ variant }: { variant: string }) {
-  if (variant === 'split') {
+  if (variant === 'split' || variant === 'hero-video') {
     return (
       <div className="w-full h-full flex items-center p-2 gap-2">
         <div className="flex-1 space-y-1">
@@ -131,7 +131,26 @@ function HeroPreview({ variant }: { variant: string }) {
           <MiniBlock className="w-3/4 h-1" />
           <MiniBtn className="w-6 h-2 mt-1" accent />
         </div>
-        <div className="w-8 h-10 rounded bg-muted-foreground/15" />
+        <div className={`w-8 h-10 rounded ${variant === 'hero-video' ? 'bg-primary/15 flex items-center justify-center' : 'bg-muted-foreground/15'}`}>
+          {variant === 'hero-video' && <div className="w-0 h-0 border-l-[4px] border-l-primary/40 border-y-[3px] border-y-transparent ml-0.5" />}
+        </div>
+      </div>
+    );
+  }
+  if (variant === 'hero-stats') {
+    return (
+      <div className="w-full h-full flex flex-col items-center justify-center p-2">
+        <MiniBlock className="w-3/4 h-2" />
+        <MiniBlock className="w-1/2 h-1 mt-1" />
+        <MiniBtn className="w-6 h-2 mt-1" accent />
+        <div className="flex gap-2 mt-1.5 w-full justify-center border-t border-border/30 pt-1">
+          {[0, 1, 2].map(i => (
+            <div key={i} className="text-center">
+              <MiniBlock className="w-4 h-1.5 bg-primary/30" />
+              <MiniBlock className="w-5 h-0.5 mt-0.5" />
+            </div>
+          ))}
+        </div>
       </div>
     );
   }
@@ -154,6 +173,22 @@ function HeroPreview({ variant }: { variant: string }) {
 }
 
 function FeaturesPreview({ variant }: { variant: string }) {
+  if (variant === 'alternating') {
+    return (
+      <div className="w-full h-full p-2 space-y-1">
+        <MiniBlock className="w-1/2 h-1.5 mx-auto" />
+        {[0, 1].map(i => (
+          <div key={i} className={`flex items-center gap-1 ${i % 2 !== 0 ? 'flex-row-reverse' : ''}`}>
+            <div className="w-4 h-4 rounded bg-primary/20 shrink-0" />
+            <div className="flex-1 space-y-0.5">
+              <MiniBlock className="w-3/4 h-1" />
+              <MiniBlock className="w-full h-0.5" />
+            </div>
+          </div>
+        ))}
+      </div>
+    );
+  }
   if (variant === 'list' || variant === 'icon-left') {
     return (
       <div className="w-full h-full p-2 space-y-1">
@@ -190,6 +225,18 @@ function CtaPreview({ variant }: { variant: string }) {
       <MiniBtn className="w-8 h-2 mt-1.5" accent />
     </>
   );
+  if (variant === 'split-image') {
+    return (
+      <div className="w-full h-full flex items-center p-2 gap-1.5">
+        <div className="flex-1 bg-primary/15 rounded p-1.5 flex flex-col">
+          <MiniBlock className="w-3/4 h-1.5 bg-background/40" />
+          <MiniBlock className="w-1/2 h-1 mt-0.5 bg-background/30" />
+          <MiniBtn className="w-6 h-1.5 mt-1" />
+        </div>
+        <div className="w-8 h-12 rounded bg-muted-foreground/15" />
+      </div>
+    );
+  }
   if (variant === 'card' || variant === 'floating') {
     return (
       <div className="w-full h-full flex items-center justify-center p-2">
@@ -227,6 +274,34 @@ function TestimonialsPreview({ variant }: { variant: string }) {
         <div className="text-[8px] text-muted-foreground/60 leading-none">"</div>
         <MiniBlock className="w-3/4 h-1.5" />
         <MiniBlock className="w-1/3 h-1 mt-1" />
+      </div>
+    );
+  }
+  if (variant === 'minimal') {
+    return (
+      <div className="w-full h-full p-2 space-y-1">
+        <MiniBlock className="w-1/2 h-1.5 mx-auto" />
+        {[0, 1].map(i => (
+          <div key={i} className="border-l-2 border-primary/30 pl-1.5 space-y-0.5">
+            <MiniBlock className="w-full h-1" />
+            <MiniBlock className="w-1/2 h-0.5" />
+          </div>
+        ))}
+      </div>
+    );
+  }
+  if (variant === 'carousel') {
+    return (
+      <div className="w-full h-full p-2 space-y-1">
+        <MiniBlock className="w-1/2 h-1.5 mx-auto" />
+        <div className="flex gap-1 overflow-hidden">
+          {[0, 1, 2].map(i => (
+            <div key={i} className="flex-shrink-0 w-2/3 border border-border/40 rounded p-1 space-y-0.5">
+              <MiniBlock className="w-full h-1" />
+              <MiniBlock className="w-2/3 h-0.5" />
+            </div>
+          ))}
+        </div>
       </div>
     );
   }
