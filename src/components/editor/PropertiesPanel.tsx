@@ -62,7 +62,11 @@ export function PropertiesPanel({ section, onUpdateContent, onUpdateStyle, onClo
   const [aiPrompt, setAiPrompt] = useState('');
   const [showPrompt, setShowPrompt] = useState(false);
 
-  const canImprove = !isBlank && section.type !== 'blank';
+  const isBlank = section.type === 'blank';
+  const blankContent = isBlank ? (section.content as BlankContent) : null;
+  const selectedElement = blankContent?.elements.find((el) => el.id === selectedElementId);
+
+  const canImprove = !isBlank;
 
   const handleImproveWithAI = async () => {
     setIsImproving(true);
