@@ -6,7 +6,7 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
-const SYSTEM_PROMPT = `You are a professional copywriter specializing in landing pages for small and medium businesses.
+const TEXT_ONLY_PROMPT = `You are a professional copywriter specializing in landing pages for small and medium businesses.
 You will receive the current content of a landing page section as JSON. Your job is to rewrite and improve the text content to make it more compelling, professional, and conversion-focused.
 
 Rules:
@@ -16,7 +16,24 @@ Rules:
 - Make the copy more persuasive, specific, and engaging.
 - Use power words and emotional triggers where appropriate.
 - Keep it concise — don't make texts significantly longer.
+- Return a JSON object with a "content" key containing the improved content.
 - Return ONLY valid JSON, no markdown, no explanation.`;
+
+const FULL_PROMPT = `You are a professional web designer and copywriter specializing in landing pages for small and medium businesses.
+You will receive the current content and style of a landing page section as JSON, along with a user instruction.
+Your job is to apply the user's requested changes — which may include text improvements, color changes, style modifications, or any combination.
+
+Rules:
+- Write ALL copy in Portuguese (Portugal).
+- Follow the user's instruction precisely.
+- For text changes: make copy more persuasive and engaging.
+- For style changes: apply the requested colors, fonts, sizes, etc.
+- Content changes go in the "content" key (same structure as input).
+- Style changes go in the "style" key (CSS-like properties: backgroundColor, textColor, padding, margin, borderRadius, shadow, etc.).
+- Only include "content" if content was changed. Only include "style" if style was changed.
+- Do NOT change structural fields like "type", "variant", "icon" names, "link", "url", "src", "avatarUrl", etc. unless the user explicitly asks.
+- Color values should be valid CSS (hex, rgb, hsl).
+- Return ONLY valid JSON with "content" and/or "style" keys, no markdown, no explanation.`;
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -24,7 +41,7 @@ serve(async (req) => {
   }
 
   try {
-    const { sectionType, content } = await req.json();
+    const { sectionType, content, style, prompt } = await req.json();
     if (!sectionType || !content) {
       return new Response(JSON.stringify({ error: "sectionType and content are required" }), {
         status: 400,
@@ -35,6 +52,26 @@ serve(async (req) => {
     const LOVABLE_API_KEY = Deno.env.get("LOVABLE_API_KEY");
     if (!LOVABLE_API_KEY) {
       throw new Error("LOVABLE_API_KEY is not configured");
+    }
+
+    const hasPrompt = prompt && prompt.trim().length > 0;
+    const systemPrompt = hasPrompt ? FULL_PROMPT : TEXT_ONLY_PROMPT;
+
+    let userMessage: string;
+    if (hasPrompt) {
+      userMessage = `Section type: "${sectionType}"
+
+User instruction: "${prompt}"
+
+Current content:
+${JSON.stringify(content, null, 2)}
+
+Current style:
+${JSON.stringify(style || {}, null, 2)}
+
+Apply the user's instruction and return the result as JSON with "content" and/or "style" keys.`;
+    } else {
+      userMessage = `Improve the text content of this "${sectionType}" section. Return a JSON object with a "content" key containing the improved content:\n\n${JSON.stringify(content, null, 2)}`;
     }
 
     const response = await fetch(
@@ -48,11 +85,8 @@ serve(async (req) => {
         body: JSON.stringify({
           model: "google/gemini-3-flash-preview",
           messages: [
-            { role: "system", content: SYSTEM_PROMPT },
-            {
-              role: "user",
-              content: `Improve the text content of this "${sectionType}" section. Return the improved content JSON:\n\n${JSON.stringify(content, null, 2)}`,
-            },
+            { role: "system", content: systemPrompt },
+            { role: "user", content: userMessage },
           ],
         }),
       }

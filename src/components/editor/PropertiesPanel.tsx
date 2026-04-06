@@ -59,10 +59,8 @@ const ELEMENT_TYPES = [
 
 export function PropertiesPanel({ section, onUpdateContent, onUpdateStyle, onClose, selectedElementId, onSelectElement, onAddElement }: Props) {
   const [isImproving, setIsImproving] = useState(false);
-
-  const isBlank = section.type === 'blank';
-  const blankContent = isBlank ? (section.content as BlankContent) : null;
-  const selectedElement = blankContent?.elements.find((el) => el.id === selectedElementId);
+  const [aiPrompt, setAiPrompt] = useState('');
+  const [showPrompt, setShowPrompt] = useState(false);
 
   const canImprove = !isBlank && section.type !== 'blank';
 
@@ -70,13 +68,30 @@ export function PropertiesPanel({ section, onUpdateContent, onUpdateStyle, onClo
     setIsImproving(true);
     try {
       const { data, error } = await supabase.functions.invoke('improve-section', {
-        body: { sectionType: section.type, content: section.content },
+        body: {
+          sectionType: section.type,
+          content: section.content,
+          style: section.style,
+          ...(aiPrompt.trim() ? { prompt: aiPrompt.trim() } : {}),
+        },
       });
 
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
 
-      onUpdateContent(data);
+      // Apply content and style separately
+      if (data.content) {
+        onUpdateContent(data.content);
+      } else if (!data.style) {
+        // Legacy: response is the content directly
+        onUpdateContent(data);
+      }
+      if (data.style) {
+        onUpdateStyle({ ...(section.style || {}), ...data.style });
+      }
+
+      setAiPrompt('');
+      setShowPrompt(false);
       toast.success('Secção melhorada com IA!');
     } catch (e: any) {
       console.error('AI improve error:', e);
