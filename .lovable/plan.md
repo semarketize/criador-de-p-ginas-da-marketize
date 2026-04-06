@@ -1,36 +1,22 @@
 
 
-# Integração com Pixel do Facebook e Google Analytics
-
-## Resumo
-
-Adicionar campos no editor para o utilizador colar os IDs de tracking (Facebook Pixel e Google Analytics/GTM). Os scripts são injetados automaticamente nas páginas publicadas e no HTML exportado.
+# Adicionar suporte a Google Tag Manager (GTM)
 
 ## Alterações
 
-### 1. Tipo `PageSeo` → adicionar campos de tracking
-**Ficheiro:** `src/types/editor.ts`
-- Adicionar `facebookPixelId?: string` e `googleAnalyticsId?: string` à interface `PageSeo`
+### 1. `src/types/editor.ts` — Adicionar campo `gtmId`
+- Adicionar `gtmId?: string` à interface `PageSeo`
 
-### 2. UI no painel SEO
-**Ficheiro:** `src/components/editor/SeoSettings.tsx`
-- Adicionar separador "Tracking & Analytics"
-- Campo de input para Facebook Pixel ID (placeholder: "123456789012345")
-- Campo de input para Google Analytics ID (placeholder: "G-XXXXXXXXXX")
-- Textos de ajuda explicativos
+### 2. `src/components/editor/SeoSettings.tsx` — Campo de input GTM
+- Adicionar input para "Google Tag Manager ID" com placeholder "GTM-XXXXXXX" entre o GA e o final do formulário
+- Usar a mesma função `sanitizeTrackingId` existente
 
-### 3. Injeção na página pública
-**Ficheiro:** `src/pages/PublicPage.tsx`
-- No `useEffect` existente, injetar scripts do FB Pixel e GA no `<head>` quando os IDs estiverem definidos
-- Limpar scripts ao desmontar o componente
+### 3. `src/pages/PublicPage.tsx` — Injeção dinâmica do GTM
+- No `useEffect` existente de tracking, adicionar injeção do script GTM no `<head>` e do `<noscript>` iframe no `<body>` quando `gtmId` estiver definido
+- Limpar ao desmontar
 
-### 4. Injeção no HTML exportado
-**Ficheiro:** `src/lib/exportHtml.ts`
-- Dentro do `<head>` do HTML gerado, incluir os scripts de FB Pixel e GA baseado nos campos `seo`
-- FB Pixel: script `fbq('init', ID)` + noscript no `<body>`
-- GA: script `gtag.js` com `gtag('config', ID)`
-
-## Segurança
-- Validar que os IDs contêm apenas caracteres alfanuméricos e hífens (prevenir injeção de scripts maliciosos)
-- Usar sanitização antes de inserir no DOM
+### 4. `src/lib/exportHtml.ts` — GTM no HTML exportado
+- Adicionar script GTM no `<head>` (antes do `</head>`)
+- Adicionar `<noscript><iframe>` do GTM no início do `<body>`
+- Mesma validação de segurança (`safeId` regex) já usada para FB Pixel e GA
 
