@@ -15,6 +15,7 @@ interface Props {
   onViewModeChange: (mode: 'desktop' | 'mobile') => void;
   onSave: () => void;
   onPublish: () => void;
+  onUnpublish?: () => void;
   onExport: () => void;
   onPreview?: () => void;
   isSaving: boolean;
@@ -29,7 +30,7 @@ interface Props {
 }
 
 export function EditorToolbar({
-  title, onTitleChange, viewMode, onViewModeChange, onSave, onPublish, onExport, onPreview,
+  title, onTitleChange, viewMode, onViewModeChange, onSave, onPublish, onUnpublish, onExport, onPreview,
   isSaving, isPublished, theme, onThemeChange, autoSaveStatus = 'saved',
   onUndo, onRedo, canUndo, canRedo,
 }: Props) {
@@ -123,6 +124,13 @@ export function EditorToolbar({
         <Button variant="outline" size="sm" onClick={onPreview} className="h-8 gap-1.5 text-xs" style={{ borderRadius: 'var(--pf-radius-ui)' }}>
           <ExternalLink className="h-3.5 w-3.5" />
           Preview
+        </Button>
+      )}
+
+      {isPublished && onUnpublish && (
+        <Button variant="outline" size="sm" onClick={onUnpublish} className="h-8 gap-1.5 text-xs" style={{ borderRadius: 'var(--pf-radius-ui)' }}>
+          <CloudOff className="h-3.5 w-3.5" />
+          Despublicar
         </Button>
       )}
 

@@ -104,6 +104,14 @@ export default function Editor() {
     toast.success('Página publicada!');
   }, [id, title, sections, theme, updatePage]);
 
+  const handleUnpublish = useCallback(async () => {
+    if (!id) return;
+    await updatePage.mutateAsync({ id, status: 'draft' });
+    setHasUnsavedChanges(false);
+    setAutoSaveStatus('saved');
+    toast.success('Página despublicada.');
+  }, [id, updatePage]);
+
   const handleUpdateSection = useCallback((sectionId: string, content: SectionContent) => {
     setSections((prev) => prev.map((s) => (s.id === sectionId ? { ...s, content } : s)));
   }, [setSections]);
@@ -179,6 +187,7 @@ export default function Editor() {
         onViewModeChange={setViewMode}
         onSave={handleSave}
         onPublish={handlePublish}
+        onUnpublish={page.status === 'published' ? handleUnpublish : undefined}
         onExport={() => downloadHtml(title, sections, theme)}
         onPreview={page.slug ? () => window.open(`/p/${page.slug}`, '_blank') : undefined}
         isSaving={updatePage.isPending}
