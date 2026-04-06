@@ -1,10 +1,12 @@
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { ArrowLeft, Monitor, Smartphone, Save, Globe, Loader2, Download, Check, CloudOff, Undo2, Redo2 } from 'lucide-react';
+import { ArrowLeft, Monitor, Smartphone, Save, Globe, Loader2, Download, Check, CloudOff, Undo2, Redo2, ExternalLink, Search } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import { ThemeSelector } from './ThemeSelector';
-import { PageTheme } from '@/types/editor';
+import { SeoSettings } from './SeoSettings';
+import { PageTheme, PageSeo } from '@/types/editor';
 import { Tooltip, TooltipContent, TooltipTrigger } from '@/components/ui/tooltip';
+import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 
 interface Props {
   title: string;
@@ -14,6 +16,7 @@ interface Props {
   onSave: () => void;
   onPublish: () => void;
   onExport: () => void;
+  onPreview?: () => void;
   isSaving: boolean;
   isPublished: boolean;
   theme: PageTheme;
@@ -26,7 +29,7 @@ interface Props {
 }
 
 export function EditorToolbar({
-  title, onTitleChange, viewMode, onViewModeChange, onSave, onPublish, onExport,
+  title, onTitleChange, viewMode, onViewModeChange, onSave, onPublish, onExport, onPreview,
   isSaving, isPublished, theme, onThemeChange, autoSaveStatus = 'saved',
   onUndo, onRedo, canUndo, canRedo,
 }: Props) {
@@ -88,6 +91,22 @@ export function EditorToolbar({
 
       <ThemeSelector theme={theme} onChange={onThemeChange} />
 
+      {/* SEO Settings */}
+      <Popover>
+        <PopoverTrigger asChild>
+          <Button variant="ghost" size="icon" className="h-8 w-8">
+            <Search className="h-3.5 w-3.5" />
+          </Button>
+        </PopoverTrigger>
+        <PopoverContent align="end" className="w-80">
+          <p className="text-sm font-semibold mb-3">SEO e Partilha</p>
+          <SeoSettings
+            seo={theme.seo || {}}
+            onChange={(seo) => onThemeChange({ ...theme, seo })}
+          />
+        </PopoverContent>
+      </Popover>
+
       <div className="h-5 w-px bg-border mx-1" />
 
       <Button variant="outline" size="sm" onClick={onSave} disabled={isSaving} className="h-8 gap-1.5 text-xs" style={{ borderRadius: 'var(--pf-radius-ui)' }}>
@@ -99,6 +118,13 @@ export function EditorToolbar({
         <Download className="h-3.5 w-3.5" />
         Exportar
       </Button>
+
+      {onPreview && (
+        <Button variant="outline" size="sm" onClick={onPreview} className="h-8 gap-1.5 text-xs" style={{ borderRadius: 'var(--pf-radius-ui)' }}>
+          <ExternalLink className="h-3.5 w-3.5" />
+          Preview
+        </Button>
+      )}
 
       <Button size="sm" onClick={onPublish} className="h-8 gap-1.5 text-xs" style={{ borderRadius: 'var(--pf-radius-ui)' }}>
         <Globe className="h-3.5 w-3.5" />

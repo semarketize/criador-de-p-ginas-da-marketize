@@ -1,4 +1,4 @@
-import { Section, PageTheme, HeroContent, FeaturesContent, CtaContent, TestimonialsContent, FaqContent, FooterContent, PricingContent, ContactContent, StatsContent, LogoBarContent } from '@/types/editor';
+import { Section, PageTheme, NavbarContent, HeroContent, FeaturesContent, CtaContent, TestimonialsContent, FaqContent, FooterContent, PricingContent, ContactContent, StatsContent, LogoBarContent } from '@/types/editor';
 
 interface ThemeVars {
   primary: string;
@@ -35,6 +35,29 @@ const SVG_ICONS: Record<string, string> = {
   Globe: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>',
   CheckCircle: '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>',
 };
+
+function renderNavbar(c: NavbarContent, t: ThemeVars): string {
+  const links = c.links.map(l => `<a href="${esc(l.url)}" style="font-size:0.875rem;font-weight:500;color:rgba(0,0,0,0.6);text-decoration:none;">${esc(l.label)}</a>`).join('\n        ');
+  const logo = c.logoUrl
+    ? `<img src="${esc(c.logoUrl)}" alt="${esc(c.logo)}" style="height:2rem;width:auto;object-fit:contain;" />`
+    : '';
+  const cta = c.ctaText
+    ? `<a href="${esc(c.ctaLink || '#')}" style="display:inline-block;padding:0.5rem 1.25rem;background:${t.primary};color:${t.primaryFg};border-radius:0.375rem;text-decoration:none;font-size:0.875rem;font-weight:500;">${esc(c.ctaText)}</a>`
+    : '';
+
+  return `<nav style="padding:0.75rem 1.5rem;${c.sticky ? 'position:sticky;top:0;z-index:50;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,0.1);' : ''}">
+  <div style="max-width:72rem;margin:0 auto;display:flex;align-items:center;justify-content:space-between;">
+    <div style="display:flex;align-items:center;gap:0.75rem;">
+      ${logo}
+      <span style="font-family:${t.fontDisplay};font-weight:700;font-size:1.125rem;">${esc(c.logo)}</span>
+    </div>
+    <div style="display:flex;align-items:center;gap:1.5rem;">
+        ${links}
+        ${cta}
+    </div>
+  </div>
+</nav>`;
+}
 
 function renderHero(c: HeroContent, t: ThemeVars): string {
   const imageHtml = c.imageUrl
@@ -229,6 +252,7 @@ function renderSection(section: Section, t: ThemeVars): string {
 
   let html = '';
   switch (section.type) {
+    case 'navbar': html = renderNavbar(section.content as NavbarContent, t); break;
     case 'hero': html = renderHero(section.content as HeroContent, t); break;
     case 'features': html = renderFeatures(section.content as FeaturesContent, t); break;
     case 'cta': html = renderCta(section.content as CtaContent, t); break;
@@ -271,7 +295,11 @@ export function exportPageToHtml(title: string, sections: Section[], theme: Page
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${esc(title)}</title>
+  <title>${esc(theme.seo?.metaTitle || title)}</title>
+  ${theme.seo?.metaDescription ? `<meta name="description" content="${esc(theme.seo.metaDescription)}">` : ''}
+  ${theme.seo?.metaTitle ? `<meta property="og:title" content="${esc(theme.seo.metaTitle)}">` : ''}
+  ${theme.seo?.metaDescription ? `<meta property="og:description" content="${esc(theme.seo.metaDescription)}">` : ''}
+  ${theme.seo?.ogImage ? `<meta property="og:image" content="${esc(theme.seo.ogImage)}">` : ''}
   ${fontLinks.join('\n  ')}
   <style>
     *, *::before, *::after { box-sizing: border-box; }

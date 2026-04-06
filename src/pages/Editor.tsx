@@ -14,7 +14,7 @@ import { SECTION_LABELS, SectionType, createDefaultSection } from '@/types/edito
 import { nanoid } from 'nanoid';
 import { useHistory } from '@/hooks/useHistory';
 
-const SECTION_TYPES: SectionType[] = ['hero', 'features', 'cta', 'testimonials', 'faq', 'footer', 'pricing', 'contact', 'stats', 'logobar', 'blank'];
+const SECTION_TYPES: SectionType[] = ['navbar', 'hero', 'features', 'cta', 'testimonials', 'faq', 'footer', 'pricing', 'contact', 'stats', 'logobar', 'blank'];
 
 const AUTOSAVE_INTERVAL = 30000;
 
@@ -180,6 +180,7 @@ export default function Editor() {
         onSave={handleSave}
         onPublish={handlePublish}
         onExport={() => downloadHtml(title, sections, theme)}
+        onPreview={page.slug ? () => window.open(`/p/${page.slug}`, '_blank') : undefined}
         isSaving={updatePage.isPending}
         isPublished={page.status === 'published'}
         theme={theme}

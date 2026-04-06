@@ -1,4 +1,5 @@
 import { Section, SECTION_LABELS, SectionType, createDefaultSection } from '@/types/editor';
+import { SectionGallery } from './SectionGallery';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragEndEvent } from '@dnd-kit/core';
@@ -73,7 +74,7 @@ interface Props {
   onDuplicate: (id: string) => void;
 }
 
-const SECTION_TYPES: SectionType[] = ['hero', 'features', 'cta', 'testimonials', 'faq', 'footer', 'pricing', 'contact', 'stats', 'logobar', 'blank'];
+const SECTION_TYPES: SectionType[] = ['navbar', 'hero', 'features', 'cta', 'testimonials', 'faq', 'footer', 'pricing', 'contact', 'stats', 'logobar', 'blank'];
 
 export function EditorSidebar({ sections, activeId, onSelectSection, onReorder, onToggleVisibility, onDelete, onAdd, onDuplicate }: Props) {
   const [addOpen, setAddOpen] = useState(false);
@@ -106,16 +107,8 @@ export function EditorSidebar({ sections, activeId, onSelectSection, onReorder, 
               <Plus className="h-3.5 w-3.5" />
             </Button>
           </PopoverTrigger>
-          <PopoverContent align="start" className="w-48 p-1">
-            {SECTION_TYPES.map((type) => (
-              <button
-                key={type}
-                onClick={() => handleAdd(type)}
-                className="w-full text-left px-3 py-2 text-sm rounded-md hover:bg-muted transition-colors"
-              >
-                {SECTION_LABELS[type]}
-              </button>
-            ))}
+          <PopoverContent align="start" className="w-[320px] p-1">
+            <SectionGallery sectionTypes={SECTION_TYPES} onSelect={handleAdd} />
           </PopoverContent>
         </Popover>
       </div>

@@ -1,4 +1,5 @@
-import { Section, SectionContent, SectionStyle, HeroContent, FeaturesContent, CtaContent, TestimonialsContent, FaqContent, FooterContent, PricingContent, ContactContent, StatsContent, LogoBarContent, BlankContent } from '@/types/editor';
+import { Section, SectionContent, SectionStyle, NavbarContent, HeroContent, FeaturesContent, CtaContent, TestimonialsContent, FaqContent, FooterContent, PricingContent, ContactContent, StatsContent, LogoBarContent, BlankContent } from '@/types/editor';
+import { NavbarSection } from './sections/NavbarSection';
 import { HeroSection } from './sections/HeroSection';
 import { FeaturesSection } from './sections/FeaturesSection';
 import { CtaSection } from './sections/CtaSection';
@@ -70,6 +71,7 @@ export function SectionRenderer({ section, onUpdateContent, selectedElementId, o
 
   const renderSection = () => {
     switch (section.type) {
+      case 'navbar': return <NavbarSection content={section.content as NavbarContent} onUpdate={onUpdateContent as any} />;
       case 'hero': return <HeroSection content={section.content as HeroContent} onUpdate={onUpdateContent as any} />;
       case 'features': return <FeaturesSection content={section.content as FeaturesContent} onUpdate={onUpdateContent as any} />;
       case 'cta': return <CtaSection content={section.content as CtaContent} onUpdate={onUpdateContent as any} />;
