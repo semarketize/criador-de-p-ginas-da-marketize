@@ -243,10 +243,20 @@ export interface StatsContent {
   subtitleStyle?: TextStyle;
 }
 
-export interface LogoBarContent {
-  title: string;
-  logos: { name: string; imageUrl: string }[];
-  variant: 'scroll' | 'grid' | 'minimal';
+export interface NavbarLink {
+  label: string;
+  url: string;
+}
+
+export interface NavbarContent {
+  logo: string;
+  logoUrl?: string;
+  links: NavbarLink[];
+  ctaText?: string;
+  ctaLink?: string;
+  variant: 'simple' | 'centered' | 'minimal';
+  sticky?: boolean;
+  titleStyle?: TextStyle;
 }
 
 export interface BlankContent {
@@ -254,7 +264,14 @@ export interface BlankContent {
   minHeight?: number;
 }
 
+export interface PageSeo {
+  metaTitle?: string;
+  metaDescription?: string;
+  ogImage?: string;
+}
+
 export type SectionContent =
+  | NavbarContent
   | HeroContent
   | FeaturesContent
   | CtaContent
@@ -278,6 +295,7 @@ export interface Section {
 export interface PageTheme {
   palette: 'slate' | 'blue' | 'emerald' | 'violet' | 'rose';
   fonts: 'modern' | 'classic' | 'bold';
+  seo?: PageSeo;
 }
 
 export interface Page {
@@ -294,6 +312,7 @@ export interface Page {
 }
 
 export const SECTION_LABELS: Record<SectionType, string> = {
+  navbar: 'Navegação',
   hero: 'Hero',
   features: 'Funcionalidades',
   cta: 'Call to Action',
@@ -305,6 +324,21 @@ export const SECTION_LABELS: Record<SectionType, string> = {
   stats: 'Estatísticas',
   logobar: 'Logos',
   blank: 'Secção Livre',
+};
+
+export const SECTION_DESCRIPTIONS: Record<SectionType, string> = {
+  navbar: 'Menu de navegação com logo e links',
+  hero: 'Secção principal com título e chamada à ação',
+  features: 'Lista de funcionalidades ou vantagens',
+  cta: 'Chamada à ação com botão',
+  testimonials: 'Depoimentos de clientes',
+  faq: 'Perguntas e respostas frequentes',
+  footer: 'Rodapé com links e informações',
+  pricing: 'Tabela de preços e planos',
+  contact: 'Formulário de contacto',
+  stats: 'Números e estatísticas',
+  logobar: 'Barra de logotipos de parceiros',
+  blank: 'Secção em branco para design livre',
 };
 
 export const PALETTE_COLORS: Record<PageTheme['palette'], { primary: string; accent: string; name: string }> = {
