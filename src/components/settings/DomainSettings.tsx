@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef, useCallback } from 'react';
+import React, { useState, useEffect, useRef } from 'react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
@@ -7,11 +7,9 @@ import { Badge } from '@/components/ui/badge';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Copy, Check, Globe, Server, ShieldCheck, HelpCircle, ChevronRight, AlertCircle, Loader2, Trash2, RefreshCw, Link } from 'lucide-react';
+import { Copy, Check, Globe, Server, ShieldCheck, HelpCircle, ChevronRight, AlertCircle, Loader2, Trash2, RefreshCw, Info } from 'lucide-react';
 import { toast } from 'sonner';
-import { useDomains, useSaveDomain, useDeleteDomain, useVerifyDomain, useUpdateDomainPage } from '@/hooks/useDomains';
-import { usePages } from '@/hooks/usePages';
+import { useDomains, useSaveDomain, useDeleteDomain, useVerifyDomain } from '@/hooks/useDomains';
 
 const DOMAIN_REGEX = /^([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}$/;
 
@@ -34,14 +32,11 @@ export default function DomainSettings() {
   const saveDomain = useSaveDomain();
   const deleteDomain = useDeleteDomain();
   const verifyDomain = useVerifyDomain();
-  const updateDomainPage = useUpdateDomainPage();
-  const { data: pages = [] } = usePages();
 
   const isSubdomain = recordType === 'subdomain';
   const [pollingActive, setPollingActive] = useState(true);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  // Auto-poll pending domains every 30s
   const pendingDomains = savedDomains.filter((d) => d.status === 'pending' || d.status === 'dns_ok');
 
   useEffect(() => {
@@ -53,7 +48,6 @@ export default function DomainSettings() {
       return;
     }
 
-    // Run immediately on first pending detection
     pendingDomains.forEach((d) => {
       verifyDomain.mutate({ id: d.id, domain: d.domain, recordType: d.record_type });
     });
@@ -117,7 +111,6 @@ export default function DomainSettings() {
   const steps = [
     { number: 1, title: 'Inserir domínio', description: 'Introduza o seu domínio ou subdomínio personalizado', icon: Globe },
     { number: 2, title: 'Configurar DNS', description: 'Adicione um registo CNAME apontando para proxy.semarketize.com', icon: Server },
-    { number: 3, title: 'Associar página', description: 'Selecione qual página publicada o domínio deve servir', icon: Link },
   ];
 
   return (
@@ -125,7 +118,18 @@ export default function DomainSettings() {
       {/* Header */}
       <div>
         <h3 className="text-lg font-semibold text-foreground">Domínio Personalizado</h3>
-        <p className="text-sm text-muted-foreground">Conecte o seu próprio domínio ou subdomínio às suas páginas</p>
+        <p className="text-sm text-muted-foreground">Conecte o seu próprio domínio ou subdomínio — todas as suas páginas publicadas ficam automaticamente disponíveis como subpáginas</p>
+      </div>
+
+      {/* Info banner */}
+      <div className="rounded-lg border border-primary/20 bg-primary/5 p-4 flex items-start gap-3">
+        <Info className="h-5 w-5 text-primary shrink-0 mt-0.5" />
+        <div className="text-sm text-foreground">
+          <p className="font-medium">Como funciona?</p>
+          <p className="text-muted-foreground mt-1">
+            Ao conectar um domínio, todas as suas páginas publicadas ficam acessíveis como subpáginas. Por exemplo: <code className="bg-muted px-1 rounded font-mono text-xs">seudominio.com/nome-da-pagina</code>. A raiz do domínio (<code className="bg-muted px-1 rounded font-mono text-xs">seudominio.com/</code>) mostra a sua primeira página publicada.
+          </p>
+        </div>
       </div>
 
       {/* Saved Domains List */}
@@ -152,7 +156,6 @@ export default function DomainSettings() {
                   <TableRow>
                     <TableHead>Domínio</TableHead>
                     <TableHead className="w-24">Tipo</TableHead>
-                    <TableHead className="w-48">Página</TableHead>
                     <TableHead className="w-28">Estado</TableHead>
                     <TableHead className="w-28 text-right">Ações</TableHead>
                   </TableRow>
@@ -166,24 +169,8 @@ export default function DomainSettings() {
                           <TableCell className="font-mono text-sm">{d.domain}</TableCell>
                           <TableCell>
                             <Badge variant="outline" className="text-xs">
-                              {d.record_type === 'subdomain' ? 'CNAME' : 'A'}
+                              {d.record_type === 'subdomain' ? 'CNAME' : 'CNAME'}
                             </Badge>
-                          </TableCell>
-                          <TableCell>
-                            <Select
-                              value={d.page_id || 'none'}
-                              onValueChange={(val) => updateDomainPage.mutate({ id: d.id, pageId: val === 'none' ? null : val })}
-                            >
-                              <SelectTrigger className="h-8 text-xs w-full">
-                                <SelectValue placeholder="Selecionar página" />
-                              </SelectTrigger>
-                              <SelectContent>
-                                <SelectItem value="none">Nenhuma</SelectItem>
-                                {pages.filter(p => p.status === 'published').map(p => (
-                                  <SelectItem key={p.id} value={p.id}>{p.title}</SelectItem>
-                                ))}
-                              </SelectContent>
-                            </Select>
                           </TableCell>
                           <TableCell>
                             <Badge variant={sc.variant} className={`text-xs ${sc.className || ''}`}>{sc.label}</Badge>
@@ -215,10 +202,10 @@ export default function DomainSettings() {
                         </TableRow>
                         {d.status === 'dns_ok' && (
                           <TableRow>
-                            <TableCell colSpan={5} className="bg-yellow-50 dark:bg-yellow-950/30 border-t-0 pt-0">
+                            <TableCell colSpan={4} className="bg-yellow-50 dark:bg-yellow-950/30 border-t-0 pt-0">
                               <p className="text-xs text-yellow-700 dark:text-yellow-400 flex items-center gap-1.5">
                                 <AlertCircle className="h-3 w-3 shrink-0" />
-                                O DNS está correto, mas o domínio ainda não está acessível. Certifique-se de que associou uma página publicada acima e que o seu proxy está configurado.
+                                O DNS está correto, mas o domínio ainda não está acessível. Certifique-se de que o proxy está configurado corretamente.
                               </p>
                             </TableCell>
                           </TableRow>
@@ -236,7 +223,7 @@ export default function DomainSettings() {
       {/* Stepper */}
       <Card>
         <CardContent className="pt-6">
-          <div className="grid gap-4 md:grid-cols-3">
+          <div className="grid gap-4 md:grid-cols-2">
             {steps.map((step) => (
               <div key={step.number} className="flex items-start gap-3">
                 <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary font-semibold text-sm">
@@ -276,7 +263,7 @@ export default function DomainSettings() {
           {isSubdomain && (
             <div className="rounded-lg border border-border bg-muted/30 p-3">
               <p className="text-xs text-muted-foreground">
-                Use um registo <strong>CNAME</strong> em vez de A para subdomínios como <code className="bg-muted px-1 rounded text-xs font-mono">blog.seusite.com</code> ou <code className="bg-muted px-1 rounded text-xs font-mono">loja.seusite.com</code>.
+                Use um registo <strong>CNAME</strong> para subdomínios como <code className="bg-muted px-1 rounded text-xs font-mono">blog.seusite.com</code> ou <code className="bg-muted px-1 rounded text-xs font-mono">loja.seusite.com</code>.
               </p>
             </div>
           )}
@@ -394,24 +381,24 @@ export default function DomainSettings() {
         </CardContent>
       </Card>
 
-      {/* Step 3: How it works */}
+      {/* How it works */}
       <Card>
         <CardHeader>
           <CardTitle className="text-base flex items-center gap-2">
-            <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-primary-foreground text-xs font-bold">3</span>
+            <ShieldCheck className="h-5 w-5 text-primary" />
             Como funciona
           </CardTitle>
-          <CardDescription>Após configurar o DNS e associar a página, o domínio personalizado estará pronto</CardDescription>
+          <CardDescription>Após configurar o DNS, o domínio personalizado estará pronto</CardDescription>
         </CardHeader>
         <CardContent>
           <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-3">
-            <div className="flex items-center gap-2">
-              <ShieldCheck className="h-5 w-5 text-primary" />
-              <p className="text-sm font-medium text-foreground">SSL automático via Cloudflare</p>
-            </div>
             <p className="text-sm text-muted-foreground">
-              Os seus clientes apontam o CNAME para <code className="bg-muted px-1 rounded font-mono text-xs">proxy.semarketize.com</code>. O proxy resolve o domínio, busca a página associada e serve o HTML completo com SSL automático.
+              Os seus clientes apontam o CNAME para <code className="bg-muted px-1 rounded font-mono text-xs">proxy.semarketize.com</code>. O proxy resolve o domínio, identifica a sua conta e serve automaticamente todas as suas páginas publicadas como subpáginas do domínio.
             </p>
+            <div className="text-sm text-muted-foreground space-y-1.5 mt-2">
+              <p>• <code className="bg-muted px-1 rounded font-mono text-xs">seudominio.com/</code> → primeira página publicada</p>
+              <p>• <code className="bg-muted px-1 rounded font-mono text-xs">seudominio.com/nome-da-pagina</code> → página com esse slug</p>
+            </div>
           </div>
         </CardContent>
       </Card>
@@ -438,7 +425,7 @@ export default function DomainSettings() {
               <AccordionTrigger className="text-sm">Como o domínio personalizado funciona?</AccordionTrigger>
               <AccordionContent>
                 <p className="text-sm text-muted-foreground">
-                  O cliente aponta o seu domínio (CNAME) para o nosso proxy. Quando alguém acede ao domínio, o proxy identifica qual página está associada e serve o HTML completo. O SSL é automático.
+                  O cliente aponta o seu domínio (CNAME) para o nosso proxy. Quando alguém acede ao domínio, o proxy identifica a sua conta e serve a página correspondente ao slug da URL. O SSL é automático.
                 </p>
               </AccordionContent>
             </AccordionItem>
@@ -450,11 +437,11 @@ export default function DomainSettings() {
                 </p>
               </AccordionContent>
             </AccordionItem>
-            <AccordionItem value="page-required">
-              <AccordionTrigger className="text-sm">Preciso de publicar a página primeiro?</AccordionTrigger>
+            <AccordionItem value="pages">
+              <AccordionTrigger className="text-sm">Preciso associar cada página ao domínio?</AccordionTrigger>
               <AccordionContent>
                 <p className="text-sm text-muted-foreground">
-                  Sim, apenas páginas publicadas podem ser servidas através de domínios personalizados. Certifique-se de que a página está publicada antes de associá-la a um domínio.
+                  Não! Todas as suas páginas publicadas ficam automaticamente disponíveis como subpáginas do seu domínio. Basta publicar uma página e ela estará acessível em <code className="bg-muted px-1 rounded font-mono text-xs">seudominio.com/slug-da-pagina</code>.
                 </p>
               </AccordionContent>
             </AccordionItem>
