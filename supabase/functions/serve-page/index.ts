@@ -221,6 +221,14 @@ ${body}
 </html>`;
 }
 
+// Fire-and-forget page view tracking
+async function trackView(supabase: any, pageId: string, referrer: string | null, req: Request) {
+  try {
+    const country = req.headers.get('cf-ipcountry') || req.headers.get('x-country') || null;
+    await supabase.from('page_views').insert({ page_id: pageId, referrer, country });
+  } catch { /* silent */ }
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders })
@@ -299,6 +307,7 @@ Deno.serve(async (req) => {
       if (staticData) {
         const staticHtml = await staticData.text()
         console.log(`[serve-page] Serving static HTML for page_id=${domainRecord.page_id}`)
+        trackView(supabase, domainRecord.page_id, req.headers.get('referer'), req)
         return new Response(staticHtml, {
           status: 200,
           headers: { ...corsHeaders, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=3600, s-maxage=86400', 'X-Served-By': 'semarketize-static' },
@@ -322,13 +331,34 @@ Deno.serve(async (req) => {
       }
 
       const html = buildFullHtml(rootPage.title, rootPage.content as any[], rootPage.theme as PageTheme)
+      trackView(supabase, domainRecord.page_id, req.headers.get('referer'), req)
       return new Response(html, {
         status: 200,
         headers: { ...corsHeaders, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=60, s-maxage=300', 'X-Served-By': 'semarketize-serve-page' },
       })
     }
 
-    // Slug path: try static HTML first
+    // Slug path: look up page first for tracking
+    const { data: slugPage, error: slugPageErr } = await supabase
+      .from('pages')
+      .select('id, title, content, theme, status')
+      .eq('user_id', userId)
+      .eq('slug', slug)
+      .eq('status', 'published')
+      .single()
+
+    if (slugPageErr || !slugPage) {
+      const searchIcon = '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>';
+      return new Response(brandedErrorPage(searchIcon, 'Página não encontrada', `A página <strong style="color:#e2e8f0">/${esc(slug)}</strong> não existe ou não está publicada neste domínio.`, 'Voltar ao início', '/'), {
+        status: 404,
+        headers: { ...corsHeaders, 'Content-Type': 'text/html; charset=utf-8' },
+      })
+    }
+
+    // Track the view
+    trackView(supabase, slugPage.id, req.headers.get('referer'), req)
+
+    // Try static HTML first
     const { data: staticSlugData } = await supabase.storage
       .from('page-assets')
       .download(`static/slug-${slug}.html`)
@@ -343,23 +373,7 @@ Deno.serve(async (req) => {
     }
 
     // Fallback: dynamic generation
-    const { data: page, error: pageErr } = await supabase
-      .from('pages')
-      .select('title, content, theme, status')
-      .eq('user_id', userId)
-      .eq('slug', slug)
-      .eq('status', 'published')
-      .single()
-
-    if (pageErr || !page) {
-      const searchIcon = '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>';
-      return new Response(brandedErrorPage(searchIcon, 'Página não encontrada', `A página <strong style="color:#e2e8f0">/${esc(slug)}</strong> não existe ou não está publicada neste domínio.`, 'Voltar ao início', '/'), {
-        status: 404,
-        headers: { ...corsHeaders, 'Content-Type': 'text/html; charset=utf-8' },
-      })
-    }
-
-    const html = buildFullHtml(page.title, page.content as any[], page.theme as PageTheme)
+    const html = buildFullHtml(slugPage.title, slugPage.content as any[], slugPage.theme as PageTheme)
     return new Response(html, {
       status: 200,
       headers: { ...corsHeaders, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=60, s-maxage=300', 'X-Served-By': 'semarketize-serve-page' },

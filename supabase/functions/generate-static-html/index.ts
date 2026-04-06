@@ -162,7 +162,7 @@ function renderSection(section: any, t: ThemeVars): string {
   return html;
 }
 
-function buildFullHtml(title: string, sections: any[], theme: PageTheme): string {
+function buildFullHtml(title: string, sections: any[], theme: PageTheme, pageId?: string): string {
   const t = getThemeVars(theme);
   const body = sections.map((s: any) => renderSection(s, t)).filter(Boolean).join('\n');
 
@@ -211,6 +211,7 @@ function buildFullHtml(title: string, sections: any[], theme: PageTheme): string
 </head>
 <body>${gtmNoscript}${fbNoscript}
 ${body}
+${pageId ? `<script>(function(){var k="pv_${pageId}_"+new Date().toISOString().slice(0,13);if(sessionStorage.getItem(k))return;sessionStorage.setItem(k,"1");var u="${Deno.env.get('SUPABASE_URL')}/functions/v1/track-view";var b=JSON.stringify({page_id:"${pageId}",referrer:document.referrer||null});if(navigator.sendBeacon){navigator.sendBeacon(u,new Blob([b],{type:"application/json"}))}else{fetch(u,{method:"POST",body:b,headers:{"Content-Type":"application/json"},keepalive:true}).catch(function(){})}})()</script>` : ''}
 </body>
 </html>`;
 }
@@ -247,7 +248,7 @@ Deno.serve(async (req) => {
       });
     }
 
-    const html = buildFullHtml(page.title, page.content as any[], page.theme as PageTheme);
+    const html = buildFullHtml(page.title, page.content as any[], page.theme as PageTheme, page.id);
     const htmlBytes = new TextEncoder().encode(html);
 
     // Upload by page ID
