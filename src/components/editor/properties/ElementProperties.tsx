@@ -1,4 +1,4 @@
-import { PageElement, ElementStyle, TextElementProps, HeadingElementProps, ImageElementProps, ButtonElementProps, DividerElementProps, SpacerElementProps, IconElementProps, VideoElementProps, WhatsAppElementProps, CountdownElementProps } from '@/types/editor';
+import { PageElement, ElementStyle, TextElementProps, HeadingElementProps, ImageElementProps, ButtonElementProps, DividerElementProps, SpacerElementProps, IconElementProps, VideoElementProps, WhatsAppElementProps, CountdownElementProps, ListElementProps, BadgeElementProps, SocialIconsElementProps, MapElementProps, HtmlEmbedElementProps } from '@/types/editor';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
@@ -10,6 +10,7 @@ import { AlignLeft, AlignCenter, AlignRight, Bold, Italic, Underline, Strikethro
 import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
 import { Switch } from '@/components/ui/switch';
 import { useState } from 'react';
+import { ElementStylePanel } from './ElementStylePanel';
 
 interface Props {
   element: PageElement;
@@ -47,6 +48,7 @@ export function ElementProperties({ element, onUpdate, onUpdateStyle, onDelete }
   const ELEMENT_LABELS: Record<string, string> = {
     heading: 'Título', text: 'Texto', image: 'Imagem', button: 'Botão',
     divider: 'Separador', spacer: 'Espaçador', icon: 'Ícone', video: 'Vídeo', columns: 'Colunas', whatsapp: 'WhatsApp', countdown: 'Countdown',
+    list: 'Lista', badge: 'Badge', 'social-icons': 'Social Icons', map: 'Mapa', 'html-embed': 'HTML',
   };
 
   return (
