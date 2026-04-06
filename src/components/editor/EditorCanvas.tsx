@@ -1,5 +1,6 @@
 import { Section, SectionContent, SectionType, BlankContent, SECTION_LABELS } from '@/types/editor';
 import { SectionRenderer } from './SectionRenderer';
+import { SectionGallery } from './SectionGallery';
 import { Plus } from 'lucide-react';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { DndContext, closestCenter, PointerSensor, KeyboardSensor, useSensor, useSensors, DragEndEvent, DragOverEvent, DragOverlay, Modifier } from '@dnd-kit/core';
@@ -169,12 +170,8 @@ export function EditorCanvas({
                     Adicionar Secção
                   </button>
                 </PopoverTrigger>
-                <PopoverContent className="w-48 p-1">
-                  {sectionTypes.map((type) => (
-                    <button key={type} onClick={() => onInsertSection(0, type)} className="w-full text-left px-3 py-2 text-sm rounded-md hover:bg-muted transition-colors">
-                      {SECTION_LABELS[type]}
-                    </button>
-                  ))}
+                <PopoverContent className="w-[320px] p-1">
+                  <SectionGallery sectionTypes={sectionTypes} onSelect={(type) => onInsertSection(0, type)} />
                 </PopoverContent>
               </Popover>
             </div>
@@ -210,12 +207,8 @@ export function EditorCanvas({
                             <Plus className="h-3 w-3" />
                           </button>
                         </PopoverTrigger>
-                        <PopoverContent className="w-48 p-1">
-                          {sectionTypes.map((type) => (
-                            <button key={type} onClick={() => onInsertSection(index + 1, type)} className="w-full text-left px-3 py-2 text-sm rounded-md hover:bg-muted transition-colors">
-                              {SECTION_LABELS[type]}
-                            </button>
-                          ))}
+                        <PopoverContent className="w-[320px] p-1">
+                          <SectionGallery sectionTypes={sectionTypes} onSelect={(type) => onInsertSection(index + 1, type)} />
                         </PopoverContent>
                       </Popover>
                     </div>
