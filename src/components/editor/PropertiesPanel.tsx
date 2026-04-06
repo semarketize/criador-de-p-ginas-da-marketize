@@ -59,24 +59,43 @@ const ELEMENT_TYPES = [
 
 export function PropertiesPanel({ section, onUpdateContent, onUpdateStyle, onClose, selectedElementId, onSelectElement, onAddElement }: Props) {
   const [isImproving, setIsImproving] = useState(false);
+  const [aiPrompt, setAiPrompt] = useState('');
+  const [showPrompt, setShowPrompt] = useState(false);
 
   const isBlank = section.type === 'blank';
   const blankContent = isBlank ? (section.content as BlankContent) : null;
   const selectedElement = blankContent?.elements.find((el) => el.id === selectedElementId);
 
-  const canImprove = !isBlank && section.type !== 'blank';
+  const canImprove = !isBlank;
 
   const handleImproveWithAI = async () => {
     setIsImproving(true);
     try {
       const { data, error } = await supabase.functions.invoke('improve-section', {
-        body: { sectionType: section.type, content: section.content },
+        body: {
+          sectionType: section.type,
+          content: section.content,
+          style: section.style,
+          ...(aiPrompt.trim() ? { prompt: aiPrompt.trim() } : {}),
+        },
       });
 
       if (error) throw error;
       if (data?.error) throw new Error(data.error);
 
-      onUpdateContent(data);
+      // Apply content and style separately
+      if (data.content) {
+        onUpdateContent(data.content);
+      } else if (!data.style) {
+        // Legacy: response is the content directly
+        onUpdateContent(data);
+      }
+      if (data.style) {
+        onUpdateStyle({ ...(section.style || {}), ...data.style });
+      }
+
+      setAiPrompt('');
+      setShowPrompt(false);
       toast.success('Secção melhorada com IA!');
     } catch (e: any) {
       console.error('AI improve error:', e);
@@ -201,18 +220,44 @@ export function PropertiesPanel({ section, onUpdateContent, onUpdateStyle, onClo
         <ScrollArea className="flex-1">
           <TabsContent value="content" className="p-3 space-y-4 mt-0">
             {canImprove && (
-              <button
-                onClick={handleImproveWithAI}
-                disabled={isImproving}
-                className="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-sm font-medium bg-gradient-to-r from-primary/10 to-accent/10 border border-primary/20 text-primary hover:from-primary/20 hover:to-accent/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-              >
-                {isImproving ? (
-                  <Loader2 className="h-4 w-4 animate-spin" />
-                ) : (
-                  <Sparkles className="h-4 w-4" />
+              <div className="space-y-2">
+                <div className="flex gap-1">
+                  <button
+                    onClick={() => showPrompt ? handleImproveWithAI() : setShowPrompt(true)}
+                    disabled={isImproving}
+                    className="flex-1 flex items-center justify-center gap-2 px-3 py-2 rounded-lg text-sm font-medium bg-gradient-to-r from-primary/10 to-accent/10 border border-primary/20 text-primary hover:from-primary/20 hover:to-accent/20 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+                  >
+                    {isImproving ? (
+                      <Loader2 className="h-4 w-4 animate-spin" />
+                    ) : (
+                      <Sparkles className="h-4 w-4" />
+                    )}
+                    {isImproving ? 'A melhorar...' : showPrompt ? 'Enviar' : 'Melhorar com IA'}
+                  </button>
+                  {showPrompt && (
+                    <button
+                      onClick={() => { setShowPrompt(false); setAiPrompt(''); }}
+                      className="px-2 py-2 rounded-lg text-xs border border-border text-muted-foreground hover:bg-muted transition-colors"
+                    >
+                      <X className="h-3.5 w-3.5" />
+                    </button>
+                  )}
+                </div>
+                {showPrompt && (
+                  <textarea
+                    value={aiPrompt}
+                    onChange={(e) => setAiPrompt(e.target.value)}
+                    placeholder="Ex: muda as cores para azul e branco, torna o título mais impactante..."
+                    className="w-full text-xs rounded-lg border border-border bg-background px-3 py-2 min-h-[60px] placeholder:text-muted-foreground/60 focus-visible:outline-none focus-visible:ring-1 focus-visible:ring-ring resize-none"
+                    onKeyDown={(e) => {
+                      if (e.key === 'Enter' && !e.shiftKey) {
+                        e.preventDefault();
+                        handleImproveWithAI();
+                      }
+                    }}
+                  />
                 )}
-                {isImproving ? 'A melhorar...' : 'Melhorar com IA'}
-              </button>
+              </div>
             )}
             {renderContentPanel()}
           </TabsContent>
