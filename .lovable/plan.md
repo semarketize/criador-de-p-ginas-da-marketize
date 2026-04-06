@@ -1,74 +1,38 @@
 
 
-# Páginas de erro com branding + Cache inteligente no Worker
+# Corrigir verificacao DNS para aceitar proxy.semarketize.com
 
-## O que vamos fazer
+## Problema
 
-### 1. Páginas de erro bonitas na Edge Function `serve-page`
+A funcao `verify-dns` valida CNAMEs contra `cname.lovable.app` (linha 10). Como o setup usa um Cloudflare Worker em `proxy.semarketize.com`, os subdomínios dos utilizadores apontam para `proxy.semarketize.com` — que a funcao rejeita como "misconfigured".
 
-Substituir os HTMLs simples das 3 páginas de erro por páginas completas com design profissional e branding SeMarketize:
+Nos logs de rede:
+- `teste.semarketize.com` CNAME → `proxy.semarketize.com` → status: `misconfigured`
+- Resultado: status atualizado para `error`
 
-- **Domínio não encontrado** (linha 250) — quando o hostname não existe na tabela
-- **Nenhuma página publicada** (linha 271) — domínio válido mas sem páginas
-- **Página/slug não encontrado** (linha 296) — slug inválido
+## Solucao
 
-Cada página terá:
-- Fundo com gradiente escuro
-- Logo/marca SeMarketize
-- Ícone ilustrativo (ex: globo, página, lupa)
-- Título e descrição claros em português
-- Botão de ação (voltar ou ir para semarketize.com)
-- Footer discreto com copyright
-- Design responsivo com CSS inline
+Adicionar `proxy.semarketize.com` como alvo CNAME válido na funcao `verify-dns`.
 
-### 2. Cache inteligente no Cloudflare Worker
+## Alteracoes
 
-O SSL já é automático via Cloudflare (qualquer domínio configurado como Custom Domain no Worker tem HTTPS). Para o cache:
+### `supabase/functions/verify-dns/index.ts`
 
-**Instruções atualizadas para o Worker:**
-```javascript
-export default {
-  async fetch(request) {
-    const url = new URL(request.url);
-    const hostname = url.hostname;
-    const path = url.pathname;
-    const cacheKey = new Request(url.toString(), request);
-    const cache = caches.default;
-
-    // Tentar cache primeiro
-    let response = await cache.match(cacheKey);
-    if (response) return response;
-
-    // Buscar da Edge Function
-    const edgeFnUrl = `https://flsmuaimzweevjdxdapp.supabase.co/functions/v1/serve-page?hostname=${encodeURIComponent(hostname)}&path=${encodeURIComponent(path)}`;
-    const origin = await fetch(edgeFnUrl);
-    const html = await origin.text();
-
-    response = new Response(html, {
-      status: origin.status,
-      headers: {
-        'Content-Type': 'text/html; charset=utf-8',
-        'Cache-Control': origin.status === 200
-          ? 'public, max-age=300, s-maxage=600'
-          : 'no-cache',
-      },
-    });
-
-    // Só guardar em cache respostas 200
-    if (origin.status === 200) {
-      request.waitUntil(cache.put(cacheKey, response.clone()));
-    }
-
-    return response;
-  },
-};
+Linha 10 — adicionar constante para o proxy:
+```typescript
+const LOVABLE_CNAME = 'cname.lovable.app'
+const PROXY_CNAME = 'proxy.semarketize.com'
 ```
 
-## Ficheiros a alterar
+Linha ~88 — atualizar a validacao CNAME para aceitar ambos:
+```typescript
+dnsConfigured = records.some((r: any) => 
+  r.value.toLowerCase() === LOVABLE_CNAME || 
+  r.value.toLowerCase().endsWith('.' + LOVABLE_CNAME) ||
+  r.value.toLowerCase() === PROXY_CNAME ||
+  r.value.toLowerCase().endsWith('.' + PROXY_CNAME)
+)
+```
 
-- `supabase/functions/serve-page/index.ts` — substituir os 3 blocos de HTML de erro por páginas completas com branding
-
-## Notas
-- O SSL é automático no Cloudflare — não precisa de configuração adicional
-- O código do Worker atualizado será fornecido como instrução ao utilizador (não é código do projeto)
+Nenhuma outra alteracao necessaria — apos o deploy, basta verificar novamente `teste.semarketize.com` e o status passara a `dns_ok` ou `active`.
 
