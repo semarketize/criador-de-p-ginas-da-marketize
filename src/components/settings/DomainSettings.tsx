@@ -224,7 +224,7 @@ export default function DomainSettings() {
                         </TableRow>
                         {d.status === 'dns_ok' && (
                           <TableRow>
-                            <TableCell colSpan={4} className="bg-yellow-50 dark:bg-yellow-950/30 border-t-0 pt-0">
+                            <TableCell colSpan={5} className="bg-yellow-50 dark:bg-yellow-950/30 border-t-0 pt-0">
                               <p className="text-xs text-yellow-700 dark:text-yellow-400 flex items-center gap-1.5">
                                 <AlertCircle className="h-3 w-3 shrink-0" />
                                 O DNS está correto. O domínio pode demorar alguns minutos a ficar acessível.
