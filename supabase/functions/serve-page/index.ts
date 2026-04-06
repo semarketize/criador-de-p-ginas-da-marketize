@@ -231,6 +231,8 @@ Deno.serve(async (req) => {
     const hostname = url.searchParams.get('hostname') || req.headers.get('x-forwarded-host') || ''
     const path = url.searchParams.get('path') || '/'
 
+    console.log(`[serve-page] hostname=${hostname} path=${path}`)
+
     if (!hostname) {
       return new Response(JSON.stringify({ error: 'Missing hostname parameter' }), {
         status: 400,
@@ -307,7 +309,7 @@ Deno.serve(async (req) => {
       const html = buildFullHtml(rootPage.title, rootPage.content as any[], rootPage.theme as PageTheme)
       return new Response(html, {
         status: 200,
-        headers: { ...corsHeaders, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=60, s-maxage=300' },
+        headers: { ...corsHeaders, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=60, s-maxage=300', 'X-Served-By': 'semarketize-serve-page' },
       })
     }
 
@@ -331,7 +333,7 @@ Deno.serve(async (req) => {
     const html = buildFullHtml(page.title, page.content as any[], page.theme as PageTheme)
     return new Response(html, {
       status: 200,
-      headers: { ...corsHeaders, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=60, s-maxage=300' },
+      headers: { ...corsHeaders, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=60, s-maxage=300', 'X-Served-By': 'semarketize-serve-page' },
     })
   } catch (err) {
     return new Response(JSON.stringify({ error: 'Internal error: ' + (err as Error).message }), {

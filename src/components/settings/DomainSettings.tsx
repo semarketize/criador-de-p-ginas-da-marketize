@@ -43,7 +43,7 @@ export default function DomainSettings() {
   const [pollingActive, setPollingActive] = useState(true);
   const intervalRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
-  const pendingDomains = savedDomains.filter((d) => d.status === 'pending' || d.status === 'dns_ok');
+  const pendingDomains = savedDomains.filter((d) => d.status === 'pending' || d.status === 'dns_ok' || d.status === 'origin_unreachable');
 
   useEffect(() => {
     if (!pollingActive || pendingDomains.length === 0) {
