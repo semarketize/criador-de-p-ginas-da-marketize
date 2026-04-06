@@ -340,7 +340,7 @@ export function exportPageToHtml(title: string, sections: Section[], theme: Page
   ${seo?.metaTitle ? `<meta property="og:title" content="${esc(seo.metaTitle)}">` : ''}
   ${seo?.metaDescription ? `<meta property="og:description" content="${esc(seo.metaDescription)}">` : ''}
   ${seo?.ogImage ? `<meta property="og:image" content="${esc(seo.ogImage)}">` : ''}
-  ${fontLinks.join('\n  ')}${fbHeadScript}${gaHeadScript}
+  ${fontLinks.join('\n  ')}${fbHeadScript}${gaHeadScript}${gtmHeadScript}
   <style>
     *, *::before, *::after { box-sizing: border-box; }
     body { margin: 0; font-family: ${t.fontBody}; color: #111; -webkit-font-smoothing: antialiased; }
@@ -353,7 +353,7 @@ export function exportPageToHtml(title: string, sections: Section[], theme: Page
     }
   </style>
 </head>
-<body>${fbNoscript}
+<body>${gtmNoscript}${fbNoscript}
 ${body}
 </body>
 </html>`;
