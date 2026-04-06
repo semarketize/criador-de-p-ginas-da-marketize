@@ -159,6 +159,32 @@ export function TestimonialsSection({ content, onUpdate }: Props) {
         </section>
       );
 
+    case 'carousel':
+      return (
+        <section className="py-20 px-6 bg-muted/30">
+          <div className="mx-auto max-w-4xl">
+            {header}
+            <div className="relative overflow-hidden">
+              <div className="flex gap-6 overflow-x-auto snap-x snap-mandatory pb-4 scrollbar-hide" style={{ scrollbarWidth: 'none' }}>
+                {content.items.map((item, i) => (
+                  <div key={i} className="min-w-[300px] md:min-w-[400px] snap-center bg-card rounded-xl p-6 shadow-sm border border-border/50 flex-shrink-0">
+                    <Quote className="h-5 w-5 mb-3" style={{ color: 'hsl(var(--theme-primary) / 0.4)' }} />
+                    <p className="text-foreground italic" style={{ fontFamily: 'var(--theme-font-body, inherit)' }}>"{renderQuote(item, i)}"</p>
+                    <div className="mt-4 flex items-center gap-3">
+                      <Avatar item={item} />
+                      <div>
+                        <p className="text-sm font-medium text-foreground">{renderAuthor(item, i)}</p>
+                        <p className="text-xs text-muted-foreground">{renderRole(item, i)}</p>
+                      </div>
+                    </div>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </section>
+      );
+
     case 'cards':
     default:
       return (

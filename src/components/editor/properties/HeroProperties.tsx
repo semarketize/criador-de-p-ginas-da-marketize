@@ -43,6 +43,8 @@ export function HeroProperties({ content, onUpdate }: Props) {
             <SelectItem value="gradient">Gradiente</SelectItem>
             <SelectItem value="full-image">Imagem de Fundo</SelectItem>
             <SelectItem value="video-bg">Fundo Escuro</SelectItem>
+            <SelectItem value="hero-video">Com Vídeo</SelectItem>
+            <SelectItem value="hero-stats">Com Estatísticas</SelectItem>
           </SelectContent>
         </Select>
       </div>
@@ -50,6 +52,12 @@ export function HeroProperties({ content, onUpdate }: Props) {
         <Label className="text-xs">Imagem</Label>
         <ImageUpload value={content.imageUrl} onChange={(url) => set('imageUrl', url)} placeholder="Imagem do Hero" aspectRatio="4/3" />
       </div>
+      {content.variant === 'hero-video' && (
+        <div className="space-y-1.5">
+          <Label className="text-xs">URL do Vídeo (YouTube)</Label>
+          <Input value={content.videoUrl || ''} onChange={(e) => set('videoUrl', e.target.value)} placeholder="https://youtube.com/watch?v=..." />
+        </div>
+      )}
     </div>
   );
 }
