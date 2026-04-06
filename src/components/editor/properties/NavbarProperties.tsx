@@ -110,7 +110,7 @@ export function NavbarProperties({ content, onUpdate }: Props) {
           <ChevronDown className="h-3 w-3" /> Personalizar Tipografia
         </CollapsibleTrigger>
         <CollapsibleContent className="pt-2 space-y-3">
-          <TextStyleControls label="Logo" value={content.titleStyle} onChange={(v) => set('titleStyle', v)} />
+          <TextStyleControls label="Logo" style={content.titleStyle} onChange={(v) => set('titleStyle', v)} />
         </CollapsibleContent>
       </Collapsible>
     </div>
