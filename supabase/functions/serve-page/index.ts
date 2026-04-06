@@ -136,6 +136,10 @@ function renderLogoBar(c: any, t: ThemeVars): string {
   return `<section style="padding:3rem 1.5rem;background:#fafafa;"><div style="max-width:64rem;margin:0 auto;">${c.title ? `<p style="text-align:center;font-size:0.875rem;color:#9ca3af;margin-bottom:2rem;text-transform:uppercase;letter-spacing:0.05em;font-weight:500;">${esc(c.title)}</p>` : ''}<div style="display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2rem;">${logos}</div></div></section>`;
 }
 
+function brandedErrorPage(icon: string, title: string, message: string, btnText: string, btnHref: string): string {
+  return `<!DOCTYPE html><html lang="pt"><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>${esc(title)} — SeMarketize</title><style>*{margin:0;padding:0;box-sizing:border-box}body{min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;font-family:'Segoe UI',system-ui,-apple-system,sans-serif;background:linear-gradient(135deg,#0f172a 0%,#1e293b 50%,#0f172a 100%);color:#e2e8f0;padding:2rem;text-align:center}.card{background:rgba(30,41,59,.6);backdrop-filter:blur(12px);border:1px solid rgba(148,163,184,.15);border-radius:1.25rem;padding:3rem 2.5rem;max-width:480px;width:100%;box-shadow:0 25px 50px -12px rgba(0,0,0,.5)}.icon-wrap{width:5rem;height:5rem;margin:0 auto 1.5rem;border-radius:50%;background:linear-gradient(135deg,#6366f1,#8b5cf6);display:flex;align-items:center;justify-content:center;box-shadow:0 0 30px rgba(99,102,241,.3)}.icon-wrap svg{width:2.5rem;height:2.5rem;stroke:#fff;fill:none;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}h1{font-size:1.5rem;font-weight:700;margin-bottom:.75rem;color:#f1f5f9}p{font-size:1rem;line-height:1.6;color:#94a3b8;margin-bottom:2rem}.btn{display:inline-block;padding:.75rem 2rem;background:linear-gradient(135deg,#6366f1,#8b5cf6);color:#fff;text-decoration:none;border-radius:.625rem;font-weight:600;font-size:.9375rem;transition:transform .2s,box-shadow .2s;box-shadow:0 4px 15px rgba(99,102,241,.3)}.btn:hover{transform:translateY(-2px);box-shadow:0 8px 25px rgba(99,102,241,.4)}.footer{margin-top:3rem;font-size:.75rem;color:#475569}@media(max-width:480px){.card{padding:2rem 1.5rem}h1{font-size:1.25rem}}</style></head><body><div class="card"><div class="icon-wrap">${icon}</div><h1>${esc(title)}</h1><p>${message}</p><a href="${esc(btnHref)}" class="btn">${esc(btnText)}</a></div><p class="footer">© ${new Date().getFullYear()} SeMarketize — Crie páginas que convertem</p></body></html>`;
+}
+
 function renderSection(section: any, t: ThemeVars): string {
   if (!section.visible) return '';
   let html = '';
@@ -247,7 +251,8 @@ Deno.serve(async (req) => {
       .single()
 
     if (domainErr || !domainRecord) {
-      return new Response(`<html><body><h1>Domínio não encontrado</h1><p>${esc(hostname)} não está configurado.</p></body></html>`, {
+      const globeIcon = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>';
+      return new Response(brandedErrorPage(globeIcon, 'Domínio não encontrado', `O domínio <strong style="color:#e2e8f0">${esc(hostname)}</strong> não está configurado na nossa plataforma.`, 'Ir para SeMarketize', 'https://semarketize.com'), {
         status: 404,
         headers: { ...corsHeaders, 'Content-Type': 'text/html; charset=utf-8' },
       })
@@ -268,7 +273,8 @@ Deno.serve(async (req) => {
         .order('created_at', { ascending: true })
 
       if (pagesErr || !pages || pages.length === 0) {
-        return new Response(`<html><body><h1>Nenhuma página publicada</h1><p>Este domínio ainda não tem páginas publicadas.</p></body></html>`, {
+        const pageIcon = '<svg viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>';
+        return new Response(brandedErrorPage(pageIcon, 'Nenhuma página publicada', 'Este domínio está configurado, mas ainda não tem páginas publicadas. Publique a sua primeira página para que fique visível aqui.', 'Ir para SeMarketize', 'https://semarketize.com'), {
           status: 404,
           headers: { ...corsHeaders, 'Content-Type': 'text/html; charset=utf-8' },
         })
@@ -293,7 +299,8 @@ Deno.serve(async (req) => {
       .single()
 
     if (pageErr || !page) {
-      return new Response(`<html><body><h1>Página não encontrada</h1><p>A página <strong>/${esc(slug)}</strong> não existe ou não está publicada.</p></body></html>`, {
+      const searchIcon = '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>';
+      return new Response(brandedErrorPage(searchIcon, 'Página não encontrada', `A página <strong style="color:#e2e8f0">/${esc(slug)}</strong> não existe ou não está publicada neste domínio.`, 'Voltar ao início', '/'), {
         status: 404,
         headers: { ...corsHeaders, 'Content-Type': 'text/html; charset=utf-8' },
       })
