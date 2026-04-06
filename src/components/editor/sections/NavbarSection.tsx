@@ -24,8 +24,24 @@ export function NavbarSection({ content, onUpdate }: Props) {
   const set = <K extends keyof NavbarContent>(key: K, value: NavbarContent[K]) =>
     onUpdate?.({ ...content, [key]: value });
 
+  const navStyle: React.CSSProperties = {
+    ...(content.sticky ? { position: 'sticky', top: 0, zIndex: 50 } : {}),
+    ...(content.bgColor ? { backgroundColor: content.bgColor } : { backgroundColor: 'inherit' }),
+  };
+
+  const linkStyle: React.CSSProperties = {
+    ...(content.linkColor ? { color: content.linkColor } : {}),
+  };
+
+  const ctaBtnStyle: React.CSSProperties = {
+    ...(content.ctaStyle?.bgColor ? { backgroundColor: content.ctaStyle.bgColor } : {}),
+    ...(content.ctaStyle?.textColor ? { color: content.ctaStyle.textColor } : {}),
+    ...(content.ctaStyle?.borderRadius !== undefined ? { borderRadius: `${content.ctaStyle.borderRadius}px` } : {}),
+    ...(content.ctaStyle?.fontSize ? { fontSize: `${content.ctaStyle.fontSize}px` } : {}),
+  };
+
   return (
-    <nav className="py-3 px-6" style={content.sticky ? { position: 'sticky', top: 0, zIndex: 50, backgroundColor: 'inherit' } : undefined}>
+    <nav className="py-3 px-6" style={navStyle}>
       <div className="max-w-6xl mx-auto flex items-center justify-between">
         {/* Logo */}
         <div className="flex items-center gap-3">
@@ -50,7 +66,14 @@ export function NavbarSection({ content, onUpdate }: Props) {
             <a
               key={i}
               href={link.url}
-              className="text-sm font-medium text-foreground/70 hover:text-foreground transition-colors"
+              className="text-sm font-medium transition-colors"
+              style={linkStyle}
+              onMouseEnter={(e) => {
+                if (content.linkHoverColor) (e.target as HTMLElement).style.color = content.linkHoverColor;
+              }}
+              onMouseLeave={(e) => {
+                (e.target as HTMLElement).style.color = content.linkColor || '';
+              }}
               onClick={(e) => e.preventDefault()}
             >
               {link.label}
@@ -60,6 +83,7 @@ export function NavbarSection({ content, onUpdate }: Props) {
             <a
               href={content.ctaLink || '#'}
               className="inline-flex items-center px-4 py-2 rounded-md text-sm font-medium bg-primary text-primary-foreground hover:opacity-90 transition-opacity"
+              style={ctaBtnStyle}
               onClick={(e) => e.preventDefault()}
             >
               {content.ctaText}
@@ -83,7 +107,8 @@ export function NavbarSection({ content, onUpdate }: Props) {
             <a
               key={i}
               href={link.url}
-              className="block px-3 py-2 text-sm font-medium text-foreground/70 hover:text-foreground hover:bg-muted rounded-md transition-colors"
+              className="block px-3 py-2 text-sm font-medium hover:bg-muted rounded-md transition-colors"
+              style={linkStyle}
               onClick={(e) => e.preventDefault()}
             >
               {link.label}
@@ -93,6 +118,7 @@ export function NavbarSection({ content, onUpdate }: Props) {
             <a
               href={content.ctaLink || '#'}
               className="block text-center mx-3 px-4 py-2 rounded-md text-sm font-medium bg-primary text-primary-foreground"
+              style={ctaBtnStyle}
               onClick={(e) => e.preventDefault()}
             >
               {content.ctaText}

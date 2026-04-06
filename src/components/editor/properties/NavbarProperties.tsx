@@ -6,9 +6,6 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@
 import { Button } from '@/components/ui/button';
 import { Plus, Trash2 } from 'lucide-react';
 import { ImageUpload } from '../ImageUpload';
-import { TextStyleControls } from './TextStyleControls';
-import { Collapsible, CollapsibleContent, CollapsibleTrigger } from '@/components/ui/collapsible';
-import { ChevronDown } from 'lucide-react';
 
 interface Props {
   content: NavbarContent;
@@ -104,15 +101,6 @@ export function NavbarProperties({ content, onUpdate }: Props) {
         <Label className="text-xs">Link do CTA</Label>
         <Input value={content.ctaLink || ''} onChange={(e) => set('ctaLink', e.target.value)} className="mt-1" />
       </div>
-
-      <Collapsible>
-        <CollapsibleTrigger className="flex items-center gap-1 text-xs font-medium text-muted-foreground hover:text-foreground w-full">
-          <ChevronDown className="h-3 w-3" /> Personalizar Tipografia
-        </CollapsibleTrigger>
-        <CollapsibleContent className="pt-2 space-y-3">
-          <TextStyleControls label="Logo" style={content.titleStyle} onChange={(v) => set('titleStyle', v)} />
-        </CollapsibleContent>
-      </Collapsible>
     </div>
   );
 }
