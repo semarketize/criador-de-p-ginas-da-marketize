@@ -15,6 +15,7 @@ interface Props {
   onViewModeChange: (mode: 'desktop' | 'mobile') => void;
   onSave: () => void;
   onPublish: () => void;
+  onUnpublish?: () => void;
   onExport: () => void;
   onPreview?: () => void;
   isSaving: boolean;
@@ -29,7 +30,7 @@ interface Props {
 }
 
 export function EditorToolbar({
-  title, onTitleChange, viewMode, onViewModeChange, onSave, onPublish, onExport, onPreview,
+  title, onTitleChange, viewMode, onViewModeChange, onSave, onPublish, onUnpublish, onExport, onPreview,
   isSaving, isPublished, theme, onThemeChange, autoSaveStatus = 'saved',
   onUndo, onRedo, canUndo, canRedo,
 }: Props) {
