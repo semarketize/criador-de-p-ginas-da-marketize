@@ -423,7 +423,7 @@ export function getColumnWidths(layout: ColumnsElementProps['layout']): string[]
   }
 }
 
-export function createDefaultSection(type: SectionType, id: string): Section {
+export function createDefaultSection(type: SectionType, id: string, variant?: string): Section {
   const defaults: Record<SectionType, SectionContent> = {
     navbar: {
       logo: 'A Sua Empresa',
