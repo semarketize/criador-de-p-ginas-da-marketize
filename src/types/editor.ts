@@ -243,6 +243,12 @@ export interface StatsContent {
   subtitleStyle?: TextStyle;
 }
 
+export interface LogoBarContent {
+  title: string;
+  logos: { name: string; imageUrl: string }[];
+  variant: 'scroll' | 'grid' | 'minimal';
+}
+
 export interface NavbarLink {
   label: string;
   url: string;
