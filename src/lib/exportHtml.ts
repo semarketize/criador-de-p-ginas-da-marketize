@@ -295,7 +295,11 @@ export function exportPageToHtml(title: string, sections: Section[], theme: Page
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${esc(title)}</title>
+  <title>${esc(theme.seo?.metaTitle || title)}</title>
+  ${theme.seo?.metaDescription ? `<meta name="description" content="${esc(theme.seo.metaDescription)}">` : ''}
+  ${theme.seo?.metaTitle ? `<meta property="og:title" content="${esc(theme.seo.metaTitle)}">` : ''}
+  ${theme.seo?.metaDescription ? `<meta property="og:description" content="${esc(theme.seo.metaDescription)}">` : ''}
+  ${theme.seo?.ogImage ? `<meta property="og:image" content="${esc(theme.seo.ogImage)}">` : ''}
   ${fontLinks.join('\n  ')}
   <style>
     *, *::before, *::after { box-sizing: border-box; }
