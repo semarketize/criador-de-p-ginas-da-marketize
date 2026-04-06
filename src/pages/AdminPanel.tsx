@@ -983,3 +983,222 @@ function RolesTab() {
     </div>
   );
 }
+
+// ── Notifications Tab ──
+
+function NotificationsTab() {
+  const { user } = useAuth();
+  const { data: authUsers } = useAdminAuthUsers();
+  const [createOpen, setCreateOpen] = useState(false);
+  const [title, setTitle] = useState('');
+  const [message, setMessage] = useState('');
+  const [type, setType] = useState('info');
+  const [targetUserId, setTargetUserId] = useState('all');
+  const [expiresIn, setExpiresIn] = useState('never');
+  const [deleteTarget, setDeleteTarget] = useState<string | null>(null);
+
+  const { data: notifications, isLoading } = useAdminNotifications();
+  const createNotification = useCreateNotification();
+  const deleteNotification = useDeleteNotification();
+
+  const handleCreate = () => {
+    if (!title.trim() || !message.trim() || !user) return;
+    let expires_at: string | null = null;
+    if (expiresIn === '1d') expires_at = new Date(Date.now() + 86400000).toISOString();
+    else if (expiresIn === '7d') expires_at = new Date(Date.now() + 7 * 86400000).toISOString();
+    else if (expiresIn === '30d') expires_at = new Date(Date.now() + 30 * 86400000).toISOString();
+
+    createNotification.mutate(
+      {
+        title: title.trim(),
+        message: message.trim(),
+        type,
+        target_user_id: targetUserId === 'all' ? null : targetUserId,
+        expires_at,
+        created_by: user.id,
+      },
+      {
+        onSuccess: () => {
+          toast.success('Notificação criada!');
+          setCreateOpen(false);
+          setTitle('');
+          setMessage('');
+          setType('info');
+          setTargetUserId('all');
+          setExpiresIn('never');
+        },
+        onError: (err) => toast.error('Erro: ' + err.message),
+      }
+    );
+  };
+
+  const handleDelete = () => {
+    if (!deleteTarget) return;
+    deleteNotification.mutate(deleteTarget, {
+      onSuccess: () => { toast.success('Notificação eliminada'); setDeleteTarget(null); },
+    });
+  };
+
+  const typeBadge = (t: string) => {
+    if (t === 'warning') return <Badge variant="outline" className="text-amber-600 border-amber-300 bg-amber-50">Aviso</Badge>;
+    if (t === 'success') return <Badge variant="outline" className="text-emerald-600 border-emerald-300 bg-emerald-50">Sucesso</Badge>;
+    return <Badge variant="outline" className="text-blue-600 border-blue-300 bg-blue-50">Info</Badge>;
+  };
+
+  return (
+    <div className="space-y-6">
+      <div className="flex items-center justify-between">
+        <div>
+          <h3 className="text-lg font-semibold">Gestão de Notificações</h3>
+          <p className="text-sm text-muted-foreground">Envie notificações e lembretes para os utilizadores</p>
+        </div>
+        <Button className="gap-2" onClick={() => setCreateOpen(true)}>
+          <Plus className="h-4 w-4" />
+          Nova Notificação
+        </Button>
+      </div>
+
+      {isLoading ? (
+        <div className="flex justify-center py-10"><Loader2 className="h-5 w-5 animate-spin text-muted-foreground" /></div>
+      ) : !notifications?.length ? (
+        <Card><CardContent className="py-10 text-center text-muted-foreground">
+          <Bell className="h-8 w-8 mx-auto mb-2 opacity-30" />
+          <p>Nenhuma notificação criada</p>
+        </CardContent></Card>
+      ) : (
+        <Card>
+          <Table>
+            <TableHeader>
+              <TableRow>
+                <TableHead>Tipo</TableHead>
+                <TableHead>Título</TableHead>
+                <TableHead>Mensagem</TableHead>
+                <TableHead>Destinatário</TableHead>
+                <TableHead>Expira</TableHead>
+                <TableHead>Criada</TableHead>
+                <TableHead className="w-12" />
+              </TableRow>
+            </TableHeader>
+            <TableBody>
+              {notifications.map((n) => {
+                const targetUser = authUsers?.find((u) => u.id === n.target_user_id);
+                const isExpired = n.expires_at && new Date(n.expires_at) < new Date();
+                return (
+                  <TableRow key={n.id} className={isExpired ? 'opacity-50' : ''}>
+                    <TableCell>{typeBadge(n.type)}</TableCell>
+                    <TableCell className="font-medium max-w-[160px] truncate">{n.title}</TableCell>
+                    <TableCell className="max-w-[200px] truncate text-sm text-muted-foreground">{n.message}</TableCell>
+                    <TableCell className="text-sm">
+                      {n.target_user_id ? (
+                        <span className="text-xs">{targetUser?.email || n.target_user_id.slice(0, 8)}</span>
+                      ) : (
+                        <Badge variant="secondary" className="text-xs">Todos</Badge>
+                      )}
+                    </TableCell>
+                    <TableCell className="text-xs text-muted-foreground">
+                      {isExpired ? (
+                        <span className="text-destructive">Expirada</span>
+                      ) : n.expires_at ? (
+                        formatDistanceToNow(new Date(n.expires_at), { addSuffix: true, locale: pt })
+                      ) : (
+                        'Nunca'
+                      )}
+                    </TableCell>
+                    <TableCell className="text-xs text-muted-foreground">
+                      {formatDistanceToNow(new Date(n.created_at), { addSuffix: true, locale: pt })}
+                    </TableCell>
+                    <TableCell>
+                      <Button variant="ghost" size="icon" className="h-7 w-7 text-destructive" onClick={() => setDeleteTarget(n.id)}>
+                        <Trash2 className="h-3.5 w-3.5" />
+                      </Button>
+                    </TableCell>
+                  </TableRow>
+                );
+              })}
+            </TableBody>
+          </Table>
+        </Card>
+      )}
+
+      {/* Create notification dialog */}
+      <Dialog open={createOpen} onOpenChange={setCreateOpen}>
+        <DialogContent className="sm:max-w-lg">
+          <DialogHeader>
+            <DialogTitle className="flex items-center gap-2"><Send className="h-4 w-4" /> Nova Notificação</DialogTitle>
+            <DialogDescription>Envie uma notificação para todos ou para um utilizador específico.</DialogDescription>
+          </DialogHeader>
+          <div className="space-y-4">
+            <div className="space-y-2">
+              <Label>Título</Label>
+              <Input value={title} onChange={(e) => setTitle(e.target.value)} placeholder="Ex: Manutenção programada" />
+            </div>
+            <div className="space-y-2">
+              <Label>Mensagem</Label>
+              <Input value={message} onChange={(e) => setMessage(e.target.value)} placeholder="Descrição da notificação..." />
+            </div>
+            <div className="grid grid-cols-2 gap-4">
+              <div className="space-y-2">
+                <Label>Tipo</Label>
+                <Select value={type} onValueChange={setType}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="info">ℹ️ Informação</SelectItem>
+                    <SelectItem value="warning">⚠️ Aviso</SelectItem>
+                    <SelectItem value="success">✅ Sucesso</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+              <div className="space-y-2">
+                <Label>Expiração</Label>
+                <Select value={expiresIn} onValueChange={setExpiresIn}>
+                  <SelectTrigger><SelectValue /></SelectTrigger>
+                  <SelectContent>
+                    <SelectItem value="never">Nunca</SelectItem>
+                    <SelectItem value="1d">1 dia</SelectItem>
+                    <SelectItem value="7d">7 dias</SelectItem>
+                    <SelectItem value="30d">30 dias</SelectItem>
+                  </SelectContent>
+                </Select>
+              </div>
+            </div>
+            <div className="space-y-2">
+              <Label>Destinatário</Label>
+              <Select value={targetUserId} onValueChange={setTargetUserId}>
+                <SelectTrigger><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="all">Todos os utilizadores</SelectItem>
+                  {authUsers?.map((u) => (
+                    <SelectItem key={u.id} value={u.id}>{u.email}</SelectItem>
+                  ))}
+                </SelectContent>
+              </Select>
+            </div>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setCreateOpen(false)}>Cancelar</Button>
+            <Button onClick={handleCreate} disabled={!title.trim() || !message.trim() || createNotification.isPending} className="gap-2">
+              {createNotification.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+              Enviar
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
+
+      {/* Delete confirmation */}
+      <AlertDialog open={!!deleteTarget} onOpenChange={(o) => !o && setDeleteTarget(null)}>
+        <AlertDialogContent>
+          <AlertDialogHeader>
+            <AlertDialogTitle>Eliminar notificação?</AlertDialogTitle>
+            <AlertDialogDescription>Esta ação é irreversível.</AlertDialogDescription>
+          </AlertDialogHeader>
+          <AlertDialogFooter>
+            <AlertDialogCancel>Cancelar</AlertDialogCancel>
+            <AlertDialogAction onClick={handleDelete} className="bg-destructive text-destructive-foreground hover:bg-destructive/90">
+              Eliminar
+            </AlertDialogAction>
+          </AlertDialogFooter>
+        </AlertDialogContent>
+      </AlertDialog>
+    </div>
+  );
+}
