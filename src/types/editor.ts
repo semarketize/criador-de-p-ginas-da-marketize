@@ -30,16 +30,35 @@ export interface ElementStyle {
   marginTop?: number;
   marginBottom?: number;
   padding?: number;
-  width?: string; // e.g. '100%', '50%', 'auto'
+  width?: string;
   backgroundColor?: string;
   mobileHidden?: boolean;
   mobileFontSize?: number;
   mobileWidth?: string;
+  // Phase 1: Advanced styles
+  borderColor?: string;
+  borderWidth?: number;
+  borderStyle?: 'solid' | 'dashed' | 'dotted' | 'none';
+  borderRadiusTL?: number;
+  borderRadiusTR?: number;
+  borderRadiusBL?: number;
+  borderRadiusBR?: number;
+  shadow?: 'none' | 'sm' | 'md' | 'lg' | 'xl';
+  shadowColor?: string;
+  gradient?: string; // e.g. "from #color1 to #color2"
+  gradientFrom?: string;
+  gradientTo?: string;
+  gradientDirection?: number; // degrees
+  rotation?: number;
+  scale?: number;
+  animation?: 'none' | 'fade' | 'slide-up' | 'zoom' | 'bounce';
+  hoverBgColor?: string;
+  hoverScale?: number;
 }
 
 // ── Element types for blank sections ──
 
-export type ElementType = 'text' | 'heading' | 'image' | 'button' | 'divider' | 'spacer' | 'icon' | 'video' | 'columns' | 'whatsapp' | 'countdown';
+export type ElementType = 'text' | 'heading' | 'image' | 'button' | 'divider' | 'spacer' | 'icon' | 'video' | 'columns' | 'whatsapp' | 'countdown' | 'list' | 'badge' | 'social-icons' | 'map' | 'html-embed';
 
 export interface CountdownElementProps {
   targetDate: string; // ISO string
