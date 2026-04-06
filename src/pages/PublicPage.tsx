@@ -3,7 +3,8 @@ import { usePublicPage } from '@/hooks/usePages';
 import { SectionRenderer } from '@/components/editor/SectionRenderer';
 import { getThemeCSSVars } from '@/components/editor/ThemeSelector';
 import { Loader2 } from 'lucide-react';
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
+import { supabase } from '@/integrations/supabase/client';
 
 const SAFE_ID = /^[a-zA-Z0-9\-_]+$/;
 
@@ -26,6 +27,61 @@ function injectExternalScript(id: string, src: string): HTMLScriptElement {
 
 export default function PublicPage() {
   const { slug } = useParams<{ slug: string }>();
+  const [staticHtml, setStaticHtml] = useState<string | null>(null);
+  const [staticChecked, setStaticChecked] = useState(false);
+
+  // Try to load static HTML first
+  useEffect(() => {
+    if (!slug) { setStaticChecked(true); return; }
+
+    const { data: urlData } = supabase.storage
+      .from('page-assets')
+      .getPublicUrl(`static/slug-${slug}.html`);
+
+    if (urlData?.publicUrl) {
+      fetch(urlData.publicUrl, { cache: 'force-cache' })
+        .then(res => {
+          if (res.ok) return res.text();
+          throw new Error('not found');
+        })
+        .then(html => {
+          setStaticHtml(html);
+          setStaticChecked(true);
+        })
+        .catch(() => {
+          setStaticChecked(true);
+        });
+    } else {
+      setStaticChecked(true);
+    }
+  }, [slug]);
+
+  // If we have static HTML, render it directly
+  if (staticHtml) {
+    return (
+      <iframe
+        srcDoc={staticHtml}
+        style={{ width: '100%', height: '100vh', border: 'none' }}
+        title="Página"
+        sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
+      />
+    );
+  }
+
+  // If still checking, show loader
+  if (!staticChecked) {
+    return (
+      <div className="flex items-center justify-center min-h-screen">
+        <Loader2 className="h-6 w-6 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
+
+  // Fallback to SPA rendering
+  return <PublicPageSPA slug={slug} />;
+}
+
+function PublicPageSPA({ slug }: { slug: string | undefined }) {
   const { data: page, isLoading, error } = usePublicPage(slug);
 
   useEffect(() => {
@@ -59,10 +115,8 @@ export default function PublicPage() {
       setMeta('twitter:image', seo.ogImage);
     }
 
-    // -- Tracking scripts --
     const injected: HTMLElement[] = [];
 
-    // Facebook Pixel
     const fbId = seo?.facebookPixelId;
     if (fbId && SAFE_ID.test(fbId)) {
       injected.push(injectScript('fb-pixel', `
@@ -85,7 +139,6 @@ export default function PublicPage() {
       injected.push(ns);
     }
 
-    // Google Analytics
     const gaId = seo?.googleAnalyticsId;
     if (gaId && SAFE_ID.test(gaId)) {
       injected.push(injectExternalScript('ga-lib', `https://www.googletagmanager.com/gtag/js?id=${gaId}`));
@@ -95,7 +148,6 @@ export default function PublicPage() {
       `));
     }
 
-    // Google Tag Manager
     const gtmId = seo?.gtmId;
     if (gtmId && SAFE_ID.test(gtmId)) {
       injected.push(injectScript('gtm-init', `

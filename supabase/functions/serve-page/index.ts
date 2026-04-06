@@ -291,6 +291,21 @@ Deno.serve(async (req) => {
         })
       }
 
+      // Try static HTML from Storage first
+      const { data: staticData } = await supabase.storage
+        .from('page-assets')
+        .download(`static/${domainRecord.page_id}.html`)
+
+      if (staticData) {
+        const staticHtml = await staticData.text()
+        console.log(`[serve-page] Serving static HTML for page_id=${domainRecord.page_id}`)
+        return new Response(staticHtml, {
+          status: 200,
+          headers: { ...corsHeaders, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=3600, s-maxage=86400', 'X-Served-By': 'semarketize-static' },
+        })
+      }
+
+      // Fallback: dynamic generation
       const { data: rootPage, error: rootErr } = await supabase
         .from('pages')
         .select('title, slug, content, theme, status')
@@ -313,7 +328,21 @@ Deno.serve(async (req) => {
       })
     }
 
-    // Slug path: find matching published page
+    // Slug path: try static HTML first
+    const { data: staticSlugData } = await supabase.storage
+      .from('page-assets')
+      .download(`static/slug-${slug}.html`)
+
+    if (staticSlugData) {
+      const staticHtml = await staticSlugData.text()
+      console.log(`[serve-page] Serving static HTML for slug=${slug}`)
+      return new Response(staticHtml, {
+        status: 200,
+        headers: { ...corsHeaders, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=3600, s-maxage=86400', 'X-Served-By': 'semarketize-static' },
+      })
+    }
+
+    // Fallback: dynamic generation
     const { data: page, error: pageErr } = await supabase
       .from('pages')
       .select('title, content, theme, status')
