@@ -127,6 +127,13 @@ export function EditorToolbar({
         </Button>
       )}
 
+      {isPublished && onUnpublish && (
+        <Button variant="outline" size="sm" onClick={onUnpublish} className="h-8 gap-1.5 text-xs" style={{ borderRadius: 'var(--pf-radius-ui)' }}>
+          <CloudOff className="h-3.5 w-3.5" />
+          Despublicar
+        </Button>
+      )}
+
       <Button size="sm" onClick={onPublish} className="h-8 gap-1.5 text-xs" style={{ borderRadius: 'var(--pf-radius-ui)' }}>
         <Globe className="h-3.5 w-3.5" />
         {isPublished ? 'Atualizar' : 'Publicar'}
