@@ -1,39 +1,21 @@
 
 
-# Escolher página da raiz do domínio personalizado
-
-## O que vamos fazer
-
-Adicionar um seletor de página (Select/dropdown) na tabela de domínios guardados para que o utilizador escolha qual página publicada aparece na raiz (`seudominio.com/`). A coluna `page_id` já existe na tabela `custom_domains`.
+# Adicionar instrução sobre páginas publicadas nos domínios personalizados
 
 ## Alterações
 
 ### 1. `src/components/settings/DomainSettings.tsx`
 
-- Importar `usePages` e o componente `Select`
-- Na tabela de domínios guardados, adicionar uma nova coluna "Página raiz" entre "Estado" e "Ações"
-- Cada linha mostra um `<Select>` com as páginas publicadas do utilizador como opções, mais uma opção vazia "Nenhuma selecionada"
-- Ao mudar, chamar uma nova mutation `useUpdateDomainPage` para atualizar o `page_id`
-- Atualizar o info banner para refletir que o utilizador pode escolher a página da raiz
+- **Aviso quando não há páginas publicadas**: Antes do formulário de domínio (ou no info banner), mostrar um alerta amarelo/informativo quando `publishedPages.length === 0` a dizer: "Para utilizar um domínio personalizado, precisa de ter pelo menos uma página publicada. Publique uma página primeiro no editor."
+- **Bloquear o botão "Guardar"** quando não existem páginas publicadas, para evitar que o utilizador adicione domínios sem ter conteúdo para servir.
+- **Atualizar o info banner** (linha 130-138) para mencionar que é necessário ter páginas publicadas.
 
-### 2. `src/hooks/useDomains.ts`
+### 2. `supabase/functions/serve-page/index.ts`
 
-- Adicionar nova mutation `useUpdateDomainPage` que faz `update({ page_id })` na tabela `custom_domains` por `id`
-- Invalida o query cache `custom-domains` no `onSuccess`
+- Quando o domínio existe mas não tem `page_id` definido **e** o utilizador não tem nenhuma página publicada, servir uma **página de erro branded da Marketize** com a mensagem: "Este domínio ainda não possui páginas publicadas. O proprietário precisa publicar uma página para que o conteúdo fique disponível."
+- Página de erro com estilo simples, logo/nome "Marketize", fundo limpo, texto centralizado.
 
-### 3. `supabase/functions/serve-page/index.ts`
-
-- Na consulta do domínio (linha ~247), incluir `page_id` no select: `.select('user_id, status, page_id')`
-- No bloco da raiz (linha ~266), se `domainRecord.page_id` existir:
-  - Buscar essa página específica por ID em vez de buscar a primeira publicada
-  - Se a página não existir ou não estiver publicada, mostrar página de erro "Página raiz não encontrada ou não publicada"
-- Se `page_id` for null, manter o comportamento atual (primeira publicada) -- ATUALIZAÇÃO: como o utilizador escolheu "Mostrar erro", quando `page_id` for null, mostrar erro a dizer "Nenhuma página foi selecionada como página inicial deste domínio"
-
-### 4. Redeploy da edge function `serve-page`
-
-## Resumo técnico
-
-- Sem migrações necessárias (coluna `page_id` já existe)
-- 3 ficheiros a alterar: `DomainSettings.tsx`, `useDomains.ts`, `serve-page/index.ts`
-- O Select filtra apenas páginas com `status === 'published'`
+### Ficheiros a alterar
+- `src/components/settings/DomainSettings.tsx` — aviso + bloqueio do botão
+- `supabase/functions/serve-page/index.ts` — página de erro branded
 
