@@ -132,10 +132,26 @@ export default function DomainSettings() {
         <div className="text-sm text-foreground">
           <p className="font-medium">Como funciona?</p>
           <p className="text-muted-foreground mt-1">
-            Ao conectar um domínio, todas as suas páginas publicadas ficam acessíveis como subpáginas. Por exemplo: <code className="bg-muted px-1 rounded font-mono text-xs">seudominio.com/nome-da-pagina</code>. A raiz do domínio (<code className="bg-muted px-1 rounded font-mono text-xs">seudominio.com/</code>) mostra a sua primeira página publicada.
+            Ao conectar um domínio, todas as suas páginas publicadas ficam acessíveis como subpáginas. Por exemplo: <code className="bg-muted px-1 rounded font-mono text-xs">seudominio.com/nome-da-pagina</code>. A página exibida na raiz do domínio é definida no seletor "Página raiz" abaixo.
+          </p>
+          <p className="text-muted-foreground mt-1">
+            <strong>Importante:</strong> é necessário ter pelo menos uma página publicada para utilizar um domínio personalizado.
           </p>
         </div>
       </div>
+
+      {/* Warning when no published pages */}
+      {publishedPages.length === 0 && (
+        <div className="rounded-lg border border-yellow-500/30 bg-yellow-50 dark:bg-yellow-950/30 p-4 flex items-start gap-3">
+          <AlertCircle className="h-5 w-5 text-yellow-600 dark:text-yellow-400 shrink-0 mt-0.5" />
+          <div className="text-sm">
+            <p className="font-medium text-yellow-800 dark:text-yellow-300">Nenhuma página publicada</p>
+            <p className="text-yellow-700 dark:text-yellow-400 mt-1">
+              Para utilizar um domínio personalizado, precisa de ter pelo menos uma página publicada. Vá ao editor e publique uma página primeiro.
+            </p>
+          </div>
+        </div>
+      )}
 
       {/* Saved Domains List */}
       {savedDomains.length > 0 && (
@@ -299,7 +315,7 @@ export default function DomainSettings() {
                 placeholder={isSubdomain ? 'blog.meusite.com' : 'meusite.com'}
                 className={domainError ? 'border-destructive' : ''}
               />
-              <Button onClick={handleSaveDomain} disabled={saveDomain.isPending || !domain}>
+              <Button onClick={handleSaveDomain} disabled={saveDomain.isPending || !domain || publishedPages.length === 0}>
                 {saveDomain.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
                 Guardar
               </Button>
