@@ -8,6 +8,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 const DOMAIN_REGEX = /^([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}$/
 const LOVABLE_IP = '185.158.133.1'
 const LOVABLE_CNAME = 'cname.lovable.app'
+const PROXY_CNAME = 'proxy.semarketize.com'
 
 async function checkReachable(domain: string): Promise<boolean> {
   try {
