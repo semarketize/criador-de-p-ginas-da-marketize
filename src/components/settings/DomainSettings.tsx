@@ -7,28 +7,30 @@ import { Badge } from '@/components/ui/badge';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Copy, Check, Globe, Server, ShieldCheck, HelpCircle, ChevronRight, AlertCircle } from 'lucide-react';
+import { Copy, Check, Globe, Server, ShieldCheck, HelpCircle, ChevronRight, AlertCircle, Loader2, Trash2, RefreshCw } from 'lucide-react';
 import { toast } from 'sonner';
+import { useDomains, useSaveDomain, useDeleteDomain, useVerifyDomain } from '@/hooks/useDomains';
 
 const DOMAIN_REGEX = /^([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}$/;
 
 type RecordType = 'root' | 'subdomain';
-type DomainStatus = 'idle' | 'pending' | 'verifying' | 'active' | 'error';
 
-const STATUS_CONFIG: Record<DomainStatus, { label: string; variant: 'default' | 'secondary' | 'destructive' | 'outline' }> = {
-  idle: { label: 'Não configurado', variant: 'outline' },
+const STATUS_CONFIG: Record<string, { label: string; variant: 'default' | 'secondary' | 'destructive' | 'outline' }> = {
   pending: { label: 'Pendente', variant: 'secondary' },
-  verifying: { label: 'A verificar', variant: 'default' },
   active: { label: 'Ativo', variant: 'default' },
-  error: { label: 'Erro', variant: 'destructive' },
+  error: { label: 'Erro DNS', variant: 'destructive' },
 };
 
 export default function DomainSettings() {
   const [domain, setDomain] = useState('');
   const [recordType, setRecordType] = useState<RecordType>('root');
-  const [status] = useState<DomainStatus>('idle');
   const [copiedValue, setCopiedValue] = useState<string | null>(null);
   const [domainError, setDomainError] = useState('');
+
+  const { data: savedDomains = [], isLoading } = useDomains();
+  const saveDomain = useSaveDomain();
+  const deleteDomain = useDeleteDomain();
+  const verifyDomain = useVerifyDomain();
 
   const isSubdomain = recordType === 'subdomain';
 
@@ -39,6 +41,19 @@ export default function DomainSettings() {
     } else {
       setDomainError('');
     }
+  };
+
+  const handleSaveDomain = () => {
+    if (!domain || !DOMAIN_REGEX.test(domain)) {
+      setDomainError('Insira um domínio válido.');
+      return;
+    }
+    saveDomain.mutate({ domain, recordType }, {
+      onSuccess: () => {
+        setDomain('');
+        setDomainError('');
+      },
+    });
   };
 
   const copyToClipboard = (text: string) => {
@@ -55,49 +70,91 @@ export default function DomainSettings() {
   );
 
   const dnsRecords = isSubdomain
-    ? [
-        { type: 'CNAME', name: domain || 'subdomínio', value: 'cname.lovable.app' },
-      ]
+    ? [{ type: 'CNAME', name: domain || 'subdomínio', value: 'cname.lovable.app' }]
     : [
         { type: 'A', name: '@', value: '185.158.133.1' },
         { type: 'A', name: 'www', value: '185.158.133.1' },
       ];
 
   const steps = [
-    {
-      number: 1,
-      title: 'Inserir domínio',
-      description: 'Introduza o seu domínio ou subdomínio personalizado',
-      icon: Globe,
-    },
-    {
-      number: 2,
-      title: 'Configurar DNS',
-      description: isSubdomain
-        ? 'Adicione um registo CNAME no seu registrador'
-        : 'Adicione registos A no seu registrador de domínio',
-      icon: Server,
-    },
-    {
-      number: 3,
-      title: 'Verificação e SSL',
-      description: 'O certificado SSL será emitido automaticamente após a propagação DNS',
-      icon: ShieldCheck,
-    },
+    { number: 1, title: 'Inserir domínio', description: 'Introduza o seu domínio ou subdomínio personalizado', icon: Globe },
+    { number: 2, title: 'Configurar DNS', description: isSubdomain ? 'Adicione um registo CNAME no seu registrador' : 'Adicione registos A no seu registrador de domínio', icon: Server },
+    { number: 3, title: 'Verificação e SSL', description: 'O certificado SSL será emitido automaticamente após a propagação DNS', icon: ShieldCheck },
   ];
-
-  const statusConfig = STATUS_CONFIG[status];
 
   return (
     <div className="space-y-6">
-      {/* Status Badge */}
-      <div className="flex items-center justify-between">
-        <div>
-          <h3 className="text-lg font-semibold text-foreground">Domínio Personalizado</h3>
-          <p className="text-sm text-muted-foreground">Conecte o seu próprio domínio ou subdomínio às suas páginas</p>
-        </div>
-        <Badge variant={statusConfig.variant}>{statusConfig.label}</Badge>
+      {/* Header */}
+      <div>
+        <h3 className="text-lg font-semibold text-foreground">Domínio Personalizado</h3>
+        <p className="text-sm text-muted-foreground">Conecte o seu próprio domínio ou subdomínio às suas páginas</p>
       </div>
+
+      {/* Saved Domains List */}
+      {savedDomains.length > 0 && (
+        <Card>
+          <CardHeader>
+            <CardTitle className="text-base">Domínios guardados</CardTitle>
+            <CardDescription>Os seus domínios configurados e o respetivo estado</CardDescription>
+          </CardHeader>
+          <CardContent>
+            <div className="rounded-lg border border-border overflow-hidden">
+              <Table>
+                <TableHeader>
+                  <TableRow>
+                    <TableHead>Domínio</TableHead>
+                    <TableHead className="w-24">Tipo</TableHead>
+                    <TableHead className="w-28">Estado</TableHead>
+                    <TableHead className="w-28 text-right">Ações</TableHead>
+                  </TableRow>
+                </TableHeader>
+                <TableBody>
+                  {savedDomains.map((d) => {
+                    const sc = STATUS_CONFIG[d.status] || STATUS_CONFIG.pending;
+                    return (
+                      <TableRow key={d.id}>
+                        <TableCell className="font-mono text-sm">{d.domain}</TableCell>
+                        <TableCell>
+                          <Badge variant="outline" className="text-xs">
+                            {d.record_type === 'subdomain' ? 'CNAME' : 'A'}
+                          </Badge>
+                        </TableCell>
+                        <TableCell>
+                          <Badge variant={sc.variant} className="text-xs">{sc.label}</Badge>
+                        </TableCell>
+                        <TableCell className="text-right">
+                          <div className="flex items-center justify-end gap-1">
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8"
+                              disabled={verifyDomain.isPending}
+                              onClick={() => verifyDomain.mutate({ id: d.id, domain: d.domain, recordType: d.record_type })}
+                              title="Verificar DNS"
+                            >
+                              {verifyDomain.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : <RefreshCw className="h-4 w-4" />}
+                            </Button>
+                            <Button
+                              variant="ghost"
+                              size="icon"
+                              className="h-8 w-8 text-destructive hover:text-destructive"
+                              disabled={deleteDomain.isPending}
+                              onClick={() => deleteDomain.mutate(d.id)}
+                              title="Remover"
+                            >
+                              <Trash2 className="h-4 w-4" />
+                            </Button>
+                          </div>
+                        </TableCell>
+                      </TableRow>
+                    );
+                  })}
+                </TableBody>
+              </Table>
+            </div>
+          </CardContent>
+        </Card>
+      )}
 
       {/* Stepper */}
       <Card>
@@ -149,12 +206,18 @@ export default function DomainSettings() {
 
           <div className="space-y-2">
             <Label>{isSubdomain ? 'Subdomínio' : 'Domínio'}</Label>
-            <Input
-              value={domain}
-              onChange={(e) => handleDomainChange(e.target.value)}
-              placeholder={isSubdomain ? 'blog.meusite.com' : 'meusite.com'}
-              className={domainError ? 'border-destructive' : ''}
-            />
+            <div className="flex gap-2">
+              <Input
+                value={domain}
+                onChange={(e) => handleDomainChange(e.target.value)}
+                placeholder={isSubdomain ? 'blog.meusite.com' : 'meusite.com'}
+                className={domainError ? 'border-destructive' : ''}
+              />
+              <Button onClick={handleSaveDomain} disabled={saveDomain.isPending || !domain}>
+                {saveDomain.isPending ? <Loader2 className="h-4 w-4 animate-spin mr-2" /> : null}
+                Guardar
+              </Button>
+            </div>
             {domainError && (
               <p className="text-xs text-destructive flex items-center gap-1">
                 <AlertCircle className="h-3 w-3" />
@@ -192,14 +255,10 @@ export default function DomainSettings() {
               <TableBody>
                 {dnsRecords.map((record, i) => (
                   <TableRow key={i}>
-                    <TableCell>
-                      <Badge variant="outline" className="font-mono text-xs">{record.type}</Badge>
-                    </TableCell>
+                    <TableCell><Badge variant="outline" className="font-mono text-xs">{record.type}</Badge></TableCell>
                     <TableCell className="font-mono text-sm">{record.name}</TableCell>
                     <TableCell className="font-mono text-sm">{record.value}</TableCell>
-                    <TableCell>
-                      <CopyBtn value={record.value} />
-                    </TableCell>
+                    <TableCell><CopyBtn value={record.value} /></TableCell>
                   </TableRow>
                 ))}
               </TableBody>
