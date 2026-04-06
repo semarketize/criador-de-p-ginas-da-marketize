@@ -385,6 +385,19 @@ export function getColumnWidths(layout: ColumnsElementProps['layout']): string[]
 
 export function createDefaultSection(type: SectionType, id: string): Section {
   const defaults: Record<SectionType, SectionContent> = {
+    navbar: {
+      logo: 'A Sua Empresa',
+      links: [
+        { label: 'Início', url: '#' },
+        { label: 'Sobre', url: '#about' },
+        { label: 'Serviços', url: '#services' },
+        { label: 'Contacto', url: '#contact' },
+      ],
+      ctaText: 'Começar',
+      ctaLink: '#',
+      variant: 'simple',
+      sticky: true,
+    } as NavbarContent,
     hero: {
       title: 'Transforme o seu negócio',
       subtitle: 'A solução ideal para fazer crescer a sua empresa com eficiência e resultados.',
