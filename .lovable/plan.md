@@ -1,92 +1,83 @@
 
 
-# Templates de Páginas e Secções com Referência Visual
+# Carregamento Ultra-Rápido de Páginas Públicas
 
-## Situação Atual
+## Problema Atual
 
-- **Templates de páginas**: Existem apenas 4 templates básicos (Serviço Profissional, Produto Digital, Evento, Negócio Local) sem qualquer referência visual — são simples botões com texto.
-- **Galeria de secções**: Já tem mini-previews com blocos geométricos para variantes, mas falta diversidade de variantes e tipos.
+Existem **dois caminhos** de servir páginas, ambos com limitações:
 
-## O que vamos construir
+1. **Rota SPA** (`/p/:slug`): O browser carrega todo o bundle React (~300KB+), depois faz uma query ao banco, depois renderiza com React. Lento.
+2. **Edge Function** (`serve-page`): Gera HTML no servidor a cada pedido, mas consulta o banco **todas as vezes**. Cache-Control de apenas 60s/300s.
 
-### 1. Templates de Páginas com Preview Visual
+## Solução: HTML Estático Pré-Gerado
 
-Expandir de 4 para ~12 templates organizados por categoria, cada um com:
-- **Miniatura visual** (mini-preview com blocos, como já existe nas secções)
-- **Lista de secções incluídas** visível ao passar o rato
-- **Cores e variantes pré-configuradas** (não apenas secções padrão)
-- **Categorias**: Serviços, E-commerce, Restauração, Saúde, Educação, Imobiliário, Portfolio, Evento, SaaS, Landing Page, Institucional, Freelancer
+A abordagem mais rápida é **gerar o HTML no momento da publicação** e armazená-lo, eliminando toda a computação no momento do acesso.
 
-Cada template define: secções + variantes específicas + conteúdo contextualizado + tema/paleta.
+```text
+Fluxo atual:
+  Visitante → Edge Function → Query DB → Gera HTML → Responde
 
-### 2. Mais Variantes de Secções
+Fluxo novo:
+  Publicar → Gera HTML → Guarda no Storage (page-assets)
+  Visitante → Edge Function → Lê HTML do Storage (cache) → Responde
+```
 
-Adicionar variantes que faltam:
-- **Hero**: `hero-video` (com embed de vídeo), `hero-stats` (com números em destaque)
-- **Features**: `alternating` (zig-zag com imagem)
-- **Testimonials**: `carousel` (com navegação), `minimal` (só texto)
-- **Contact**: `minimal` (simples e compacto)
-- **Stats**: `centered` (centrado com destaque)
-- **CTA**: `split-image` (com imagem lateral)
+### Implementação em 3 partes
 
-### 3. UI de Seleção de Templates Redesenhada
+#### 1. Gerar HTML estático ao publicar
 
-Substituir a lista simples de templates por uma galeria visual com:
-- **Grid de cards** com mini-preview de toda a página (stack vertical de mini-secções)
-- **Filtro por categoria** (tabs ou chips no topo)
-- **Hover** mostra descrição + lista de secções
-- **Dialog maior** (max-w-3xl) para acomodar a galeria visual
+**Ficheiro: `src/hooks/usePages.ts`** — No `useUpdatePage`, quando `status === 'published'`, chamar uma nova edge function `generate-static-html` que:
+- Recebe o `page_id`
+- Busca os dados da página
+- Gera o HTML completo (reutilizando `buildFullHtml`)
+- Guarda em Storage: `page-assets/static/{page_id}.html`
+- Guarda também por slug: `page-assets/static/slug-{slug}.html`
 
-## Implementação Técnica
+**Ficheiro: `supabase/functions/generate-static-html/index.ts`** (nova edge function)
+- Recebe `{ page_id }` via POST
+- Busca a página no DB
+- Gera HTML com `buildFullHtml` (copiar lógica existente do serve-page)
+- Upload para bucket `page-assets` com path `static/{page_id}.html`
+- Responde com sucesso
 
-### Ficheiro: `src/types/editor.ts`
-- Adicionar interface `PageTemplate` com: `id`, `name`, `description`, `category`, `icon`, `sections` (com tipo + variante), `theme`, `previewSections`
+#### 2. Servir HTML estático na edge function
 
-### Ficheiro: `src/data/pageTemplates.ts` (novo)
-- Array de ~12 templates completos, cada um com secções pré-configuradas com conteúdo real para o nicho (não genérico)
-- Categorias definidas como constante
+**Ficheiro: `supabase/functions/serve-page/index.ts`** — Modificar para:
+- Primeiro tentar ler o HTML do Storage (`page-assets/static/{page_id}.html`)
+- Se existir, servir diretamente com cache longo (`Cache-Control: public, max-age=3600, s-maxage=86400`)
+- Fallback: gerar dinamicamente como faz hoje (e guardar no Storage para próxima vez)
 
-### Ficheiro: `src/components/editor/NewPageDialog.tsx`
-- Redesenhar o step `template`:
-  - Tabs de categorias no topo
-  - Grid 2-3 colunas de cards com mini-preview
-  - Cada card mostra stack vertical das secções do template (reutilizando os mini-preview components)
-  - Click seleciona e cria a página
-- Aumentar dialog para `sm:max-w-3xl`
+#### 3. Rota `/p/:slug` servir HTML estático
 
-### Ficheiro: `src/components/editor/PageTemplatePreview.tsx` (novo)
-- Componente que renderiza uma miniatura de página inteira: stack vertical dos mini-previews de cada secção do template
-- Reutiliza `NavbarPreview`, `HeroPreview`, etc. da SectionGallery (que precisam ser exportados)
+**Ficheiro: `src/pages/PublicPage.tsx`** — Duas opções (recomendo a A):
 
-### Ficheiro: `src/components/editor/SectionGallery.tsx`
-- Exportar os componentes de preview individuais para reutilização
-- Adicionar previews para as novas variantes
+**Opção A — Redirecionar para HTML estático**: Ao invés de renderizar com React, verificar se existe HTML no Storage e servir via iframe ou redirect. Mais simples.
 
-### Ficheiros de secções (HeroSection, etc.)
-- Implementar renderização das novas variantes adicionadas
+**Opção B — Manter SPA mas com prefetch**: Usar `<link rel="prefetch">` no `index.html` e React Query `staleTime` longo. Melhoria parcial.
 
-## Templates Propostos
+**Opção recomendada**: Criar uma rota no Vercel (`pages.semarketize.com/p/:slug`) que faz proxy direto ao ficheiro estático no Storage, sem carregar o React. Isso dá carregamento instantâneo.
 
-| Template | Categoria | Secções |
-|----------|-----------|---------|
-| Consultoria Premium | Serviços | navbar + hero(gradient) + features(cards) + stats + testimonials + cta + faq + footer |
-| Clínica de Saúde | Saúde | navbar + hero(split) + features(icon-left) + testimonials + contact(split) + footer |
-| Restaurante | Restauração | navbar(minimal) + hero(full-image) + features(grid) + testimonials(simple) + contact + footer |
-| Loja Online | E-commerce | navbar + hero(split) + features(cards) + pricing + testimonials + cta(banner) + footer |
-| Curso Online | Educação | navbar + hero(gradient) + features(list) + pricing(comparison) + testimonials + faq + footer |
-| Portfolio Criativo | Portfolio | navbar(minimal) + hero(minimal) + features(cards) + testimonials(large-quote) + contact + footer(minimal) |
-| Imobiliária | Imobiliário | navbar + hero(full-image) + features(bordered) + stats + testimonials + contact(split) + footer(columns) |
-| Evento / Conferência | Evento | navbar + hero(gradient) + features(grid) + pricing + faq + cta(floating) + footer |
-| SaaS / App | Tecnologia | navbar + hero(split) + logobar + features(cards) + pricing + testimonials + faq + cta + footer |
-| Landing Page Simples | Landing | hero(centered) + features(grid) + cta(banner) + footer(simple) |
-| Freelancer | Freelancer | navbar(minimal) + hero(minimal) + features(list) + testimonials(simple) + contact + footer(minimal) |
-| Institucional | Institucional | navbar + hero(centered) + features(icon-left) + stats + testimonials + contact + footer(columns) |
+### Otimizações adicionais incluídas
 
-## Ordem de Implementação
+- **Invalidação**: Ao republicar/editar, regenerar o HTML estático automaticamente
+- **Fonts preload**: Adicionar `<link rel="preload">` para as fontes no HTML gerado
+- **Imagens**: Adicionar `loading="lazy"` e `decoding="async"` nas imagens do HTML
+- **CSS inline**: O HTML já tem CSS inline (sem ficheiros externos além de fontes)
+- **Minificação**: Comprimir o HTML antes de guardar no Storage
 
-1. Criar `pageTemplates.ts` com todos os templates e conteúdo contextualizado
-2. Exportar previews da SectionGallery
-3. Criar `PageTemplatePreview.tsx`
-4. Redesenhar step `template` no `NewPageDialog`
-5. Adicionar novas variantes de secções (render nos ficheiros de secção)
+## Ficheiros afetados
+
+| Ficheiro | Ação |
+|---|---|
+| `supabase/functions/generate-static-html/index.ts` | Novo — gera e guarda HTML |
+| `supabase/functions/serve-page/index.ts` | Editar — ler do Storage primeiro |
+| `src/hooks/usePages.ts` | Editar — chamar geração ao publicar |
+| `src/pages/PublicPage.tsx` | Editar — servir HTML estático ou redirect |
+
+## Resultado esperado
+
+- **Primeira visita**: ~50-100ms (leitura do Storage + cache CDN)
+- **Visitas seguintes**: ~10-20ms (servido do cache CDN)
+- **Vs. atual SPA**: ~2-4 segundos (bundle React + query + render)
+- **Vs. atual edge function**: ~200-500ms (query DB + geração HTML)
 
