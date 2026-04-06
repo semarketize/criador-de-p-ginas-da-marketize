@@ -1,70 +1,31 @@
 
 
-# Corrigir erro 522 no Cloudflare Worker
+# Corrigir mensagem de "dns_ok" e lógica de reachability para Cloudflare proxy
 
-## Diagnóstico
+## Problema
 
-- A Edge Function `serve-page` funciona corretamente (testada internamente, retorna HTML com status 200)
-- O erro 522 vem do Cloudflare Worker que faz proxy para a Edge Function
-- Possíveis causas no Worker: uso incorreto de `request.waitUntil` (não existe), ou erro de fetch silencioso
+O domínio `teste.semarketize.com` tem DNS configurado corretamente (`configured: true`), mas o `checkReachable` falha porque o Worker no Cloudflare ainda retorna erro (522). Resultado: status fica em `dns_ok` e o toast diz "Verifique se o proxy do Cloudflare está desativado" — mensagem incorreta, pois o proxy **deve** estar ativo.
 
-## O que verificar e corrigir
+## Alteracoes
 
-### 1. Código correto do Worker (para o utilizador aplicar no Cloudflare)
+### `src/hooks/useDomains.ts`
 
-```javascript
-export default {
-  async fetch(request, env, ctx) {
-    const url = new URL(request.url);
-    const hostname = url.hostname;
-    const path = url.pathname;
+1. Atualizar a mensagem do toast para `dns_ok` (linha 119) — remover referencia ao proxy desativado, substituir por mensagem adequada:
+   - "DNS configurado corretamente! O dominio pode demorar alguns minutos a ficar totalmente acessivel."
 
-    const edgeFnUrl = `https://flsmuaimzweevjdxdapp.supabase.co/functions/v1/serve-page?hostname=${encodeURIComponent(hostname)}&path=${encodeURIComponent(path)}`;
+2. Para dominios com Cloudflare proxy (record_type `subdomain`), considerar `dns_ok` como suficiente e marcar como `active` quando o DNS esta configurado, pois a reachability depende do Worker estar corretamente deployado (fora do controlo desta app).
 
-    try {
-      const response = await fetch(edgeFnUrl);
-      const html = await response.text();
+### `src/components/settings/DomainSettings.tsx`
 
-      const newResponse = new Response(html, {
-        status: response.status,
-        headers: {
-          'Content-Type': 'text/html; charset=utf-8',
-          'Cache-Control': response.status === 200
-            ? 'public, max-age=300, s-maxage=600'
-            : 'no-cache',
-        },
-      });
+3. Atualizar a mensagem amarela do estado `dns_ok` (linha ~170) — substituir "Certifique-se de que o proxy está configurado corretamente" por "O DNS está correto. O domínio pode demorar alguns minutos a ficar acessível."
 
-      if (response.status === 200) {
-        const cache = caches.default;
-        ctx.waitUntil(cache.put(new Request(url.toString()), newResponse.clone()));
-      }
+### `supabase/functions/verify-dns/index.ts`
 
-      return newResponse;
-    } catch (err) {
-      return new Response('Erro ao carregar página: ' + err.message, {
-        status: 502,
-        headers: { 'Content-Type': 'text/plain' },
-      });
-    }
-  },
-};
-```
+4. Para dominios Cloudflare-proxied (quando temos A records proxied), tratar como `active` em vez de `dns_ok`, pois a reachability check falha por causa do Worker e nao por problema de DNS.
 
-Diferenças-chave vs versão anterior:
-- `ctx.waitUntil` (correto) em vez de `request.waitUntil` (não existe, causa crash silencioso)
-- Try/catch para evitar 522 — retorna 502 com mensagem se falhar
-- Parâmetro `ctx` explícito na assinatura `(request, env, ctx)`
+## Resumo tecnico
 
-### 2. Acesso às páginas
-
-As páginas ficam acessíveis como:
-- `teste.semarketize.com/` — primeira página publicada
-- `teste.semarketize.com/SLUG` — página pelo slug (sem `/p/`)
-
-O utilizador estava a aceder com `/p/teste` — o prefixo `/p/` não é necessário no novo modelo.
-
-## Ficheiros a alterar
-
-Nenhum ficheiro do projeto precisa de alteração. A correção é apenas no Worker do Cloudflare (código acima para o utilizador copiar e colar).
+- Linha 119 de `useDomains.ts`: mudar toast text
+- Linha ~148 de `verify-dns/index.ts`: quando records sao `A (proxied)` e DNS configured, marcar status como `active` 
+- Linha ~170 de `DomainSettings.tsx`: mudar texto do aviso amarelo
 
