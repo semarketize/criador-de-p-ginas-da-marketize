@@ -2,6 +2,7 @@ import { Section, SectionContent, SectionStyle, BlankContent, ElementStyle, SECT
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { X, Sparkles, Loader2, Type, Heading, ImageIcon, MousePointer, Minus, MoveVertical, Video, Columns } from 'lucide-react';
 import * as Icons from 'lucide-react';
+import { NavbarProperties } from './properties/NavbarProperties';
 import { HeroProperties } from './properties/HeroProperties';
 import { FeaturesProperties } from './properties/FeaturesProperties';
 import { CtaProperties } from './properties/CtaProperties';
@@ -106,6 +107,7 @@ export function PropertiesPanel({ section, onUpdateContent, onUpdateStyle, onClo
 
     const props = { content: section.content as any, onUpdate: onUpdateContent };
     switch (section.type) {
+      case 'navbar': return <NavbarProperties {...props} />;
       case 'hero': return <HeroProperties {...props} />;
       case 'features': return <FeaturesProperties {...props} />;
       case 'cta': return <CtaProperties {...props} />;
