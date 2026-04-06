@@ -29,7 +29,7 @@ import {
   ArrowLeft, Users, FileText, BarChart3, Mail, Shield, Trash2, Loader2,
   Search, Plus, Eye, Globe, Ban, UserCheck, UserX, Pencil, Key,
   TrendingUp, Clock, CheckCircle, XCircle, ExternalLink, RefreshCw,
-  Copy, MoreHorizontal,
+  Copy, MoreHorizontal, Bell, Send,
 } from 'lucide-react';
 import {
   DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger, DropdownMenuSeparator,
@@ -84,6 +84,7 @@ export default function AdminPanel() {
             <TabsTrigger value="submissions" className="gap-1.5 text-xs"><Mail className="h-3.5 w-3.5" /> Submissões</TabsTrigger>
             <TabsTrigger value="domains" className="gap-1.5 text-xs"><Globe className="h-3.5 w-3.5" /> Domínios</TabsTrigger>
             <TabsTrigger value="roles" className="gap-1.5 text-xs"><Shield className="h-3.5 w-3.5" /> Papéis</TabsTrigger>
+            <TabsTrigger value="notifications" className="gap-1.5 text-xs"><Bell className="h-3.5 w-3.5" /> Notificações</TabsTrigger>
           </TabsList>
 
           <TabsContent value="overview"><OverviewTab /></TabsContent>
@@ -93,6 +94,7 @@ export default function AdminPanel() {
           <TabsContent value="submissions"><SubmissionsTab /></TabsContent>
           <TabsContent value="domains"><DomainsTab /></TabsContent>
           <TabsContent value="roles"><RolesTab /></TabsContent>
+          <TabsContent value="notifications"><NotificationsTab /></TabsContent>
         </Tabs>
       </main>
     </div>
