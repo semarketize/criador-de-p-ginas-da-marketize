@@ -1,6 +1,6 @@
 import { Section, SectionContent, SectionStyle, BlankContent, ElementStyle, SECTION_LABELS } from '@/types/editor';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { X, Sparkles, Loader2, Type, Heading, ImageIcon, MousePointer, Minus, MoveVertical, Video, Columns } from 'lucide-react';
+import { X, Sparkles, Loader2, Type, Heading, ImageIcon, MousePointer, Minus, MoveVertical, Video, Columns, MessageCircle } from 'lucide-react';
 import * as Icons from 'lucide-react';
 import { NavbarProperties } from './properties/NavbarProperties';
 import { HeroProperties } from './properties/HeroProperties';
@@ -41,6 +41,7 @@ const ELEMENT_TYPES = [
   { type: 'icon', label: 'Ícone', icon: (Icons as any).Star },
   { type: 'video', label: 'Vídeo', icon: Video },
   { type: 'columns', label: 'Colunas', icon: Columns },
+  { type: 'whatsapp', label: 'WhatsApp', icon: MessageCircle },
 ] as const;
 
 export function PropertiesPanel({ section, onUpdateContent, onUpdateStyle, onClose, selectedElementId, onSelectElement, onAddElement }: Props) {
