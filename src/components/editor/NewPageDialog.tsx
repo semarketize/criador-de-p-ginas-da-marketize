@@ -10,34 +10,14 @@ import { supabase } from '@/integrations/supabase/client';
 import { nanoid } from 'nanoid';
 import { Bot, LayoutTemplate, Hammer, ArrowLeft, Loader2, Sparkles, ChevronRight, Building2, Users, MessageSquare, LayoutGrid } from 'lucide-react';
 import { toast } from 'sonner';
+import { PAGE_TEMPLATES, TEMPLATE_CATEGORIES, TemplateCategory, PageTemplate } from '@/data/pageTemplates';
+import { PageTemplatePreview } from './PageTemplatePreview';
+import { ScrollArea } from '@/components/ui/scroll-area';
 
 interface Props {
   open: boolean;
   onOpenChange: (open: boolean) => void;
 }
-
-const TEMPLATES = [
-  {
-    name: 'Serviço Profissional',
-    description: 'Ideal para consultórios, escritórios e serviços',
-    sections: ['hero', 'features', 'testimonials', 'cta', 'faq', 'footer'] as const,
-  },
-  {
-    name: 'Produto Digital',
-    description: 'Perfeito para SaaS, apps e ferramentas',
-    sections: ['hero', 'features', 'cta', 'testimonials', 'footer'] as const,
-  },
-  {
-    name: 'Evento / Lançamento',
-    description: 'Para webinars, eventos e lançamentos',
-    sections: ['hero', 'cta', 'faq', 'footer'] as const,
-  },
-  {
-    name: 'Negócio Local',
-    description: 'Restaurantes, lojas e comércios locais',
-    sections: ['hero', 'features', 'testimonials', 'faq', 'footer'] as const,
-  },
-];
 
 const AI_STEPS = [
   'A analisar o seu negócio...',
@@ -84,6 +64,7 @@ type AIWizardStep = 1 | 2 | 3 | 4 | 5 | 6;
 export function NewPageDialog({ open, onOpenChange }: Props) {
   const [step, setStep] = useState<Step>('choose');
   const [title, setTitle] = useState('');
+  const [selectedCategory, setSelectedCategory] = useState<TemplateCategory>('todos');
   
   // AI Wizard state
   const [wizardStep, setWizardStep] = useState<AIWizardStep>(1);
@@ -101,6 +82,7 @@ export function NewPageDialog({ open, onOpenChange }: Props) {
   const reset = () => {
     setStep('choose');
     setTitle('');
+    setSelectedCategory('todos');
     setWizardStep(1);
     setBusinessType('');
     setBusinessDetails('');
@@ -127,14 +109,14 @@ export function NewPageDialog({ open, onOpenChange }: Props) {
     navigate(`/editor/${result.id}`);
   };
 
-  const handleCreateFromTemplate = async (templateIndex: number) => {
-    const template = TEMPLATES[templateIndex];
-    const sections: Section[] = template.sections.map((type) =>
-      createDefaultSection(type, nanoid(8))
+  const handleCreateFromTemplate = async (template: PageTemplate) => {
+    const sections: Section[] = template.sections.map((s) =>
+      createDefaultSection(s.type, nanoid(8), s.variant)
     );
     const result = await createPage.mutateAsync({
       title: title || template.name,
       content: sections,
+      theme: template.theme,
     });
     handleClose(false);
     navigate(`/editor/${result.id}`);
@@ -236,6 +218,10 @@ ${title ? `Nome da página/empresa: ${title}.` : ''}`;
     5: { title: 'Estrutura da página', desc: 'Quantas secções deseja?', icon: <LayoutGrid className="h-4 w-4" /> },
     6: { title: 'Resumo', desc: 'Reveja as suas escolhas antes de gerar', icon: <Sparkles className="h-4 w-4" /> },
   };
+
+  const filteredTemplates = selectedCategory === 'todos'
+    ? PAGE_TEMPLATES
+    : PAGE_TEMPLATES.filter(t => t.category === selectedCategory);
 
   const renderWizardContent = () => {
     switch (wizardStep) {
@@ -381,7 +367,7 @@ ${title ? `Nome da página/empresa: ${title}.` : ''}`;
 
   return (
     <Dialog open={open} onOpenChange={handleClose}>
-      <DialogContent className="sm:max-w-lg" style={{ borderRadius: 'var(--pf-radius-card)' }}>
+      <DialogContent className={step === 'template' ? 'sm:max-w-3xl' : 'sm:max-w-lg'} style={{ borderRadius: 'var(--pf-radius-card)' }}>
         <DialogHeader>
           <DialogTitle className="font-display">
             {step === 'choose' && 'Nova Página'}
@@ -475,7 +461,6 @@ ${title ? `Nome da página/empresa: ${title}.` : ''}`;
               </div>
             ) : (
               <>
-                {/* Progress indicator */}
                 <div className="flex items-center gap-1">
                   {[1, 2, 3, 4, 5, 6].map((s) => (
                     <div
@@ -520,25 +505,59 @@ ${title ? `Nome da página/empresa: ${title}.` : ''}`;
 
         {step === 'template' && (
           <div className="space-y-3 py-2">
-            <Button variant="ghost" size="sm" onClick={() => setStep('choose')} className="gap-1 -ml-2">
-              <ArrowLeft className="h-3.5 w-3.5" /> Voltar
-            </Button>
-            {TEMPLATES.map((tpl, i) => (
-              <button
-                key={i}
-                onClick={() => handleCreateFromTemplate(i)}
-                disabled={createPage.isPending}
-                className="w-full flex items-center gap-3 p-3 rounded-lg border border-border hover:bg-muted/50 text-left transition-colors disabled:opacity-50"
-              >
-                <div className="flex items-center justify-center w-8 h-8 rounded-md bg-muted text-xs font-medium text-muted-foreground">
-                  {tpl.sections.length}
-                </div>
-                <div>
-                  <p className="text-sm font-medium text-foreground">{tpl.name}</p>
-                  <p className="text-xs text-muted-foreground">{tpl.description}</p>
-                </div>
-              </button>
-            ))}
+            <div className="flex items-center gap-2">
+              <Button variant="ghost" size="sm" onClick={() => setStep('choose')} className="gap-1 -ml-2 shrink-0">
+                <ArrowLeft className="h-3.5 w-3.5" /> Voltar
+              </Button>
+            </div>
+
+            {/* Category filter chips */}
+            <ScrollArea className="w-full">
+              <div className="flex gap-1.5 pb-1">
+                {TEMPLATE_CATEGORIES.map((cat) => (
+                  <button
+                    key={cat.value}
+                    onClick={() => setSelectedCategory(cat.value)}
+                    className={`shrink-0 px-3 py-1.5 rounded-full text-xs font-medium transition-all ${
+                      selectedCategory === cat.value
+                        ? 'bg-primary text-primary-foreground'
+                        : 'bg-muted text-muted-foreground hover:bg-muted/80'
+                    }`}
+                  >
+                    {cat.label}
+                  </button>
+                ))}
+              </div>
+            </ScrollArea>
+
+            {/* Template grid */}
+            <ScrollArea className="h-[400px]">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pr-2">
+                {filteredTemplates.map((tpl) => (
+                  <button
+                    key={tpl.id}
+                    onClick={() => handleCreateFromTemplate(tpl)}
+                    disabled={createPage.isPending}
+                    className="group flex flex-col rounded-xl border border-border hover:border-primary/50 hover:shadow-md transition-all overflow-hidden text-left disabled:opacity-50 bg-card"
+                  >
+                    {/* Mini page preview */}
+                    <div className="p-2 bg-muted/30 group-hover:bg-primary/5 transition-colors">
+                      <PageTemplatePreview sections={tpl.sections} />
+                    </div>
+                    {/* Info */}
+                    <div className="p-3 space-y-1 flex-1">
+                      <p className="text-sm font-semibold text-foreground leading-tight">{tpl.name}</p>
+                      <p className="text-[11px] text-muted-foreground leading-snug line-clamp-2">{tpl.description}</p>
+                      <div className="flex items-center gap-1 pt-1">
+                        <span className="text-[10px] text-muted-foreground bg-muted px-1.5 py-0.5 rounded-full">
+                          {tpl.sections.length} secções
+                        </span>
+                      </div>
+                    </div>
+                  </button>
+                ))}
+              </div>
+            </ScrollArea>
           </div>
         )}
 
