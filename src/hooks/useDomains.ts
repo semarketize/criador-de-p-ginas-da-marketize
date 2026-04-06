@@ -1,0 +1,117 @@
+import { useQuery, useMutation, useQueryClient } from '@tanstack/react-query';
+import { supabase } from '@/integrations/supabase/client';
+import { useAuth } from '@/contexts/AuthContext';
+import { toast } from 'sonner';
+
+export interface CustomDomain {
+  id: string;
+  user_id: string;
+  domain: string;
+  record_type: string;
+  status: string;
+  verified_at: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export function useDomains() {
+  const { user } = useAuth();
+  return useQuery({
+    queryKey: ['custom-domains', user?.id],
+    queryFn: async () => {
+      const { data, error } = await supabase
+        .from('custom_domains' as any)
+        .select('*')
+        .order('created_at', { ascending: false });
+      if (error) throw error;
+      return (data || []) as unknown as CustomDomain[];
+    },
+    enabled: !!user,
+  });
+}
+
+export function useSaveDomain() {
+  const qc = useQueryClient();
+  const { user } = useAuth();
+  return useMutation({
+    mutationFn: async ({ domain, recordType }: { domain: string; recordType: string }) => {
+      const { data, error } = await supabase
+        .from('custom_domains' as any)
+        .upsert(
+          { domain, record_type: recordType, user_id: user!.id, status: 'pending' } as any,
+          { onConflict: 'domain' }
+        )
+        .select()
+        .single();
+      if (error) throw error;
+      return data as unknown as CustomDomain;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['custom-domains'] });
+      toast.success('Domínio guardado!');
+    },
+    onError: (err: any) => {
+      if (err?.message?.includes('duplicate')) {
+        toast.error('Este domínio já está registado.');
+      } else {
+        toast.error('Erro ao guardar domínio: ' + err.message);
+      }
+    },
+  });
+}
+
+export function useDeleteDomain() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async (id: string) => {
+      const { error } = await supabase
+        .from('custom_domains' as any)
+        .delete()
+        .eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['custom-domains'] });
+      toast.success('Domínio removido.');
+    },
+    onError: (err: any) => {
+      toast.error('Erro ao remover: ' + err.message);
+    },
+  });
+}
+
+export function useVerifyDomain() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, domain, recordType }: { id: string; domain: string; recordType: string }) => {
+      const type = recordType === 'subdomain' ? 'CNAME' : 'A';
+      const { data, error } = await supabase.functions.invoke('verify-dns', {
+        body: { domain, type },
+      });
+      if (error) throw error;
+
+      const newStatus = data.configured ? 'active' : 'error';
+      const updates: any = { status: newStatus };
+      if (data.configured) updates.verified_at = new Date().toISOString();
+
+      const { error: updateErr } = await supabase
+        .from('custom_domains' as any)
+        .update(updates)
+        .eq('id', id);
+      if (updateErr) throw updateErr;
+
+      return { ...data, dbStatus: newStatus };
+    },
+    onSuccess: (data) => {
+      qc.invalidateQueries({ queryKey: ['custom-domains'] });
+      if (data.configured) {
+        toast.success('DNS verificado com sucesso!');
+      } else {
+        toast.error('DNS ainda não está configurado corretamente.');
+      }
+    },
+    onError: (err: any) => {
+      toast.error('Erro na verificação: ' + err.message);
+    },
+  });
+}
