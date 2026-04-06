@@ -7,18 +7,35 @@ import { Badge } from '@/components/ui/badge';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
-import { Copy, Check, Globe, Server, ShieldCheck, HelpCircle, ChevronRight, AlertCircle } from 'lucide-react';
+import { Copy, Check, Globe, Server, ShieldCheck, HelpCircle, ChevronRight, AlertCircle, Loader2, Search, CheckCircle2, XCircle } from 'lucide-react';
 import { toast } from 'sonner';
+import { supabase } from '@/integrations/supabase/client';
 
 const DOMAIN_REGEX = /^([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}$/;
 
 type RecordType = 'root' | 'subdomain';
 type DomainStatus = 'idle' | 'pending' | 'verifying' | 'active' | 'error';
 
+interface DnsRecord {
+  type: string;
+  name: string;
+  value: string;
+  ttl?: number;
+}
+
+interface VerifyResult {
+  domain: string;
+  type: string;
+  records: DnsRecord[];
+  configured: boolean;
+  status: 'active' | 'misconfigured' | 'not_found';
+  checkedAt: string;
+}
+
 const STATUS_CONFIG: Record<DomainStatus, { label: string; variant: 'default' | 'secondary' | 'destructive' | 'outline' }> = {
   idle: { label: 'Não configurado', variant: 'outline' },
   pending: { label: 'Pendente', variant: 'secondary' },
-  verifying: { label: 'A verificar', variant: 'default' },
+  verifying: { label: 'A verificar...', variant: 'default' },
   active: { label: 'Ativo', variant: 'default' },
   error: { label: 'Erro', variant: 'destructive' },
 };
@@ -26,14 +43,18 @@ const STATUS_CONFIG: Record<DomainStatus, { label: string; variant: 'default' | 
 export default function DomainSettings() {
   const [domain, setDomain] = useState('');
   const [recordType, setRecordType] = useState<RecordType>('root');
-  const [status] = useState<DomainStatus>('idle');
+  const [status, setStatus] = useState<DomainStatus>('idle');
   const [copiedValue, setCopiedValue] = useState<string | null>(null);
   const [domainError, setDomainError] = useState('');
+  const [verifyResult, setVerifyResult] = useState<VerifyResult | null>(null);
+  const [isVerifying, setIsVerifying] = useState(false);
 
   const isSubdomain = recordType === 'subdomain';
 
   const handleDomainChange = (value: string) => {
     setDomain(value);
+    setVerifyResult(null);
+    setStatus('idle');
     if (value && !DOMAIN_REGEX.test(value)) {
       setDomainError('Formato inválido. Ex: meusite.com ou blog.meusite.com');
     } else {
@@ -46,6 +67,44 @@ export default function DomainSettings() {
     setCopiedValue(text);
     setTimeout(() => setCopiedValue(null), 2000);
     toast.success('Copiado!');
+  };
+
+  const handleVerifyDns = async () => {
+    if (!domain || !DOMAIN_REGEX.test(domain)) {
+      setDomainError('Insira um domínio válido antes de verificar');
+      return;
+    }
+
+    setIsVerifying(true);
+    setStatus('verifying');
+    setVerifyResult(null);
+
+    try {
+      const { data, error } = await supabase.functions.invoke('verify-dns', {
+        body: { domain, type: isSubdomain ? 'CNAME' : 'A' },
+      });
+
+      if (error) throw error;
+
+      const result = data as VerifyResult;
+      setVerifyResult(result);
+
+      if (result.configured) {
+        setStatus('active');
+        toast.success('DNS configurado corretamente! O domínio está a apontar para o endereço correto.');
+      } else if (result.status === 'misconfigured') {
+        setStatus('error');
+        toast.error('DNS encontrado mas a apontar para endereço incorreto.');
+      } else {
+        setStatus('pending');
+        toast.warning('Nenhum registo DNS encontrado. Verifique se configurou os registos no seu registrador.');
+      }
+    } catch (err) {
+      setStatus('error');
+      toast.error('Erro ao verificar DNS: ' + (err as Error).message);
+    } finally {
+      setIsVerifying(false);
+    }
   };
 
   const CopyBtn = ({ value }: { value: string }) => (
@@ -81,7 +140,7 @@ export default function DomainSettings() {
     {
       number: 3,
       title: 'Verificação e SSL',
-      description: 'O certificado SSL será emitido automaticamente após a propagação DNS',
+      description: 'Verifique o DNS e o certificado SSL será emitido automaticamente',
       icon: ShieldCheck,
     },
   ];
@@ -128,7 +187,7 @@ export default function DomainSettings() {
           <CardDescription>Escolha se pretende configurar um domínio raiz ou um subdomínio</CardDescription>
         </CardHeader>
         <CardContent className="space-y-4">
-          <ToggleGroup type="single" value={recordType} onValueChange={(v) => v && setRecordType(v as RecordType)} className="justify-start">
+          <ToggleGroup type="single" value={recordType} onValueChange={(v) => { if (v) { setRecordType(v as RecordType); setVerifyResult(null); setStatus('idle'); } }} className="justify-start">
             <ToggleGroupItem value="root" className="gap-2 px-4">
               <Globe className="h-4 w-4" />
               Domínio raiz
@@ -265,18 +324,109 @@ export default function DomainSettings() {
         <CardHeader>
           <CardTitle className="text-base flex items-center gap-2">
             <span className="flex h-6 w-6 items-center justify-center rounded-full bg-primary text-primary-foreground text-xs font-bold">3</span>
-            Verificação e SSL
+            Verificação DNS
           </CardTitle>
-          <CardDescription>Após configurar o DNS, aguarde a propagação e o certificado SSL será emitido automaticamente</CardDescription>
+          <CardDescription>Verifique se os registos DNS estão corretamente configurados</CardDescription>
         </CardHeader>
-        <CardContent>
+        <CardContent className="space-y-4">
+          <Button
+            onClick={handleVerifyDns}
+            disabled={isVerifying || !domain || !!domainError}
+            className="gap-2"
+          >
+            {isVerifying ? (
+              <Loader2 className="h-4 w-4 animate-spin" />
+            ) : (
+              <Search className="h-4 w-4" />
+            )}
+            {isVerifying ? 'A verificar...' : 'Verificar DNS agora'}
+          </Button>
+
+          {verifyResult && (
+            <div className={`rounded-lg border p-4 space-y-3 ${
+              verifyResult.configured
+                ? 'border-green-200 bg-green-50 dark:border-green-900 dark:bg-green-950/30'
+                : verifyResult.status === 'misconfigured'
+                  ? 'border-destructive/30 bg-destructive/5'
+                  : 'border-yellow-200 bg-yellow-50 dark:border-yellow-900 dark:bg-yellow-950/30'
+            }`}>
+              <div className="flex items-center gap-2">
+                {verifyResult.configured ? (
+                  <CheckCircle2 className="h-5 w-5 text-green-600 dark:text-green-400" />
+                ) : (
+                  <XCircle className={`h-5 w-5 ${verifyResult.status === 'misconfigured' ? 'text-destructive' : 'text-yellow-600 dark:text-yellow-400'}`} />
+                )}
+                <p className="text-sm font-medium">
+                  {verifyResult.configured
+                    ? 'DNS configurado corretamente!'
+                    : verifyResult.status === 'misconfigured'
+                      ? 'Registos DNS encontrados, mas a apontar para endereço incorreto'
+                      : 'Nenhum registo DNS encontrado'}
+                </p>
+              </div>
+
+              {verifyResult.records.length > 0 && (
+                <div className="space-y-1.5">
+                  <p className="text-xs font-medium text-muted-foreground">Registos encontrados:</p>
+                  <div className="rounded border border-border overflow-hidden">
+                    <Table>
+                      <TableHeader>
+                        <TableRow>
+                          <TableHead className="text-xs h-8">Tipo</TableHead>
+                          <TableHead className="text-xs h-8">Valor</TableHead>
+                          <TableHead className="text-xs h-8 w-16">TTL</TableHead>
+                          <TableHead className="text-xs h-8 w-16">Status</TableHead>
+                        </TableRow>
+                      </TableHeader>
+                      <TableBody>
+                        {verifyResult.records.map((r, i) => {
+                          const isCorrect = r.type === 'A'
+                            ? r.value === '185.158.133.1'
+                            : r.value.toLowerCase() === 'cname.lovable.app';
+                          return (
+                            <TableRow key={i}>
+                              <TableCell className="text-xs font-mono py-1.5">
+                                <Badge variant="outline" className="text-[10px]">{r.type}</Badge>
+                              </TableCell>
+                              <TableCell className="text-xs font-mono py-1.5">{r.value}</TableCell>
+                              <TableCell className="text-xs py-1.5">{r.ttl ?? '—'}</TableCell>
+                              <TableCell className="py-1.5">
+                                {isCorrect ? (
+                                  <CheckCircle2 className="h-3.5 w-3.5 text-green-600 dark:text-green-400" />
+                                ) : (
+                                  <XCircle className="h-3.5 w-3.5 text-destructive" />
+                                )}
+                              </TableCell>
+                            </TableRow>
+                          );
+                        })}
+                      </TableBody>
+                    </Table>
+                  </div>
+                </div>
+              )}
+
+              {!verifyResult.configured && (
+                <p className="text-xs text-muted-foreground">
+                  {verifyResult.status === 'not_found'
+                    ? 'Os registos DNS ainda não foram propagados. Certifique-se de que os adicionou no seu registrador e aguarde até 72 horas.'
+                    : `Os registos encontrados não apontam para o endereço correto. O valor esperado é ${isSubdomain ? 'cname.lovable.app' : '185.158.133.1'}.`}
+                </p>
+              )}
+
+              <p className="text-[10px] text-muted-foreground">
+                Última verificação: {new Date(verifyResult.checkedAt).toLocaleString('pt-PT')}
+              </p>
+            </div>
+          )}
+
           <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-2">
             <div className="flex items-center gap-2">
               <ShieldCheck className="h-5 w-5 text-primary" />
               <p className="text-sm font-medium text-foreground">SSL automático</p>
             </div>
             <p className="text-sm text-muted-foreground">
-              Após a propagação DNS (pode demorar até 72 horas), o certificado HTTPS será provisionado automaticamente. Não é necessária nenhuma ação adicional.
+              Após a propagação DNS, o certificado HTTPS será provisionado automaticamente. Não é necessária nenhuma ação adicional.
             </p>
           </div>
         </CardContent>
