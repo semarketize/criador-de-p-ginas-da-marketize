@@ -16,10 +16,22 @@ import { LogoBarProperties } from './properties/LogoBarProperties';
 import { StyleProperties } from './properties/StyleProperties';
 import { AdvancedProperties } from './properties/AdvancedProperties';
 import { ElementProperties } from './properties/ElementProperties';
+import { NavbarStylePanel } from './properties/NavbarStylePanel';
+import { HeroStylePanel } from './properties/HeroStylePanel';
+import { FeaturesStylePanel } from './properties/FeaturesStylePanel';
+import { CtaStylePanel } from './properties/CtaStylePanel';
+import { PricingStylePanel } from './properties/PricingStylePanel';
+import { TestimonialsStylePanel } from './properties/TestimonialsStylePanel';
+import { FaqStylePanel } from './properties/FaqStylePanel';
+import { FooterStylePanel } from './properties/FooterStylePanel';
+import { ContactStylePanel } from './properties/ContactStylePanel';
+import { StatsStylePanel } from './properties/StatsStylePanel';
 import { ScrollArea } from '@/components/ui/scroll-area';
 import { supabase } from '@/integrations/supabase/client';
 import { useState } from 'react';
 import { toast } from 'sonner';
+import { Separator } from '@/components/ui/separator';
+import { Label } from '@/components/ui/label';
 
 interface Props {
   section: Section;
@@ -148,6 +160,24 @@ export function PropertiesPanel({ section, onUpdateContent, onUpdateStyle, onClo
     }
   };
 
+  const renderSectionStylePanel = () => {
+    if (isBlank) return null;
+    const props = { content: section.content as any, onUpdate: onUpdateContent };
+    switch (section.type) {
+      case 'navbar': return <NavbarStylePanel {...props} />;
+      case 'hero': return <HeroStylePanel {...props} />;
+      case 'features': return <FeaturesStylePanel {...props} />;
+      case 'cta': return <CtaStylePanel {...props} />;
+      case 'pricing': return <PricingStylePanel {...props} />;
+      case 'testimonials': return <TestimonialsStylePanel {...props} />;
+      case 'faq': return <FaqStylePanel {...props} />;
+      case 'footer': return <FooterStylePanel {...props} />;
+      case 'contact': return <ContactStylePanel {...props} />;
+      case 'stats': return <StatsStylePanel {...props} />;
+      default: return null;
+    }
+  };
+
   const panelTitle = isBlank && selectedElement
     ? `Elemento: ${selectedElement.type}`
     : SECTION_LABELS[section.type];
@@ -187,6 +217,15 @@ export function PropertiesPanel({ section, onUpdateContent, onUpdateStyle, onClo
             {renderContentPanel()}
           </TabsContent>
           <TabsContent value="style" className="p-3 space-y-4 mt-0">
+            {/* Section-specific style controls (typography, colors, buttons) */}
+            {renderSectionStylePanel()}
+            {renderSectionStylePanel() && (
+              <>
+                <Separator className="my-2" />
+                <Label className="text-xs font-semibold text-muted-foreground">Secção</Label>
+              </>
+            )}
+            {/* General section style (background, padding, shadow, etc.) */}
             <StyleProperties style={section.style || {}} onUpdate={onUpdateStyle} />
           </TabsContent>
           <TabsContent value="advanced" className="p-3 space-y-4 mt-0">
