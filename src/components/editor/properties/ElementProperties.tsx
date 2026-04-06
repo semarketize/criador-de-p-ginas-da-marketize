@@ -1,4 +1,4 @@
-import { PageElement, ElementStyle, TextElementProps, HeadingElementProps, ImageElementProps, ButtonElementProps, DividerElementProps, SpacerElementProps, IconElementProps, VideoElementProps, WhatsAppElementProps } from '@/types/editor';
+import { PageElement, ElementStyle, TextElementProps, HeadingElementProps, ImageElementProps, ButtonElementProps, DividerElementProps, SpacerElementProps, IconElementProps, VideoElementProps, WhatsAppElementProps, CountdownElementProps } from '@/types/editor';
 import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
@@ -46,7 +46,7 @@ export function ElementProperties({ element, onUpdate, onUpdateStyle, onDelete }
 
   const ELEMENT_LABELS: Record<string, string> = {
     heading: 'Título', text: 'Texto', image: 'Imagem', button: 'Botão',
-    divider: 'Separador', spacer: 'Espaçador', icon: 'Ícone', video: 'Vídeo', columns: 'Colunas', whatsapp: 'WhatsApp',
+    divider: 'Separador', spacer: 'Espaçador', icon: 'Ícone', video: 'Vídeo', columns: 'Colunas', whatsapp: 'WhatsApp', countdown: 'Countdown',
   };
 
   return (
@@ -342,6 +342,65 @@ export function ElementProperties({ element, onUpdate, onUpdateStyle, onDelete }
       })()}
 
       {/* Element Spacing Controls */}
+      {element.type === 'countdown' && (() => {
+        const cd = p as CountdownElementProps;
+        return (
+          <>
+            <div className="space-y-1.5">
+              <Label className="text-xs">Data e hora alvo</Label>
+              <Input type="datetime-local" value={cd.targetDate ? cd.targetDate.slice(0, 16) : ''} onChange={(e) => set('targetDate', new Date(e.target.value).toISOString())} className="h-8 text-xs" />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs">Texto acima do timer</Label>
+              <Input value={cd.label || ''} onChange={(e) => set('label', e.target.value)} placeholder="Oferta termina em:" className="h-8 text-xs" />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs">Mensagem ao expirar</Label>
+              <Input value={cd.expiredMessage || ''} onChange={(e) => set('expiredMessage', e.target.value)} placeholder="Oferta expirada!" className="h-8 text-xs" />
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs">Estilo</Label>
+              <Select value={cd.variant || 'boxes'} onValueChange={(v) => set('variant', v)}>
+                <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="boxes">Caixas (padrão)</SelectItem>
+                  <SelectItem value="inline">Inline</SelectItem>
+                  <SelectItem value="minimal">Minimalista</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs">Tamanho</Label>
+              <Select value={cd.size || 'md'} onValueChange={(v) => set('size', v)}>
+                <SelectTrigger className="h-8 text-xs"><SelectValue /></SelectTrigger>
+                <SelectContent>
+                  <SelectItem value="sm">Pequeno</SelectItem>
+                  <SelectItem value="md">Médio</SelectItem>
+                  <SelectItem value="lg">Grande</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div className="space-y-1.5">
+              <Label className="text-xs">Cores</Label>
+              <div className="grid grid-cols-3 gap-2">
+                <div className="space-y-1">
+                  <span className="text-[10px] text-muted-foreground">Fundo</span>
+                  <Input type="color" value={cd.bgColor || '#1e293b'} onChange={(e) => set('bgColor', e.target.value)} className="h-8 w-full p-0.5 cursor-pointer" />
+                </div>
+                <div className="space-y-1">
+                  <span className="text-[10px] text-muted-foreground">Números</span>
+                  <Input type="color" value={cd.textColor || '#ffffff'} onChange={(e) => set('textColor', e.target.value)} className="h-8 w-full p-0.5 cursor-pointer" />
+                </div>
+                <div className="space-y-1">
+                  <span className="text-[10px] text-muted-foreground">Texto</span>
+                  <Input type="color" value={cd.labelColor || '#94a3b8'} onChange={(e) => set('labelColor', e.target.value)} className="h-8 w-full p-0.5 cursor-pointer" />
+                </div>
+              </div>
+            </div>
+          </>
+        );
+      })()}
+
       {onUpdateStyle && (
         <Collapsible open={showSpacing} onOpenChange={setShowSpacing}>
           <CollapsibleTrigger className="w-full flex items-center gap-2 px-3 py-2 rounded-lg border border-border text-xs font-medium hover:bg-muted/50 transition-colors">

@@ -39,7 +39,18 @@ export interface ElementStyle {
 
 // ── Element types for blank sections ──
 
-export type ElementType = 'text' | 'heading' | 'image' | 'button' | 'divider' | 'spacer' | 'icon' | 'video' | 'columns' | 'whatsapp';
+export type ElementType = 'text' | 'heading' | 'image' | 'button' | 'divider' | 'spacer' | 'icon' | 'video' | 'columns' | 'whatsapp' | 'countdown';
+
+export interface CountdownElementProps {
+  targetDate: string; // ISO string
+  label?: string;
+  expiredMessage?: string;
+  variant?: 'boxes' | 'inline' | 'minimal';
+  size?: 'sm' | 'md' | 'lg';
+  bgColor?: string;
+  textColor?: string;
+  labelColor?: string;
+}
 
 export interface ElementBase {
   id: string;

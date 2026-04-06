@@ -1,9 +1,67 @@
-import { BlankContent, PageElement, ElementStyle, TextElementProps, HeadingElementProps, ImageElementProps, ButtonElementProps, DividerElementProps, SpacerElementProps, IconElementProps, VideoElementProps, ColumnsElementProps, WhatsAppElementProps, getColumnWidths, COLUMN_LAYOUTS } from '@/types/editor';
+import { BlankContent, PageElement, ElementStyle, TextElementProps, HeadingElementProps, ImageElementProps, ButtonElementProps, DividerElementProps, SpacerElementProps, IconElementProps, VideoElementProps, ColumnsElementProps, WhatsAppElementProps, CountdownElementProps, getColumnWidths, COLUMN_LAYOUTS } from '@/types/editor';
 import { InlineEditable } from '../InlineEditable';
-import { Plus, Type, Heading, ImageIcon, MousePointer, Minus, MoveVertical, Sparkles, Video, GripVertical, Columns, MessageCircle } from 'lucide-react';
+import { Plus, Type, Heading, ImageIcon, MousePointer, Minus, MoveVertical, Sparkles, Video, GripVertical, Columns, MessageCircle, Timer } from 'lucide-react';
 import * as Icons from 'lucide-react';
 import { nanoid } from 'nanoid';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+
+function CountdownDisplay({ targetDate, label, expiredMessage, variant = 'boxes', size = 'md', bgColor, textColor, labelColor }: CountdownElementProps) {
+  const [now, setNow] = useState(Date.now());
+  useEffect(() => { const t = setInterval(() => setNow(Date.now()), 1000); return () => clearInterval(t); }, []);
+
+  const diff = Math.max(0, new Date(targetDate).getTime() - now);
+  const days = Math.floor(diff / 86400000);
+  const hours = Math.floor((diff % 86400000) / 3600000);
+  const minutes = Math.floor((diff % 3600000) / 60000);
+  const seconds = Math.floor((diff % 60000) / 1000);
+  const expired = diff <= 0;
+
+  const sizeMap = { sm: { num: 'text-xl', lbl: 'text-[10px]', gap: 'gap-2', pad: 'p-2', title: 'text-xs' }, md: { num: 'text-3xl', lbl: 'text-xs', gap: 'gap-3', pad: 'p-3', title: 'text-sm' }, lg: { num: 'text-5xl', lbl: 'text-sm', gap: 'gap-4', pad: 'p-4', title: 'text-base' } };
+  const s = sizeMap[size];
+  const bg = bgColor || '#1e293b';
+  const tc = textColor || '#ffffff';
+  const lc = labelColor || '#94a3b8';
+
+  if (expired) return <div className="text-center py-4" style={{ color: lc }}><p className={s.title}>{expiredMessage || 'Expirado!'}</p></div>;
+
+  const units = [{ v: days, l: 'Dias' }, { v: hours, l: 'Horas' }, { v: minutes, l: 'Min' }, { v: seconds, l: 'Seg' }];
+
+  if (variant === 'inline') {
+    return (
+      <div className="text-center space-y-1">
+        {label && <p className={s.title} style={{ color: lc }}>{label}</p>}
+        <p className={`${s.num} font-mono font-bold`} style={{ color: tc }}>
+          {String(days).padStart(2,'0')}:{String(hours).padStart(2,'0')}:{String(minutes).padStart(2,'0')}:{String(seconds).padStart(2,'0')}
+        </p>
+      </div>
+    );
+  }
+
+  if (variant === 'minimal') {
+    return (
+      <div className="text-center space-y-2">
+        {label && <p className={s.title} style={{ color: lc }}>{label}</p>}
+        <div className={`flex justify-center ${s.gap}`}>
+          {units.map(u => <div key={u.l} className="text-center"><span className={`${s.num} font-bold`} style={{ color: tc }}>{u.v}</span><span className={`${s.lbl} ml-1`} style={{ color: lc }}>{u.l}</span></div>)}
+        </div>
+      </div>
+    );
+  }
+
+  return (
+    <div className="text-center space-y-3">
+      {label && <p className={s.title + ' font-medium'} style={{ color: lc }}>{label}</p>}
+      <div className={`flex justify-center ${s.gap}`}>
+        {units.map(u => (
+          <div key={u.l} className={`${s.pad} rounded-lg min-w-[60px] text-center`} style={{ backgroundColor: bg }}>
+            <div className={`${s.num} font-bold font-mono leading-none`} style={{ color: tc }}>{String(u.v).padStart(2,'0')}</div>
+            <div className={`${s.lbl} mt-1 uppercase tracking-wider`} style={{ color: lc }}>{u.l}</div>
+          </div>
+        ))}
+      </div>
+    </div>
+  );
+}
 import { useDroppable } from '@dnd-kit/core';
 import { SortableContext, verticalListSortingStrategy, useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
@@ -19,6 +77,7 @@ export const ELEMENT_TYPES = [
   { type: 'video', label: 'Vídeo', icon: Video },
   { type: 'columns', label: 'Colunas', icon: Columns },
   { type: 'whatsapp', label: 'WhatsApp', icon: MessageCircle },
+  { type: 'countdown', label: 'Countdown', icon: Timer },
 ] as const;
 
 export function createDefaultElement(type: string): PageElement {
@@ -34,6 +93,7 @@ export function createDefaultElement(type: string): PageElement {
     video: { url: '', aspectRatio: '16/9' },
     columns: { layout: '50-50', columns: [{ elements: [] }, { elements: [] }], gap: 16 },
     whatsapp: { phone: '', message: 'Olá! Gostaria de saber mais informações.', label: 'Fale connosco', position: 'floating-right', size: 56, bgColor: '#25D366' },
+    countdown: { targetDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(), label: 'Oferta termina em:', expiredMessage: 'Oferta expirada!', variant: 'boxes', size: 'md', bgColor: '', textColor: '', labelColor: '' },
   };
   return { id, type: type as any, props: defaults[type] || {} };
 }
@@ -276,6 +336,15 @@ export function RenderElement({ element, onUpdate, isEditing, isSelected, onSele
           {isEditing && !wp.phone && (
             <p className="text-[10px] text-muted-foreground mt-1 text-center">Configure o número no painel lateral</p>
           )}
+        </div>
+      );
+    }
+
+    case 'countdown': {
+      const cd = p as CountdownElementProps;
+      return (
+        <div onClickCapture={wrapperClickCapture} data-el-id={element.id} className={`rounded-md transition-all ${selectionRing} ${hoverRing} ${mobileClass}`} style={getElementWrapperStyle(element.elementStyle)}>
+          <CountdownDisplay {...cd} />
         </div>
       );
     }

@@ -240,6 +240,7 @@ export default function Editor() {
                 video: { url: '', aspectRatio: '16/9' },
                 columns: { layout: '50-50', columns: [{ elements: [] }, { elements: [] }], gap: 16 },
                 whatsapp: { phone: '', message: 'Olá! Gostaria de saber mais informações.', label: 'Fale connosco', position: 'floating-right', size: 56, bgColor: '#25D366' },
+                countdown: { targetDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(), label: 'Oferta termina em:', expiredMessage: 'Oferta expirada!', variant: 'boxes', size: 'md', bgColor: '', textColor: '', labelColor: '' },
               };
               const el = { id: nanoid(6), type, props: defaults[type] || {} };
               handleUpdateSection(activeSectionData.id, {
