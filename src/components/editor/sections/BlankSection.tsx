@@ -116,15 +116,61 @@ interface Props {
   onSelectElement?: (id: string | null) => void;
 }
 
+const ELEMENT_SHADOW_MAP: Record<string, string> = {
+  none: 'none',
+  sm: '0 1px 3px rgba(0,0,0,0.1)',
+  md: '0 4px 12px rgba(0,0,0,0.1)',
+  lg: '0 10px 30px rgba(0,0,0,0.12)',
+  xl: '0 20px 50px rgba(0,0,0,0.15)',
+};
+
 function getElementWrapperStyle(elStyle?: ElementStyle): React.CSSProperties {
   if (!elStyle) return {};
-  return {
+  const s: React.CSSProperties = {
     marginTop: elStyle.marginTop ? `${elStyle.marginTop}px` : undefined,
     marginBottom: elStyle.marginBottom ? `${elStyle.marginBottom}px` : undefined,
     padding: elStyle.padding ? `${elStyle.padding}px` : undefined,
     width: elStyle.width || undefined,
     backgroundColor: elStyle.backgroundColor || undefined,
   };
+
+  // Gradient overrides bg
+  if (elStyle.gradientFrom || elStyle.gradientTo) {
+    s.background = `linear-gradient(${elStyle.gradientDirection ?? 135}deg, ${elStyle.gradientFrom || 'transparent'}, ${elStyle.gradientTo || 'transparent'})`;
+  }
+
+  // Borders
+  if (elStyle.borderStyle && elStyle.borderStyle !== 'none') {
+    s.borderStyle = elStyle.borderStyle;
+    s.borderWidth = elStyle.borderWidth ?? 1;
+    s.borderColor = elStyle.borderColor || '#e5e7eb';
+  }
+  if (elStyle.borderRadiusTL || elStyle.borderRadiusTR || elStyle.borderRadiusBL || elStyle.borderRadiusBR) {
+    s.borderRadius = `${elStyle.borderRadiusTL ?? 0}px ${elStyle.borderRadiusTR ?? 0}px ${elStyle.borderRadiusBR ?? 0}px ${elStyle.borderRadiusBL ?? 0}px`;
+  }
+
+  // Shadow
+  if (elStyle.shadow && elStyle.shadow !== 'none') {
+    const base = ELEMENT_SHADOW_MAP[elStyle.shadow] || 'none';
+    if (elStyle.shadowColor) {
+      s.boxShadow = base.replace(/rgba\([^)]+\)/g, elStyle.shadowColor + '40');
+    } else {
+      s.boxShadow = base;
+    }
+  }
+
+  // Transform
+  const transforms: string[] = [];
+  if (elStyle.rotation) transforms.push(`rotate(${elStyle.rotation}deg)`);
+  if (elStyle.scale && elStyle.scale !== 1) transforms.push(`scale(${elStyle.scale})`);
+  if (transforms.length > 0) s.transform = transforms.join(' ');
+
+  // Transition for hover
+  if (elStyle.hoverBgColor || (elStyle.hoverScale && elStyle.hoverScale !== 1)) {
+    s.transition = 'all 0.2s ease';
+  }
+
+  return s;
 }
 
 function getMobileClassName(elStyle?: ElementStyle): string {
