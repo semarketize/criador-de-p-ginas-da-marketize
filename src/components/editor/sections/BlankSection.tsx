@@ -78,6 +78,11 @@ export const ELEMENT_TYPES = [
   { type: 'columns', label: 'Colunas', icon: Columns },
   { type: 'whatsapp', label: 'WhatsApp', icon: MessageCircle },
   { type: 'countdown', label: 'Countdown', icon: Timer },
+  { type: 'list', label: 'Lista', icon: List },
+  { type: 'badge', label: 'Badge', icon: Tag },
+  { type: 'social-icons', label: 'Social', icon: Share2 },
+  { type: 'map', label: 'Mapa', icon: MapPin },
+  { type: 'html-embed', label: 'HTML', icon: Code },
 ] as const;
 
 export function createDefaultElement(type: string): PageElement {
@@ -94,6 +99,11 @@ export function createDefaultElement(type: string): PageElement {
     columns: { layout: '50-50', columns: [{ elements: [] }, { elements: [] }], gap: 16 },
     whatsapp: { phone: '', message: 'Olá! Gostaria de saber mais informações.', label: 'Fale connosco', position: 'floating-right', size: 56, bgColor: '#25D366' },
     countdown: { targetDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(), label: 'Oferta termina em:', expiredMessage: 'Oferta expirada!', variant: 'boxes', size: 'md', bgColor: '', textColor: '', labelColor: '' },
+    list: { items: ['Item 1', 'Item 2', 'Item 3'], style: 'bullet', fontSize: 16, gap: 8 },
+    badge: { text: 'Novo', bgColor: '#3b82f6', textColor: '#ffffff', borderRadius: 999, size: 'md', align: 'center' },
+    'social-icons': { links: [{ platform: 'facebook', url: '#' }, { platform: 'instagram', url: '#' }, { platform: 'twitter', url: '#' }], size: 24, align: 'center', gap: 12 },
+    map: { address: 'Lisboa, Portugal', height: 300, zoom: 14 },
+    'html-embed': { code: '<div style="padding:20px;text-align:center;color:#999;">Código HTML personalizado</div>', height: 200 },
   };
   return { id, type: type as any, props: defaults[type] || {} };
 }
