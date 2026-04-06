@@ -115,6 +115,8 @@ export function useVerifyDomain() {
       let newStatus: string;
       if (data.status === 'active') {
         newStatus = 'active';
+      } else if (data.status === 'origin_unreachable') {
+        newStatus = 'origin_unreachable';
       } else if (data.status === 'dns_ok') {
         newStatus = 'dns_ok';
       } else {
@@ -135,6 +137,8 @@ export function useVerifyDomain() {
       qc.invalidateQueries({ queryKey: ['custom-domains'] });
       if (data.dbStatus === 'active') {
         toast.success('DNS verificado e domínio acessível!');
+      } else if (data.dbStatus === 'origin_unreachable') {
+        toast.warning(`DNS correto, mas o servidor de origem não está a responder (erro ${data.httpStatusCode || '522'}). Verifique a configuração do proxy.`);
       } else if (data.dbStatus === 'dns_ok') {
         toast.warning('DNS configurado corretamente! O domínio pode demorar alguns minutos a ficar totalmente acessível.');
       } else {
