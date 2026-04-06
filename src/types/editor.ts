@@ -1,4 +1,4 @@
-export type SectionType = 'hero' | 'features' | 'cta' | 'testimonials' | 'faq' | 'footer' | 'pricing' | 'contact' | 'stats' | 'logobar' | 'blank';
+export type SectionType = 'navbar' | 'hero' | 'features' | 'cta' | 'testimonials' | 'faq' | 'footer' | 'pricing' | 'contact' | 'stats' | 'logobar' | 'blank';
 
 export interface SectionStyle {
   backgroundColor?: string;
