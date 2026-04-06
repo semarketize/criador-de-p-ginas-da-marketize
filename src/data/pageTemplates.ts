@@ -716,4 +716,344 @@ export const PAGE_TEMPLATES: PageTemplate[] = [
     ],
     theme: { palette: 'blue', fonts: 'modern' },
   },
+
+  // ─── Agência de Viagens ───
+  {
+    id: 'agencia-viagens',
+    name: 'Agência de Viagens',
+    description: 'Para agências de viagens, operadores turísticos e guias',
+    category: 'viagens',
+    icon: 'Globe',
+    sections: [
+      { type: 'navbar', variant: 'simple', contentOverrides: { logo: 'Mundo Aberto', ctaText: 'Pedir Orçamento' } },
+      { type: 'hero', variant: 'full-image', contentOverrides: {
+        title: 'Descubra o Mundo Com Quem Conhece Cada Destino',
+        subtitle: 'Viagens personalizadas, roteiros exclusivos e experiências autênticas em mais de 50 países. Desde 1998 a realizar sonhos.',
+        ctaText: 'Explorar Destinos',
+        ctaLink: '#features',
+      }},
+      { type: 'features', variant: 'cards', contentOverrides: {
+        title: 'Destinos em Destaque',
+        subtitle: 'Roteiros curados pelos nossos especialistas para cada estação.',
+        items: [
+          { icon: 'Globe', title: 'Maldivas — 7 noites', description: 'Resort 5★ com tudo incluído, snorkeling privado e pôr do sol no oceano Índico. Desde 1.890€/pessoa.' },
+          { icon: 'Star', title: 'Japão — 12 dias', description: 'Tóquio, Quioto, Osaka e Hiroshima. Cultura milenar, gastronomia e natureza. Desde 2.490€.' },
+          { icon: 'Heart', title: 'Islândia — 8 dias', description: 'Auroras boreais, gêiseres, cascatas e Blue Lagoon. Aventura no gelo. Desde 1.690€.' },
+          { icon: 'Award', title: 'Peru — 10 dias', description: 'Machu Picchu, Vale Sagrado, Lago Titicaca e gastronomia peruana de classe mundial. Desde 1.990€.' },
+        ],
+      }},
+      { type: 'stats', contentOverrides: {
+        title: 'Porquê Viajar Connosco',
+        subtitle: '',
+        items: [
+          { value: '25', label: 'Anos de experiência', suffix: '+' },
+          { value: '50', label: 'Destinos disponíveis', suffix: '+' },
+          { value: '15000', label: 'Viajantes felizes', suffix: '+' },
+          { value: '99', label: 'Taxa de satisfação', suffix: '%' },
+        ],
+      }},
+      { type: 'testimonials', variant: 'carousel', contentOverrides: {
+        title: 'Histórias de Viagem',
+        items: [
+          { quote: 'A viagem ao Japão foi a melhor experiência da minha vida. Cada detalhe foi pensado ao pormenor!', author: 'Clara Ribeiro', role: 'Viagem ao Japão — Out 2024' },
+          { quote: 'Organizaram a nossa lua de mel nas Maldivas e superou todas as expectativas. Perfeição absoluta.', author: 'Miguel & Sara', role: 'Lua de mel — Mar 2024' },
+          { quote: 'Já viajei 4 vezes com a Mundo Aberto. Confio cegamente nas suas recomendações.', author: 'António Ferreira', role: 'Cliente desde 2019' },
+        ],
+      }},
+      { type: 'contact', variant: 'split', contentOverrides: {
+        title: 'Peça o Seu Roteiro Personalizado',
+        subtitle: 'Diga-nos para onde quer ir e criamos a viagem perfeita à sua medida.',
+        fields: [
+          { label: 'Nome', type: 'text', required: true },
+          { label: 'Email', type: 'email', required: true },
+          { label: 'Destino pretendido e datas', type: 'text', required: true },
+          { label: 'Número de viajantes e preferências', type: 'textarea', required: false },
+        ],
+        buttonText: 'Solicitar Orçamento',
+      }},
+      { type: 'footer', variant: 'columns', contentOverrides: {
+        companyName: 'Mundo Aberto',
+        description: 'Agência de viagens licenciada — RNAVT 1234. Membro APAVT.',
+        links: [
+          { label: 'Destinos', url: '#' },
+          { label: 'Circuitos', url: '#' },
+          { label: 'Lua de Mel', url: '#' },
+          { label: 'Viagens em Grupo', url: '#' },
+          { label: 'Contactos', url: '#' },
+        ],
+      }},
+    ],
+    theme: { palette: 'blue', fonts: 'modern' },
+  },
+
+  // ─── Pet Shop ───
+  {
+    id: 'pet-shop',
+    name: 'Pet Shop',
+    description: 'Para pet shops, clínicas veterinárias, dog walkers e serviços para animais',
+    category: 'animais',
+    icon: 'Heart',
+    sections: [
+      { type: 'navbar', variant: 'simple', contentOverrides: { logo: 'Patinhas Felizes', ctaText: 'Marcar Banho' } },
+      { type: 'hero', variant: 'split', contentOverrides: {
+        title: 'Tudo Para o Bem-Estar do Seu Melhor Amigo 🐾',
+        subtitle: 'Alimentação premium, grooming profissional, acessórios e veterinário. O seu pet merece o melhor — e nós garantimos.',
+        ctaText: 'Ver Serviços',
+        ctaLink: '#features',
+      }},
+      { type: 'features', variant: 'cards', contentOverrides: {
+        title: 'Os Nossos Serviços',
+        subtitle: 'Cuidamos do seu animal como se fosse nosso.',
+        items: [
+          { icon: 'Star', title: 'Banho & Tosquia', description: 'Grooming profissional com produtos hipoalergénicos. Banho, tosquia, corte de unhas e limpeza de ouvidos.' },
+          { icon: 'Heart', title: 'Veterinário', description: 'Consultas, vacinação, desparasitação e check-ups. Equipa veterinária residente.' },
+          { icon: 'ShoppingBag', title: 'Loja & Alimentação', description: 'Rações premium, snacks naturais, brinquedos, camas e acessórios das melhores marcas.' },
+          { icon: 'Users', title: 'Hotel & Creche', description: 'Alojamento supervisionado 24h com passeios diários, socialização e mimos extra.' },
+        ],
+      }},
+      { type: 'testimonials', variant: 'simple', contentOverrides: {
+        title: 'O Que Dizem os Donos',
+        items: [
+          { quote: 'O meu Golden adora ir ao banho aqui! Volta sempre cheiroso e feliz. A equipa é fantástica com os animais.', author: 'Inês Sousa', role: 'Dona do Buddy' },
+          { quote: 'Confio plenamente na equipa veterinária. Salvaram a vida da minha gata e cuidam dela com todo o carinho.', author: 'Paulo Marques', role: 'Dono da Mia' },
+        ],
+      }},
+      { type: 'pricing', variant: 'cards', contentOverrides: {
+        title: 'Pacotes de Cuidados',
+        subtitle: 'Poupe com os nossos planos mensais.',
+        plans: [
+          { name: 'Básico', price: '29', period: '/mês', description: 'Cuidados essenciais', features: ['1 banho por mês', 'Corte de unhas', 'Desconto 10% na loja', 'Check-up anual'], ctaText: 'Subscrever', ctaLink: '#', highlighted: false },
+          { name: 'Premium', price: '59', period: '/mês', description: 'Cuidados completos', features: ['2 banhos por mês', 'Tosquia incluída', 'Desconto 20% na loja', 'Consulta veterinária trimestral', 'Desparasitação incluída'], ctaText: 'Mais Popular', ctaLink: '#', highlighted: true },
+          { name: 'VIP', price: '99', period: '/mês', description: 'Tudo incluído', features: ['Banhos ilimitados', 'Creche 2x/semana', 'Veterinário ilimitado', 'Desconto 30% na loja', 'Transporte gratuito', 'Ração premium incluída'], ctaText: 'Subscrever', ctaLink: '#', highlighted: false },
+        ],
+      }},
+      { type: 'contact', variant: 'simple', contentOverrides: {
+        title: 'Marque Uma Visita',
+        subtitle: 'Visite-nos e conheça o espaço. O seu pet vai adorar!',
+        fields: [
+          { label: 'Seu nome', type: 'text', required: true },
+          { label: 'Email ou telefone', type: 'text', required: true },
+          { label: 'Nome e espécie do animal', type: 'text', required: true },
+          { label: 'Serviço pretendido', type: 'textarea', required: false },
+        ],
+        buttonText: 'Marcar Visita',
+      }},
+      { type: 'footer', variant: 'simple', contentOverrides: {
+        companyName: 'Patinhas Felizes',
+        description: 'Rua dos Animais, 88 · Lisboa · Tel: 21 456 7890 · Seg-Sáb: 9h-19h',
+      }},
+    ],
+    theme: { palette: 'emerald', fonts: 'modern' },
+  },
+
+  // ─── Ginásio / Academia ───
+  {
+    id: 'ginasio',
+    name: 'Ginásio / Academia',
+    description: 'Para ginásios, estúdios de fitness, personal trainers e centros desportivos',
+    category: 'fitness',
+    icon: 'Zap',
+    sections: [
+      { type: 'navbar', variant: 'simple', contentOverrides: { logo: 'Pulse Fitness', ctaText: 'Aula Experimental' } },
+      { type: 'hero', variant: 'gradient', contentOverrides: {
+        title: 'Supere os Seus Limites. Todos os Dias.',
+        subtitle: 'Equipamento de última geração, mais de 40 aulas semanais e personal trainers certificados. A sua transformação começa aqui.',
+        ctaText: 'Aula Experimental Gratuita',
+        ctaLink: '#pricing',
+      }},
+      { type: 'features', variant: 'grid', contentOverrides: {
+        title: 'As Nossas Modalidades',
+        subtitle: 'De crossfit a yoga — temos a aula perfeita para si.',
+        items: [
+          { icon: 'Zap', title: 'CrossFit & HIIT', description: 'Treinos intensivos de 45min que queimam até 800 calorias. Para quem quer resultados rápidos.' },
+          { icon: 'Heart', title: 'Yoga & Pilates', description: 'Flexibilidade, equilíbrio e paz interior. Aulas para todos os níveis, manhã e noite.' },
+          { icon: 'TrendingUp', title: 'Musculação', description: 'Zona de peso livre e máquinas Technogym. Planos personalizados incluídos.' },
+          { icon: 'Users', title: 'Aulas de Grupo', description: 'Spinning, Body Pump, Zumba, Box Fit e mais. 40+ aulas por semana.' },
+        ],
+      }},
+      { type: 'stats', variant: 'cards', contentOverrides: {
+        title: '',
+        subtitle: '',
+        items: [
+          { value: '2000', label: 'Membros ativos', suffix: '+' },
+          { value: '40', label: 'Aulas por semana', suffix: '+' },
+          { value: '15', label: 'Personal trainers', suffix: '' },
+          { value: '6', label: 'Horas aberto (6h-24h)', suffix: 'h-24h' },
+        ],
+      }},
+      { type: 'pricing', variant: 'cards', contentOverrides: {
+        title: 'Planos de Subscrição',
+        subtitle: 'Sem fidelização. Cancele quando quiser.',
+        plans: [
+          { name: 'Livre', price: '29', period: '/mês', description: 'Acesso à sala de musculação', features: ['Acesso musculação', 'Vestiários e cacifos', 'App de treino', 'Avaliação inicial'], ctaText: 'Inscrever-me', ctaLink: '#', highlighted: false },
+          { name: 'Total', price: '49', period: '/mês', description: 'Musculação + aulas de grupo', features: ['Tudo do plano Livre', 'Todas as aulas de grupo', 'Zona de cardio premium', 'Plano nutricional básico', 'Toalha incluída'], ctaText: 'Mais Popular', ctaLink: '#', highlighted: true },
+          { name: 'Elite', price: '89', period: '/mês', description: 'Experiência completa', features: ['Tudo do plano Total', '2 sessões PT/mês', 'Acesso spa e sauna', 'Plano nutricional avançado', 'Suplementação incluída', 'Estacionamento grátis'], ctaText: 'Inscrever-me', ctaLink: '#', highlighted: false },
+        ],
+      }},
+      { type: 'testimonials', variant: 'cards', contentOverrides: {
+        title: 'Transformações Reais',
+        items: [
+          { quote: 'Perdi 15kg em 6 meses com o apoio do meu PT e das aulas de CrossFit. Mudou a minha vida!', author: 'Ricardo Nunes', role: 'Membro há 8 meses' },
+          { quote: 'O melhor ginásio em que já treinei. Equipamento top, aulas variadas e equipa motivadora.', author: 'Joana Pereira', role: 'Membro há 2 anos' },
+        ],
+      }},
+      { type: 'cta', variant: 'banner', contentOverrides: {
+        title: '💪 Primeira Aula Gratuita — Sem Compromisso',
+        subtitle: 'Venha conhecer o espaço e experimente uma aula à sua escolha. Basta trazer roupa desportiva!',
+        buttonText: 'Agendar Aula Experimental',
+      }},
+      { type: 'footer', variant: 'simple', contentOverrides: {
+        companyName: 'Pulse Fitness',
+        description: 'Av. da Liberdade, 200 · Lisboa · Aberto 6h-24h · Tel: 21 789 0123',
+      }},
+    ],
+    theme: { palette: 'slate', fonts: 'bold' },
+  },
+
+  // ─── Advogado ───
+  {
+    id: 'advogado',
+    name: 'Advogado',
+    description: 'Para escritórios de advocacia, advogados e consultores jurídicos',
+    category: 'juridico',
+    icon: 'Shield',
+    sections: [
+      { type: 'navbar', variant: 'simple', contentOverrides: { logo: 'Ferreira & Associados', ctaText: 'Consulta Inicial' } },
+      { type: 'hero', variant: 'split', contentOverrides: {
+        title: 'Defesa Jurídica Com Rigor e Dedicação',
+        subtitle: 'Escritório de advocacia com 20 anos de experiência em direito empresarial, laboral e civil. A sua causa merece a melhor defesa.',
+        ctaText: 'Agendar Consulta Inicial',
+        ctaLink: '#contact',
+      }},
+      { type: 'features', variant: 'icon-left', contentOverrides: {
+        title: 'Áreas de Prática',
+        subtitle: 'Conhecimento especializado nas áreas mais exigentes do direito.',
+        items: [
+          { icon: 'Shield', title: 'Direito Empresarial', description: 'Constituição de sociedades, contratos comerciais, fusões e aquisições, compliance corporativo.' },
+          { icon: 'Users', title: 'Direito Laboral', description: 'Despedimentos, contratos de trabalho, negociação coletiva e contencioso laboral.' },
+          { icon: 'Building', title: 'Direito Imobiliário', description: 'Compra e venda de imóveis, arrendamento, licenciamento e contencioso imobiliário.' },
+          { icon: 'Lock', title: 'Proteção de Dados (RGPD)', description: 'Auditorias, implementação de políticas de privacidade e resposta a incidentes.' },
+        ],
+      }},
+      { type: 'stats', contentOverrides: {
+        title: 'A Nossa Experiência',
+        subtitle: '',
+        items: [
+          { value: '20', label: 'Anos de advocacia', suffix: '+' },
+          { value: '3000', label: 'Casos resolvidos', suffix: '+' },
+          { value: '95', label: 'Taxa de sucesso', suffix: '%' },
+          { value: '8', label: 'Advogados na equipa', suffix: '' },
+        ],
+      }},
+      { type: 'testimonials', variant: 'minimal', contentOverrides: {
+        title: 'Casos de Sucesso',
+        items: [
+          { quote: 'O Dr. Ferreira defendeu a nossa empresa num litígio complexo e obteve um resultado excecional. Competência e estratégia de alto nível.', author: 'Dr. Manuel Coelho', role: 'CEO, IndustrialTech' },
+          { quote: 'Resolveram o meu caso laboral com total profissionalismo. Senti-me apoiada em todo o processo.', author: 'Carla Soares', role: 'Cliente — Direito Laboral' },
+        ],
+      }},
+      { type: 'faq', variant: 'accordion', contentOverrides: {
+        title: 'Perguntas Frequentes',
+        subtitle: '',
+        items: [
+          { question: 'A primeira consulta é paga?', answer: 'A consulta inicial de avaliação do caso tem um custo de 50€+IVA, que é deduzido nos honorários caso avance com os nossos serviços.' },
+          { question: 'Trabalham com apoio judiciário?', answer: 'Sim, aceitamos casos com apoio judiciário atribuído pela Segurança Social.' },
+          { question: 'Em quanto tempo resolvem um caso?', answer: 'Depende da complexidade. Casos simples podem resolver-se em semanas. Litígios judiciais podem demorar meses. Na consulta inicial damos uma estimativa realista.' },
+          { question: 'Fazem acompanhamento de empresas?', answer: 'Sim, oferecemos avenças mensais para acompanhamento jurídico contínuo de empresas a partir de 300€/mês.' },
+        ],
+      }},
+      { type: 'contact', variant: 'card', contentOverrides: {
+        title: 'Agende Uma Consulta',
+        subtitle: 'Exponha o seu caso e entraremos em contacto no prazo de 24 horas úteis.',
+        fields: [
+          { label: 'Nome completo', type: 'text', required: true },
+          { label: 'Email', type: 'email', required: true },
+          { label: 'Área jurídica', type: 'text', required: false },
+          { label: 'Descrição breve do caso', type: 'textarea', required: true },
+        ],
+        buttonText: 'Solicitar Consulta',
+      }},
+      { type: 'footer', variant: 'columns', contentOverrides: {
+        companyName: 'Ferreira & Associados',
+        description: 'Escritório de Advocacia · Cédula profissional OA nº 12345L',
+        links: [
+          { label: 'Áreas de Prática', url: '#' },
+          { label: 'Equipa', url: '#' },
+          { label: 'Política de Privacidade', url: '#' },
+          { label: 'Contactos', url: '#' },
+        ],
+      }},
+    ],
+    theme: { palette: 'slate', fonts: 'classic' },
+  },
+
+  // ─── Fotógrafo de Casamentos ───
+  {
+    id: 'fotografo-casamentos',
+    name: 'Fotógrafo de Casamentos',
+    description: 'Para fotógrafos de casamentos, eventos e sessões fotográficas',
+    category: 'fotografia',
+    icon: 'Star',
+    sections: [
+      { type: 'navbar', variant: 'minimal', contentOverrides: { logo: 'Luz & Momento' } },
+      { type: 'hero', variant: 'full-image', contentOverrides: {
+        title: 'Cada Momento Merece Ser Eterno',
+        subtitle: 'Fotografia de casamento artística e emocional. Captamos os detalhes, os olhares e os sorrisos que contam a vossa história de amor.',
+        ctaText: 'Ver Portfolio',
+        ctaLink: '#features',
+      }},
+      { type: 'features', variant: 'alternating', contentOverrides: {
+        title: 'Os Nossos Serviços',
+        subtitle: 'Do pedido de casamento ao after-party — estamos lá em cada momento.',
+        items: [
+          { icon: 'Heart', title: 'Casamentos', description: 'Cobertura fotográfica completa do vosso dia: preparativos, cerimónia, receção e festa. 8 a 12 horas de cobertura.' },
+          { icon: 'Star', title: 'Sessão Pré-Wedding', description: 'Sessão fotográfica num local à vossa escolha para vos conhecermos e criarem memórias antes do grande dia.' },
+          { icon: 'Award', title: 'Álbum Artístico', description: 'Álbum de capa dura italiano com 40 páginas, design personalizado e impressão de qualidade museu.' },
+          { icon: 'Globe', title: 'Destination Wedding', description: 'Viajamos para qualquer destino. Já fotografámos casamentos na Toscânia, Santorini e Algarve.' },
+        ],
+      }},
+      { type: 'pricing', variant: 'cards', contentOverrides: {
+        title: 'Pacotes',
+        subtitle: 'Cada casamento é único. Personalizamos qualquer pacote às vossas necessidades.',
+        plans: [
+          { name: 'Essencial', price: '1.200', period: '', description: '6 horas de cobertura', features: ['1 fotógrafo', '300+ fotos editadas', 'Galeria online privada', 'Entrega em 6 semanas', 'Direitos de uso pessoal'], ctaText: 'Reservar', ctaLink: '#', highlighted: false },
+          { name: 'Premium', price: '2.200', period: '', description: '10 horas de cobertura', features: ['2 fotógrafos', '600+ fotos editadas', 'Sessão pré-wedding incluída', 'Álbum 30 páginas', 'Galeria online + pen USB', 'Entrega em 4 semanas'], ctaText: 'Mais Pedido', ctaLink: '#', highlighted: true },
+          { name: 'Luxo', price: '3.500', period: '', description: 'Cobertura total', features: ['2 fotógrafos + assistente', '1000+ fotos editadas', 'Sessão pré-wedding + trash the dress', 'Álbum 50 páginas italiano', 'Vídeo highlights 3min', 'Impressões fine art', 'Entrega em 3 semanas'], ctaText: 'Reservar', ctaLink: '#', highlighted: false },
+        ],
+      }},
+      { type: 'testimonials', variant: 'large-quote', contentOverrides: {
+        title: 'Histórias de Amor',
+        items: [
+          { quote: 'Não temos palavras para descrever como ficámos emocionados ao ver as fotos. Cada imagem conta um pedaço da nossa história. Obrigada por tornarem este dia ainda mais especial.', author: 'Ana & Pedro', role: 'Casamento em Sintra — Junho 2024' },
+          { quote: 'O João e a equipa foram absolutamente incríveis. Discretos, profissionais e com um olhar artístico que nos deixou sem fôlego.', author: 'Rita & Marco', role: 'Casamento no Algarve — Setembro 2024' },
+        ],
+      }},
+      { type: 'faq', variant: 'accordion', contentOverrides: {
+        title: 'Perguntas Frequentes',
+        subtitle: '',
+        items: [
+          { question: 'Com quanto tempo de antecedência devo reservar?', answer: 'Recomendamos 6 a 12 meses de antecedência, especialmente para casamentos na época alta (Maio-Outubro).' },
+          { question: 'Fazem vídeo de casamento?', answer: 'O pacote Luxo inclui vídeo highlights. Para cobertura completa em vídeo, temos parceiros de confiança que podemos recomendar.' },
+          { question: 'Viajam para fora de Portugal?', answer: 'Sim! Adoramos destination weddings. O deslocamento é cotado à parte, mas oferecemos condições especiais para destinos internacionais.' },
+          { question: 'Qual é o processo de entrega?', answer: 'Após o casamento, recebem um preview de 30 fotos em 48h. A galeria completa é entregue no prazo indicado no pacote.' },
+        ],
+      }},
+      { type: 'contact', variant: 'simple', contentOverrides: {
+        title: 'Contem-nos a Vossa História',
+        subtitle: 'Adoraríamos saber mais sobre o vosso casamento e como podemos captar os vossos momentos.',
+        fields: [
+          { label: 'Nomes do casal', type: 'text', required: true },
+          { label: 'Email', type: 'email', required: true },
+          { label: 'Data e local do casamento', type: 'text', required: true },
+          { label: 'Contem-nos sobre o vosso casamento', type: 'textarea', required: false },
+        ],
+        buttonText: 'Enviar Mensagem',
+      }},
+      { type: 'footer', variant: 'minimal', contentOverrides: {
+        companyName: 'Luz & Momento',
+        description: '© 2024 Luz & Momento · Fotografia de Casamento Artística · Portugal & Destinos',
+      }},
+    ],
+    theme: { palette: 'rose', fonts: 'classic' },
+  },
 ];
