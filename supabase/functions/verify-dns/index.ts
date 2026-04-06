@@ -139,10 +139,16 @@ Deno.serve(async (req) => {
       reachable = await checkReachable(domain)
     }
 
+    // Check if domain is Cloudflare-proxied (A records with proxied type)
+    const isCloudflareProxied = records.some((r: any) => r.type === 'A (proxied)')
+
     let status: string
     if (!dnsConfigured) {
       status = records.length > 0 ? 'misconfigured' : 'not_found'
     } else if (reachable) {
+      status = 'active'
+    } else if (isCloudflareProxied) {
+      // Cloudflare-proxied domains: reachability depends on the Worker, not DNS
       status = 'active'
     } else {
       status = 'dns_ok'

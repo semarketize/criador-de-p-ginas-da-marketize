@@ -116,7 +116,7 @@ export function useVerifyDomain() {
       if (data.dbStatus === 'active') {
         toast.success('DNS verificado e domínio acessível!');
       } else if (data.dbStatus === 'dns_ok') {
-        toast.warning('DNS configurado corretamente, mas o domínio ainda não está acessível. Verifique se o proxy do Cloudflare está desativado.');
+        toast.warning('DNS configurado corretamente! O domínio pode demorar alguns minutos a ficar totalmente acessível.');
       } else {
         toast.error('DNS ainda não está configurado corretamente.');
       }
