@@ -182,6 +182,7 @@ export default function Editor() {
         onExport={() => downloadHtml(title, sections, theme)}
         onPreview={page.slug ? () => window.open(`/p/${page.slug}`, '_blank') : undefined}
         isSaving={updatePage.isPending}
+        isPublished={page.status === 'published'}
         theme={theme}
         onThemeChange={setTheme}
         autoSaveStatus={autoSaveStatus}
