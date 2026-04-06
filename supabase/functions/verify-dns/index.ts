@@ -8,6 +8,7 @@ import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 const DOMAIN_REGEX = /^([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}$/
 const LOVABLE_IP = '185.158.133.1'
 const LOVABLE_CNAME = 'cname.lovable.app'
+const PROXY_CNAME = 'proxy.semarketize.com'
 
 async function checkReachable(domain: string): Promise<boolean> {
   try {
@@ -81,7 +82,12 @@ Deno.serve(async (req) => {
     if (type === 'A') {
       dnsConfigured = records.some((r: any) => r.value === LOVABLE_IP)
     } else {
-      dnsConfigured = records.some((r: any) => r.value.toLowerCase() === LOVABLE_CNAME || r.value.toLowerCase().endsWith('.' + LOVABLE_CNAME))
+      dnsConfigured = records.some((r: any) => 
+        r.value.toLowerCase() === LOVABLE_CNAME || 
+        r.value.toLowerCase().endsWith('.' + LOVABLE_CNAME) ||
+        r.value.toLowerCase() === PROXY_CNAME ||
+        r.value.toLowerCase().endsWith('.' + PROXY_CNAME)
+      )
     }
 
     // If DNS is configured, perform HTTP health check
