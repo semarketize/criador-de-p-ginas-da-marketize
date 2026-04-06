@@ -10,6 +10,35 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { ArrowLeft, Loader2, User, Globe, Shield } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import DomainSettings from '@/components/settings/DomainSettings';
+import { toast } from 'sonner';
+
+function ChangePasswordForm() {
+  const [newPassword, setNewPassword] = useState('');
+  const [confirmPassword, setConfirmPassword] = useState('');
+  const [changing, setChanging] = useState(false);
+
+  const handleChange = async () => {
+    if (newPassword.length < 6) { toast.error('A password deve ter pelo menos 6 caracteres.'); return; }
+    if (newPassword !== confirmPassword) { toast.error('As passwords não coincidem.'); return; }
+    setChanging(true);
+    const { error } = await supabase.auth.updateUser({ password: newPassword });
+    setChanging(false);
+    if (error) toast.error('Erro: ' + error.message);
+    else { toast.success('Password atualizada!'); setNewPassword(''); setConfirmPassword(''); }
+  };
+
+  return (
+    <div className="pt-4 border-t border-border space-y-3">
+      <Label className="text-sm font-medium">Alterar password</Label>
+      <Input type="password" placeholder="Nova password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} />
+      <Input type="password" placeholder="Confirmar password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} />
+      <Button onClick={handleChange} disabled={changing || !newPassword} size="sm" className="gap-2">
+        {changing && <Loader2 className="h-4 w-4 animate-spin" />}
+        Alterar password
+      </Button>
+    </div>
+  );
+}
 
 export default function Settings() {
   const navigate = useNavigate();
