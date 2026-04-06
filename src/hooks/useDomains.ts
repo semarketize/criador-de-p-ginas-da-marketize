@@ -82,6 +82,26 @@ export function useDeleteDomain() {
   });
 }
 
+export function useUpdateDomainPage() {
+  const qc = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ id, pageId }: { id: string; pageId: string | null }) => {
+      const { error } = await supabase
+        .from('custom_domains' as any)
+        .update({ page_id: pageId } as any)
+        .eq('id', id);
+      if (error) throw error;
+    },
+    onSuccess: () => {
+      qc.invalidateQueries({ queryKey: ['custom-domains'] });
+      toast.success('Página raiz atualizada!');
+    },
+    onError: (err: any) => {
+      toast.error('Erro ao atualizar página: ' + err.message);
+    },
+  });
+}
+
 export function useVerifyDomain() {
   const qc = useQueryClient();
   return useMutation({

@@ -7,9 +7,11 @@ import { Badge } from '@/components/ui/badge';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group';
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from '@/components/ui/table';
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
 import { Copy, Check, Globe, Server, ShieldCheck, HelpCircle, ChevronRight, AlertCircle, Loader2, Trash2, RefreshCw, Info } from 'lucide-react';
 import { toast } from 'sonner';
-import { useDomains, useSaveDomain, useDeleteDomain, useVerifyDomain } from '@/hooks/useDomains';
+import { useDomains, useSaveDomain, useDeleteDomain, useVerifyDomain, useUpdateDomainPage } from '@/hooks/useDomains';
+import { usePages } from '@/hooks/usePages';
 
 const DOMAIN_REGEX = /^([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}$/;
 
@@ -32,6 +34,9 @@ export default function DomainSettings() {
   const saveDomain = useSaveDomain();
   const deleteDomain = useDeleteDomain();
   const verifyDomain = useVerifyDomain();
+  const updateDomainPage = useUpdateDomainPage();
+  const { data: pages = [] } = usePages();
+  const publishedPages = pages.filter((p) => p.status === 'published');
 
   const isSubdomain = recordType === 'subdomain';
   const [pollingActive, setPollingActive] = useState(true);
@@ -156,7 +161,8 @@ export default function DomainSettings() {
                   <TableRow>
                     <TableHead>Domínio</TableHead>
                     <TableHead className="w-24">Tipo</TableHead>
-                    <TableHead className="w-28">Estado</TableHead>
+                     <TableHead className="w-28">Estado</TableHead>
+                    <TableHead className="w-48">Página raiz</TableHead>
                     <TableHead className="w-28 text-right">Ações</TableHead>
                   </TableRow>
                 </TableHeader>
@@ -174,6 +180,22 @@ export default function DomainSettings() {
                           </TableCell>
                           <TableCell>
                             <Badge variant={sc.variant} className={`text-xs ${sc.className || ''}`}>{sc.label}</Badge>
+                          </TableCell>
+                          <TableCell>
+                            <Select
+                              value={d.page_id || '__none__'}
+                              onValueChange={(val) => updateDomainPage.mutate({ id: d.id, pageId: val === '__none__' ? null : val })}
+                            >
+                              <SelectTrigger className="h-8 text-xs w-44">
+                                <SelectValue placeholder="Selecionar página" />
+                              </SelectTrigger>
+                              <SelectContent>
+                                <SelectItem value="__none__">Nenhuma selecionada</SelectItem>
+                                {publishedPages.map((p) => (
+                                  <SelectItem key={p.id} value={p.id}>{p.title}</SelectItem>
+                                ))}
+                              </SelectContent>
+                            </Select>
                           </TableCell>
                           <TableCell className="text-right">
                             <div className="flex items-center justify-end gap-1">
@@ -202,7 +224,7 @@ export default function DomainSettings() {
                         </TableRow>
                         {d.status === 'dns_ok' && (
                           <TableRow>
-                            <TableCell colSpan={4} className="bg-yellow-50 dark:bg-yellow-950/30 border-t-0 pt-0">
+                            <TableCell colSpan={5} className="bg-yellow-50 dark:bg-yellow-950/30 border-t-0 pt-0">
                               <p className="text-xs text-yellow-700 dark:text-yellow-400 flex items-center gap-1.5">
                                 <AlertCircle className="h-3 w-3 shrink-0" />
                                 O DNS está correto. O domínio pode demorar alguns minutos a ficar acessível.
