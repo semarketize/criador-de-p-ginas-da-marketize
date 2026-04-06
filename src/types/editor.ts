@@ -163,6 +163,10 @@ export interface FeaturesContent {
   columns?: number;
   titleStyle?: TextStyle;
   subtitleStyle?: TextStyle;
+  itemTitleColor?: string;
+  itemDescColor?: string;
+  iconColor?: string;
+  iconBgColor?: string;
 }
 
 export interface CtaContent {
@@ -188,6 +192,9 @@ export interface TestimonialsContent {
   items: TestimonialItem[];
   variant: 'cards' | 'carousel' | 'simple' | 'large-quote' | 'minimal' | 'grid';
   titleStyle?: TextStyle;
+  quoteColor?: string;
+  authorColor?: string;
+  cardBgColor?: string;
 }
 
 export interface FaqItem {
@@ -237,6 +244,7 @@ export interface PricingContent {
   variant: 'cards' | 'comparison' | 'minimal' | 'gradient';
   titleStyle?: TextStyle;
   subtitleStyle?: TextStyle;
+  buttonStyle?: { bgColor?: string; textColor?: string; borderRadius?: number };
 }
 
 export interface ContactContent {
@@ -264,6 +272,8 @@ export interface StatsContent {
   variant: 'inline' | 'cards' | 'centered' | 'gradient';
   titleStyle?: TextStyle;
   subtitleStyle?: TextStyle;
+  valueColor?: string;
+  labelColor?: string;
 }
 
 export interface LogoBarContent {
@@ -286,6 +296,10 @@ export interface NavbarContent {
   variant: 'simple' | 'centered' | 'minimal';
   sticky?: boolean;
   titleStyle?: TextStyle;
+  bgColor?: string;
+  linkColor?: string;
+  linkHoverColor?: string;
+  ctaStyle?: { bgColor?: string; textColor?: string; borderRadius?: number; fontSize?: number };
 }
 
 export interface BlankContent {
