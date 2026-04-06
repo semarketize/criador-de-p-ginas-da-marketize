@@ -1,60 +1,74 @@
 
 
-# Domínio Único por Utilizador — Páginas como Slugs
+# Páginas de erro com branding + Cache inteligente no Worker
 
-## Modelo Atual
+## O que vamos fazer
 
-Cada domínio está associado ao `user_id` do utilizador. Todas as páginas publicadas desse utilizador ficam automaticamente disponíveis como slugs do domínio.
+### 1. Páginas de erro bonitas na Edge Function `serve-page`
 
-Exemplo:
-- `meudominio.com/` → primeira página publicada (por `created_at`)
-- `meudominio.com/pagina-vendas` → página com slug `pagina-vendas`
+Substituir os HTMLs simples das 3 páginas de erro por páginas completas com design profissional e branding SeMarketize:
 
-## Arquitetura
+- **Domínio não encontrado** (linha 250) — quando o hostname não existe na tabela
+- **Nenhuma página publicada** (linha 271) — domínio válido mas sem páginas
+- **Página/slug não encontrado** (linha 296) — slug inválido
 
-```text
-Cliente (qualquer registrador)
-  │
-  │  CNAME → proxy.semarketize.com
-  │
-  ▼
-Cloudflare Worker (proxy universal)
-  │
-  │  Lê hostname + path → chama Edge Function
-  │
-  ▼
-Edge Function "serve-page"
-  │
-  │  hostname → user_id → slug → gera HTML
-  │
-  ▼
-HTML completo da página servido
-```
+Cada página terá:
+- Fundo com gradiente escuro
+- Logo/marca SeMarketize
+- Ícone ilustrativo (ex: globo, página, lupa)
+- Título e descrição claros em português
+- Botão de ação (voltar ou ir para semarketize.com)
+- Footer discreto com copyright
+- Design responsivo com CSS inline
 
-## Código do Worker (Cloudflare)
+### 2. Cache inteligente no Cloudflare Worker
 
+O SSL já é automático via Cloudflare (qualquer domínio configurado como Custom Domain no Worker tem HTTPS). Para o cache:
+
+**Instruções atualizadas para o Worker:**
 ```javascript
 export default {
   async fetch(request) {
     const url = new URL(request.url);
     const hostname = url.hostname;
     const path = url.pathname;
+    const cacheKey = new Request(url.toString(), request);
+    const cache = caches.default;
+
+    // Tentar cache primeiro
+    let response = await cache.match(cacheKey);
+    if (response) return response;
+
+    // Buscar da Edge Function
     const edgeFnUrl = `https://flsmuaimzweevjdxdapp.supabase.co/functions/v1/serve-page?hostname=${encodeURIComponent(hostname)}&path=${encodeURIComponent(path)}`;
-    const response = await fetch(edgeFnUrl);
-    const html = await response.text();
-    return new Response(html, {
-      status: response.status,
+    const origin = await fetch(edgeFnUrl);
+    const html = await origin.text();
+
+    response = new Response(html, {
+      status: origin.status,
       headers: {
         'Content-Type': 'text/html; charset=utf-8',
-        'Cache-Control': 'public, max-age=300',
+        'Cache-Control': origin.status === 200
+          ? 'public, max-age=300, s-maxage=600'
+          : 'no-cache',
       },
     });
+
+    // Só guardar em cache respostas 200
+    if (origin.status === 200) {
+      request.waitUntil(cache.put(cacheKey, response.clone()));
+    }
+
+    return response;
   },
 };
 ```
 
-## Notas Técnicas
-- O campo `page_id` na tabela `custom_domains` não é mais utilizado
-- A Edge Function usa `SUPABASE_SERVICE_ROLE_KEY` para ler dados sem autenticação
-- SSL automático via Cloudflare
-- Cache de 5 min no Worker, 1-5 min na Edge Function
+## Ficheiros a alterar
+
+- `supabase/functions/serve-page/index.ts` — substituir os 3 blocos de HTML de erro por páginas completas com branding
+
+## Notas
+- O SSL é automático no Cloudflare — não precisa de configuração adicional
+- O código do Worker atualizado será fornecido como instrução ao utilizador (não é código do projeto)
+
