@@ -297,6 +297,8 @@ export interface PageSeo {
   metaTitle?: string;
   metaDescription?: string;
   ogImage?: string;
+  facebookPixelId?: string;
+  googleAnalyticsId?: string;
 }
 
 export type SectionContent =

@@ -5,6 +5,25 @@ import { getThemeCSSVars } from '@/components/editor/ThemeSelector';
 import { Loader2 } from 'lucide-react';
 import { useEffect } from 'react';
 
+const SAFE_ID = /^[a-zA-Z0-9\-_]+$/;
+
+function injectScript(id: string, code: string): HTMLScriptElement {
+  const el = document.createElement('script');
+  el.id = id;
+  el.textContent = code;
+  document.head.appendChild(el);
+  return el;
+}
+
+function injectExternalScript(id: string, src: string): HTMLScriptElement {
+  const el = document.createElement('script');
+  el.id = id;
+  el.async = true;
+  el.src = src;
+  document.head.appendChild(el);
+  return el;
+}
+
 export default function PublicPage() {
   const { slug } = useParams<{ slug: string }>();
   const { data: page, isLoading, error } = usePublicPage(slug);
@@ -39,6 +58,46 @@ export default function PublicPage() {
       setMeta('og:image', seo.ogImage);
       setMeta('twitter:image', seo.ogImage);
     }
+
+    // -- Tracking scripts --
+    const injected: HTMLElement[] = [];
+
+    // Facebook Pixel
+    const fbId = seo?.facebookPixelId;
+    if (fbId && SAFE_ID.test(fbId)) {
+      injected.push(injectScript('fb-pixel', `
+        !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+        n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+        n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+        t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+        document,'script','https://connect.facebook.net/en_US/fbevents.js');
+        fbq('init','${fbId}');fbq('track','PageView');
+      `));
+      const ns = document.createElement('noscript');
+      ns.id = 'fb-pixel-ns';
+      const img = document.createElement('img');
+      img.height = 1;
+      img.width = 1;
+      img.style.display = 'none';
+      img.src = `https://www.facebook.com/tr?id=${fbId}&ev=PageView&noscript=1`;
+      ns.appendChild(img);
+      document.body.appendChild(ns);
+      injected.push(ns);
+    }
+
+    // Google Analytics
+    const gaId = seo?.googleAnalyticsId;
+    if (gaId && SAFE_ID.test(gaId)) {
+      injected.push(injectExternalScript('ga-lib', `https://www.googletagmanager.com/gtag/js?id=${gaId}`));
+      injected.push(injectScript('ga-init', `
+        window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
+        gtag('js',new Date());gtag('config','${gaId}');
+      `));
+    }
+
+    return () => {
+      injected.forEach(el => el.parentNode?.removeChild(el));
+    };
   }, [page]);
 
   if (isLoading) {
