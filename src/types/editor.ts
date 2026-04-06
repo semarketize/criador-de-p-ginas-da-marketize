@@ -39,7 +39,7 @@ export interface ElementStyle {
 
 // ── Element types for blank sections ──
 
-export type ElementType = 'text' | 'heading' | 'image' | 'button' | 'divider' | 'spacer' | 'icon' | 'video' | 'columns';
+export type ElementType = 'text' | 'heading' | 'image' | 'button' | 'divider' | 'spacer' | 'icon' | 'video' | 'columns' | 'whatsapp';
 
 export interface ElementBase {
   id: string;
@@ -111,6 +111,15 @@ export interface ColumnsElementProps {
   layout: '50-50' | '33-33-33' | '30-70' | '70-30' | '25-50-25' | '25-25-25-25';
   columns: { elements: PageElement[] }[];
   gap?: number;
+}
+
+export interface WhatsAppElementProps {
+  phone: string;
+  message?: string;
+  label?: string;
+  position?: 'inline' | 'floating-right' | 'floating-left';
+  size?: number;
+  bgColor?: string;
 }
 
 export type PageElement = ElementBase;
