@@ -55,6 +55,11 @@ const ELEMENT_TYPES = [
   { type: 'columns', label: 'Colunas', icon: Columns },
   { type: 'whatsapp', label: 'WhatsApp', icon: MessageCircle },
   { type: 'countdown', label: 'Countdown', icon: Timer },
+  { type: 'list', label: 'Lista', icon: List },
+  { type: 'badge', label: 'Badge', icon: Tag },
+  { type: 'social-icons', label: 'Social', icon: Share2 },
+  { type: 'map', label: 'Mapa', icon: MapPin },
+  { type: 'html-embed', label: 'HTML', icon: Code },
 ] as const;
 
 export function PropertiesPanel({ section, onUpdateContent, onUpdateStyle, onClose, selectedElementId, onSelectElement, onAddElement }: Props) {
