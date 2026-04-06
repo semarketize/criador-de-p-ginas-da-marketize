@@ -1,4 +1,4 @@
-import { Section, SectionContent, SectionStyle, NavbarContent, HeroContent, FeaturesContent, CtaContent, TestimonialsContent, FaqContent, FooterContent, PricingContent, ContactContent, StatsContent, LogoBarContent, BlankContent } from '@/types/editor';
+import { Section, SectionContent, SectionStyle, NavbarContent, HeroContent, FeaturesContent, CtaContent, TestimonialsContent, FaqContent, FooterContent, PricingContent, ContactContent, StatsContent, LogoBarContent, BlankContent, PageElement } from '@/types/editor';
 import { NavbarSection } from './sections/NavbarSection';
 import { HeroSection } from './sections/HeroSection';
 import { FeaturesSection } from './sections/FeaturesSection';
@@ -13,6 +13,7 @@ import { LogoBarSection } from './sections/LogoBarSection';
 import { BlankSection } from './sections/BlankSection';
 import { motion } from 'framer-motion';
 import { useRef, useEffect, useState } from 'react';
+import { RenderElement } from './sections/BlankSection';
 
 interface Props {
   section: Section;
