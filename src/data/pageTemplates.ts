@@ -3,6 +3,7 @@ import { SectionType, PageTheme } from '@/types/editor';
 export interface PageTemplateSection {
   type: SectionType;
   variant?: string;
+  contentOverrides?: Record<string, any>;
 }
 
 export interface PageTemplate {
@@ -34,6 +35,7 @@ export const TEMPLATE_CATEGORIES: { value: TemplateCategory; label: string }[] =
 ];
 
 export const PAGE_TEMPLATES: PageTemplate[] = [
+  // ─── Consultoria Premium ───
   {
     id: 'consultoria-premium',
     name: 'Consultoria Premium',
@@ -41,17 +43,63 @@ export const PAGE_TEMPLATES: PageTemplate[] = [
     category: 'servicos',
     icon: 'Briefcase',
     sections: [
-      { type: 'navbar', variant: 'simple' },
-      { type: 'hero', variant: 'gradient' },
-      { type: 'features', variant: 'cards' },
-      { type: 'stats' },
-      { type: 'testimonials', variant: 'cards' },
-      { type: 'cta', variant: 'banner' },
-      { type: 'faq', variant: 'accordion' },
-      { type: 'footer', variant: 'columns' },
+      { type: 'navbar', variant: 'simple', contentOverrides: { logo: 'Apex Consulting', ctaText: 'Agendar Consulta' } },
+      { type: 'hero', variant: 'gradient', contentOverrides: {
+        title: 'Estratégia e Resultados para o Seu Negócio',
+        subtitle: 'Mais de 15 anos a transformar empresas com consultoria especializada em gestão, finanças e crescimento sustentável.',
+        ctaText: 'Agendar Consulta Gratuita',
+        ctaLink: '#contact',
+      }},
+      { type: 'features', variant: 'cards', contentOverrides: {
+        title: 'Os Nossos Serviços',
+        subtitle: 'Soluções à medida para cada fase do seu negócio.',
+        items: [
+          { icon: 'TrendingUp', title: 'Consultoria Estratégica', description: 'Definimos o caminho para o crescimento sustentável da sua empresa.' },
+          { icon: 'BarChart', title: 'Análise Financeira', description: 'Otimizamos os seus custos e maximizamos a rentabilidade.' },
+          { icon: 'Users', title: 'Gestão de Equipas', description: 'Desenvolvemos líderes e equipas de alto desempenho.' },
+          { icon: 'Shield', title: 'Compliance & Regulação', description: 'Garantimos conformidade legal em todas as operações.' },
+        ],
+      }},
+      { type: 'stats', contentOverrides: {
+        title: 'Resultados Comprovados',
+        subtitle: 'Números que demonstram o nosso compromisso com a excelência.',
+        items: [
+          { value: '350', label: 'Empresas assessoradas', suffix: '+' },
+          { value: '15', label: 'Anos de mercado', suffix: '+' },
+          { value: '97', label: 'Taxa de retenção', suffix: '%' },
+          { value: '40', label: 'Crescimento médio dos clientes', suffix: '%' },
+        ],
+      }},
+      { type: 'testimonials', variant: 'cards', contentOverrides: {
+        title: 'O Que Dizem os Nossos Clientes',
+        items: [
+          { quote: 'A Apex transformou a nossa visão estratégica. O faturamento cresceu 60% em apenas 18 meses.', author: 'Ana Rodrigues', role: 'CEO, TechNova' },
+          { quote: 'Profissionalismo e dedicação excepcionais. Recomendo a qualquer empresa que queira crescer.', author: 'Pedro Almeida', role: 'Diretor Financeiro, GreenCorp' },
+        ],
+      }},
+      { type: 'cta', variant: 'banner', contentOverrides: {
+        title: 'Pronto Para Levar o Seu Negócio ao Próximo Nível?',
+        subtitle: 'Agende uma sessão estratégica gratuita de 30 minutos com os nossos especialistas.',
+        buttonText: 'Agendar Sessão Gratuita',
+      }},
+      { type: 'faq', variant: 'accordion', contentOverrides: {
+        title: 'Perguntas Frequentes',
+        subtitle: 'Tire as suas dúvidas sobre os nossos serviços.',
+        items: [
+          { question: 'Como funciona a primeira consulta?', answer: 'Oferecemos uma sessão estratégica gratuita de 30 minutos onde analisamos o seu negócio e identificamos oportunidades de melhoria.' },
+          { question: 'Trabalham com empresas de que dimensão?', answer: 'Trabalhamos com PMEs e grandes empresas, adaptando as nossas soluções à dimensão e necessidades de cada cliente.' },
+          { question: 'Qual é o investimento médio?', answer: 'Os nossos pacotes começam nos 500€/mês. Cada proposta é personalizada com base no diagnóstico inicial.' },
+        ],
+      }},
+      { type: 'footer', variant: 'columns', contentOverrides: {
+        companyName: 'Apex Consulting',
+        description: 'Consultoria estratégica para empresas que querem crescer com solidez e visão.',
+      }},
     ],
     theme: { palette: 'slate', fonts: 'modern' },
   },
+
+  // ─── Clínica de Saúde ───
   {
     id: 'clinica-saude',
     name: 'Clínica de Saúde',
@@ -59,15 +107,50 @@ export const PAGE_TEMPLATES: PageTemplate[] = [
     category: 'saude',
     icon: 'Heart',
     sections: [
-      { type: 'navbar', variant: 'simple' },
-      { type: 'hero', variant: 'split' },
-      { type: 'features', variant: 'icon-left' },
-      { type: 'testimonials', variant: 'simple' },
-      { type: 'contact', variant: 'split' },
-      { type: 'footer', variant: 'simple' },
+      { type: 'navbar', variant: 'simple', contentOverrides: { logo: 'Clínica Viva', ctaText: 'Marcar Consulta' } },
+      { type: 'hero', variant: 'split', contentOverrides: {
+        title: 'O Seu Bem-Estar É a Nossa Prioridade',
+        subtitle: 'Cuidados de saúde personalizados com uma equipa médica de excelência. Tecnologia avançada e atendimento humanizado.',
+        ctaText: 'Marcar Consulta',
+        ctaLink: '#contact',
+      }},
+      { type: 'features', variant: 'icon-left', contentOverrides: {
+        title: 'As Nossas Especialidades',
+        subtitle: 'Uma equipa multidisciplinar ao seu serviço.',
+        items: [
+          { icon: 'Heart', title: 'Medicina Geral', description: 'Consultas de rotina, check-ups completos e acompanhamento contínuo da sua saúde.' },
+          { icon: 'Star', title: 'Medicina Dentária', description: 'Ortodontia, implantes, branqueamento e tratamentos estéticos de última geração.' },
+          { icon: 'Lightbulb', title: 'Psicologia Clínica', description: 'Apoio psicológico individualizado para crianças, adolescentes e adultos.' },
+          { icon: 'Shield', title: 'Fisioterapia', description: 'Recuperação funcional, terapia manual e reabilitação pós-operatória.' },
+        ],
+      }},
+      { type: 'testimonials', variant: 'simple', contentOverrides: {
+        title: 'Testemunhos dos Nossos Pacientes',
+        items: [
+          { quote: 'Excelente atendimento! A equipa é muito profissional e atenciosa. Sinto-me sempre bem cuidada.', author: 'Sofia Martins', role: 'Paciente há 3 anos' },
+          { quote: 'Finalmente encontrei uma clínica onde confio plenamente. O Dr. Carlos é fantástico.', author: 'Ricardo Ferreira', role: 'Paciente de Medicina Dentária' },
+        ],
+      }},
+      { type: 'contact', variant: 'split', contentOverrides: {
+        title: 'Marque a Sua Consulta',
+        subtitle: 'Preencha o formulário e entraremos em contacto para agendar a sua consulta.',
+        fields: [
+          { label: 'Nome completo', type: 'text', required: true },
+          { label: 'Email', type: 'email', required: true },
+          { label: 'Especialidade pretendida', type: 'text', required: false },
+          { label: 'Mensagem ou preferência de horário', type: 'textarea', required: false },
+        ],
+        buttonText: 'Solicitar Marcação',
+      }},
+      { type: 'footer', variant: 'simple', contentOverrides: {
+        companyName: 'Clínica Viva',
+        description: 'Rua da Saúde, 123 · Lisboa · Tel: 21 000 0000 · Seg-Sex: 8h-20h',
+      }},
     ],
     theme: { palette: 'emerald', fonts: 'modern' },
   },
+
+  // ─── Restaurante ───
   {
     id: 'restaurante',
     name: 'Restaurante',
@@ -75,15 +158,50 @@ export const PAGE_TEMPLATES: PageTemplate[] = [
     category: 'restauracao',
     icon: 'UtensilsCrossed',
     sections: [
-      { type: 'navbar', variant: 'minimal' },
-      { type: 'hero', variant: 'full-image' },
-      { type: 'features', variant: 'grid' },
-      { type: 'testimonials', variant: 'simple' },
-      { type: 'contact', variant: 'simple' },
-      { type: 'footer', variant: 'simple' },
+      { type: 'navbar', variant: 'minimal', contentOverrides: { logo: 'Sabor & Alma', ctaText: 'Reservar Mesa' } },
+      { type: 'hero', variant: 'full-image', contentOverrides: {
+        title: 'Uma Experiência Gastronómica Inesquecível',
+        subtitle: 'Ingredientes frescos, receitas de autor e um ambiente acolhedor no coração da cidade.',
+        ctaText: 'Reservar Mesa',
+        ctaLink: '#contact',
+      }},
+      { type: 'features', variant: 'grid', contentOverrides: {
+        title: 'O Nosso Menu',
+        subtitle: 'Descubra os sabores que fazem os nossos clientes voltar sempre.',
+        items: [
+          { icon: 'Star', title: 'Entradas de Autor', description: 'Carpaccio de polvo, bruschetta de tomate seco e queijo de cabra, ceviche fresco do dia.' },
+          { icon: 'Award', title: 'Pratos Principais', description: 'Lombo de bacalhau com broa, secretos de porco ibérico, risotto de gambas com limão.' },
+          { icon: 'Heart', title: 'Sobremesas Artesanais', description: 'Mousse de chocolate 70%, panna cotta de frutos vermelhos, pudim do abade.' },
+          { icon: 'Globe', title: 'Carta de Vinhos', description: 'Seleção curada com mais de 80 referências nacionais e internacionais.' },
+        ],
+      }},
+      { type: 'testimonials', variant: 'simple', contentOverrides: {
+        title: 'O Que Dizem os Nossos Clientes',
+        items: [
+          { quote: 'A melhor experiência gastronómica que tive em Lisboa. O risotto de gambas é divinal!', author: 'Mariana Costa', role: 'Crítica gastronómica' },
+          { quote: 'Ambiente incrível, serviço impecável e a comida... simplesmente perfeita.', author: 'João Neves', role: 'Cliente habitual' },
+        ],
+      }},
+      { type: 'contact', variant: 'simple', contentOverrides: {
+        title: 'Faça a Sua Reserva',
+        subtitle: 'Reserve a sua mesa e desfrute de uma experiência gastronómica única. Aceitamos reservas para eventos privados.',
+        fields: [
+          { label: 'Nome', type: 'text', required: true },
+          { label: 'Email ou Telefone', type: 'text', required: true },
+          { label: 'Data e nº de pessoas', type: 'text', required: true },
+          { label: 'Pedidos especiais (alergias, celebrações, etc.)', type: 'textarea', required: false },
+        ],
+        buttonText: 'Solicitar Reserva',
+      }},
+      { type: 'footer', variant: 'simple', contentOverrides: {
+        companyName: 'Sabor & Alma',
+        description: 'Rua Augusta, 45 · Lisboa · Tel: 21 123 4567 · Ter-Dom: 12h-23h',
+      }},
     ],
     theme: { palette: 'rose', fonts: 'classic' },
   },
+
+  // ─── Loja Online ───
   {
     id: 'loja-online',
     name: 'Loja Online',
@@ -91,16 +209,59 @@ export const PAGE_TEMPLATES: PageTemplate[] = [
     category: 'ecommerce',
     icon: 'ShoppingBag',
     sections: [
-      { type: 'navbar', variant: 'simple' },
-      { type: 'hero', variant: 'split' },
-      { type: 'features', variant: 'cards' },
-      { type: 'pricing', variant: 'cards' },
-      { type: 'testimonials', variant: 'cards' },
-      { type: 'cta', variant: 'banner' },
-      { type: 'footer', variant: 'columns' },
+      { type: 'navbar', variant: 'simple', contentOverrides: { logo: 'ModaVibe', ctaText: 'Ver Coleção' } },
+      { type: 'hero', variant: 'split', contentOverrides: {
+        title: 'Estilo Que Define Quem Você É',
+        subtitle: 'Descubra a nova coleção com peças exclusivas, materiais sustentáveis e envio gratuito em todas as encomendas acima de 50€.',
+        ctaText: 'Explorar Coleção',
+        ctaLink: '#features',
+      }},
+      { type: 'features', variant: 'cards', contentOverrides: {
+        title: 'Porquê Escolher a ModaVibe?',
+        subtitle: 'Mais do que moda — uma experiência de compra excepcional.',
+        items: [
+          { icon: 'Zap', title: 'Envio em 24h', description: 'Encomendas processadas e enviadas no próprio dia para todo o país.' },
+          { icon: 'Shield', title: 'Pagamento Seguro', description: 'Checkout protegido com encriptação SSL e múltiplos métodos de pagamento.' },
+          { icon: 'Heart', title: 'Materiais Sustentáveis', description: 'Tecidos orgânicos e produção ética para um futuro mais verde.' },
+          { icon: 'Award', title: 'Devolução Gratuita', description: '30 dias para devolver sem custos. Sem perguntas, sem complicações.' },
+        ],
+      }},
+      { type: 'pricing', variant: 'cards', contentOverrides: {
+        title: 'Pacotes Especiais',
+        subtitle: 'Poupe mais com os nossos bundles exclusivos.',
+        plans: [
+          { name: 'Essencial', price: '49', period: '', description: '3 peças selecionadas', features: ['1 T-shirt premium', '1 Camisa casual', '1 Acessório', 'Envio incluído'], ctaText: 'Comprar', ctaLink: '#', highlighted: false },
+          { name: 'Premium', price: '89', period: '', description: '5 peças + oferta', features: ['2 T-shirts premium', '1 Calça', '1 Camisa', '1 Acessório oferta', 'Envio expresso grátis'], ctaText: 'Mais Popular', ctaLink: '#', highlighted: true },
+          { name: 'VIP', price: '149', period: '', description: 'Caixa surpresa mensal', features: ['8 peças curadas', 'Estilista pessoal', 'Acesso antecipado', 'Descontos exclusivos', 'Envio prioritário'], ctaText: 'Subscrever', ctaLink: '#', highlighted: false },
+        ],
+      }},
+      { type: 'testimonials', variant: 'cards', contentOverrides: {
+        title: 'Clientes Satisfeitas',
+        items: [
+          { quote: 'A qualidade das peças superou todas as minhas expectativas. O tecido é incrível!', author: 'Beatriz Santos', role: 'Cliente VIP' },
+          { quote: 'Encomendei na segunda, recebi na terça. Serviço impecável e embalagem lindíssima.', author: 'Catarina Lopes', role: 'Primeira compra' },
+        ],
+      }},
+      { type: 'cta', variant: 'banner', contentOverrides: {
+        title: '🎁 Primeira Compra? Ganhe 15% de Desconto',
+        subtitle: 'Use o código BEMVINDO15 no checkout. Válido para a primeira encomenda.',
+        buttonText: 'Comprar Agora',
+      }},
+      { type: 'footer', variant: 'columns', contentOverrides: {
+        companyName: 'ModaVibe',
+        description: 'Moda sustentável com estilo. Envio para todo o país.',
+        links: [
+          { label: 'Política de Devoluções', url: '#' },
+          { label: 'Termos e Condições', url: '#' },
+          { label: 'FAQ', url: '#' },
+          { label: 'Contacto', url: '#' },
+        ],
+      }},
     ],
     theme: { palette: 'blue', fonts: 'modern' },
   },
+
+  // ─── Curso Online ───
   {
     id: 'curso-online',
     name: 'Curso Online',
@@ -108,16 +269,58 @@ export const PAGE_TEMPLATES: PageTemplate[] = [
     category: 'educacao',
     icon: 'GraduationCap',
     sections: [
-      { type: 'navbar', variant: 'simple' },
-      { type: 'hero', variant: 'gradient' },
-      { type: 'features', variant: 'list' },
-      { type: 'pricing', variant: 'comparison' },
-      { type: 'testimonials', variant: 'large-quote' },
-      { type: 'faq', variant: 'accordion' },
-      { type: 'footer', variant: 'simple' },
+      { type: 'navbar', variant: 'simple', contentOverrides: { logo: 'Academy Pro', ctaText: 'Inscrever-me' } },
+      { type: 'hero', variant: 'gradient', contentOverrides: {
+        title: 'Domine Marketing Digital em 8 Semanas',
+        subtitle: 'Curso prático e intensivo com certificado reconhecido. Aprenda com profissionais que geram resultados reais todos os dias.',
+        ctaText: 'Inscrever-me Agora — Vagas Limitadas',
+        ctaLink: '#pricing',
+      }},
+      { type: 'features', variant: 'list', contentOverrides: {
+        title: 'O Que Vai Aprender',
+        subtitle: 'Um programa completo desenhado para resultados imediatos.',
+        items: [
+          { icon: 'Target', title: 'Estratégia de Conteúdo', description: 'Crie conteúdos que convertem: copywriting, storytelling e funis de venda.' },
+          { icon: 'BarChart', title: 'Publicidade Paga', description: 'Facebook Ads, Google Ads e Instagram Ads — do zero ao ROI positivo.' },
+          { icon: 'TrendingUp', title: 'SEO & Tráfego Orgânico', description: 'Posicione o seu site no topo do Google e atraia clientes sem pagar por clique.' },
+          { icon: 'Zap', title: 'Automação & Email Marketing', description: 'Monte funis automáticos que vendem enquanto dorme.' },
+        ],
+      }},
+      { type: 'pricing', variant: 'comparison', contentOverrides: {
+        title: 'Escolha o Seu Plano',
+        subtitle: 'Todos os planos incluem acesso vitalício ao conteúdo.',
+        plans: [
+          { name: 'Essencial', price: '197', period: '', description: 'Acesso completo ao curso', features: ['8 módulos em vídeo', 'Exercícios práticos', 'Certificado digital', 'Grupo de suporte'], ctaText: 'Inscrever-me', ctaLink: '#', highlighted: false },
+          { name: 'Premium', price: '397', period: '', description: 'Curso + Mentoria em grupo', features: ['Tudo do Essencial', '4 sessões de mentoria ao vivo', 'Templates e ferramentas', 'Acesso à comunidade VIP', 'Bónus: Masterclass de vendas'], ctaText: 'Mais Popular', ctaLink: '#', highlighted: true },
+          { name: 'VIP', price: '997', period: '', description: 'Mentoria individual', features: ['Tudo do Premium', '8 sessões individuais', 'Revisão da sua estratégia', 'Suporte por WhatsApp', 'Garantia de resultados'], ctaText: 'Candidatar-me', ctaLink: '#', highlighted: false },
+        ],
+      }},
+      { type: 'testimonials', variant: 'large-quote', contentOverrides: {
+        title: 'Resultados Reais de Alunos Reais',
+        items: [
+          { quote: 'Em 3 meses após o curso, tripliquei o faturamento da minha loja online. O módulo de Facebook Ads mudou tudo.', author: 'Miguel Carvalho', role: 'Dono de e-commerce — faturamento 3x' },
+          { quote: 'Saí do zero e hoje faço gestão de tráfego para 8 clientes. O investimento pagou-se no primeiro mês.', author: 'Laura Mendes', role: 'Gestora de tráfego freelancer' },
+        ],
+      }},
+      { type: 'faq', variant: 'accordion', contentOverrides: {
+        title: 'Dúvidas Frequentes',
+        subtitle: '',
+        items: [
+          { question: 'Preciso de experiência prévia?', answer: 'Não! O curso foi desenhado para iniciantes. Começamos do zero e avançamos passo a passo.' },
+          { question: 'Quanto tempo tenho acesso ao conteúdo?', answer: 'O acesso é vitalício. Pode rever as aulas quantas vezes quiser, ao seu ritmo.' },
+          { question: 'Existe garantia?', answer: 'Sim! Oferecemos garantia de satisfação de 15 dias. Se não gostar, devolvemos 100% do valor.' },
+          { question: 'As aulas são ao vivo ou gravadas?', answer: 'As aulas são gravadas para assistir no seu horário. As mentorias dos planos Premium e VIP são ao vivo.' },
+        ],
+      }},
+      { type: 'footer', variant: 'simple', contentOverrides: {
+        companyName: 'Academy Pro',
+        description: 'Formação de excelência em marketing digital. Resultados que transformam carreiras.',
+      }},
     ],
     theme: { palette: 'violet', fonts: 'bold' },
   },
+
+  // ─── Portfolio Criativo ───
   {
     id: 'portfolio-criativo',
     name: 'Portfolio Criativo',
@@ -125,15 +328,48 @@ export const PAGE_TEMPLATES: PageTemplate[] = [
     category: 'portfolio',
     icon: 'Palette',
     sections: [
-      { type: 'navbar', variant: 'minimal' },
-      { type: 'hero', variant: 'minimal' },
-      { type: 'features', variant: 'cards' },
-      { type: 'testimonials', variant: 'large-quote' },
-      { type: 'contact', variant: 'simple' },
-      { type: 'footer', variant: 'minimal' },
+      { type: 'navbar', variant: 'minimal', contentOverrides: { logo: 'Ana Studio' } },
+      { type: 'hero', variant: 'minimal', contentOverrides: {
+        title: 'Design Que Conta Histórias',
+        subtitle: 'Sou a Ana — designer gráfica e diretora de arte com 8 anos de experiência. Transformo marcas em experiências visuais memoráveis.',
+        ctaText: 'Ver Portfolio',
+        ctaLink: '#features',
+      }},
+      { type: 'features', variant: 'cards', contentOverrides: {
+        title: 'Serviços',
+        subtitle: 'Do conceito à execução — design estratégico para marcas ambiciosas.',
+        items: [
+          { icon: 'Layers', title: 'Identidade Visual', description: 'Logótipos, paletas de cores, tipografia e manuais de marca completos.' },
+          { icon: 'Globe', title: 'Web Design', description: 'Sites responsivos e interfaces que combinam estética com usabilidade.' },
+          { icon: 'Star', title: 'Branding Completo', description: 'Estratégia de marca, posicionamento e materiais de comunicação.' },
+        ],
+      }},
+      { type: 'testimonials', variant: 'large-quote', contentOverrides: {
+        title: 'Clientes Felizes',
+        items: [
+          { quote: 'A Ana não faz apenas design bonito — ela entende o negócio e cria algo que realmente funciona. A nossa nova marca aumentou o reconhecimento em 200%.', author: 'Carlos Mendes', role: 'Fundador, BioFresh' },
+          { quote: 'Profissionalismo, criatividade e atenção ao detalhe. Trabalhar com a Ana foi a melhor decisão para a nossa startup.', author: 'Teresa Vieira', role: 'CMO, TechPulse' },
+        ],
+      }},
+      { type: 'contact', variant: 'simple', contentOverrides: {
+        title: 'Vamos Criar Algo Incrível?',
+        subtitle: 'Conte-me sobre o seu projeto e receba uma proposta personalizada em 48h.',
+        fields: [
+          { label: 'Nome', type: 'text', required: true },
+          { label: 'Email', type: 'email', required: true },
+          { label: 'Descreva o seu projeto', type: 'textarea', required: true },
+        ],
+        buttonText: 'Enviar Briefing',
+      }},
+      { type: 'footer', variant: 'minimal', contentOverrides: {
+        companyName: 'Ana Studio',
+        description: '© 2024 Ana Studio · Design & Branding · Lisboa, Portugal',
+      }},
     ],
     theme: { palette: 'slate', fonts: 'bold' },
   },
+
+  // ─── Imobiliária ───
   {
     id: 'imobiliaria',
     name: 'Imobiliária',
@@ -141,16 +377,66 @@ export const PAGE_TEMPLATES: PageTemplate[] = [
     category: 'imobiliario',
     icon: 'Building',
     sections: [
-      { type: 'navbar', variant: 'simple' },
-      { type: 'hero', variant: 'full-image' },
-      { type: 'features', variant: 'bordered' },
-      { type: 'stats' },
-      { type: 'testimonials', variant: 'cards' },
-      { type: 'contact', variant: 'split' },
-      { type: 'footer', variant: 'columns' },
+      { type: 'navbar', variant: 'simple', contentOverrides: { logo: 'Prime Imóveis', ctaText: 'Fale Connosco' } },
+      { type: 'hero', variant: 'full-image', contentOverrides: {
+        title: 'Encontre a Casa dos Seus Sonhos',
+        subtitle: 'Mais de 500 imóveis disponíveis em Lisboa, Porto e Algarve. Acompanhamento personalizado em todo o processo.',
+        ctaText: 'Ver Imóveis Disponíveis',
+        ctaLink: '#features',
+      }},
+      { type: 'features', variant: 'bordered', contentOverrides: {
+        title: 'Os Nossos Serviços',
+        subtitle: 'Acompanhamento completo na compra, venda ou arrendamento do seu imóvel.',
+        items: [
+          { icon: 'Building', title: 'Compra & Venda', description: 'Avaliação profissional, marketing imobiliário e negociação especializada.' },
+          { icon: 'Target', title: 'Arrendamento', description: 'Gestão completa de arrendamentos, desde a procura de inquilinos à manutenção.' },
+          { icon: 'Globe', title: 'Investimento', description: 'Consultoria para investidores nacionais e internacionais com ROI comprovado.' },
+          { icon: 'Shield', title: 'Assessoria Jurídica', description: 'Apoio legal em todas as fases — contratos, escrituras e documentação.' },
+        ],
+      }},
+      { type: 'stats', contentOverrides: {
+        title: 'O Nosso Track Record',
+        subtitle: '',
+        items: [
+          { value: '1200', label: 'Imóveis vendidos', suffix: '+' },
+          { value: '98', label: 'Clientes satisfeitos', suffix: '%' },
+          { value: '20', label: 'Anos de experiência', suffix: '+' },
+          { value: '45', label: 'Dias média de venda', suffix: '' },
+        ],
+      }},
+      { type: 'testimonials', variant: 'cards', contentOverrides: {
+        title: 'Histórias de Sucesso',
+        items: [
+          { quote: 'Venderam o nosso apartamento em apenas 3 semanas, acima do valor pedido. Serviço 5 estrelas!', author: 'Família Santos', role: 'Venda em Cascais' },
+          { quote: 'Compramos a nossa primeira casa com o apoio incrível da equipa Prime. Trataram de tudo por nós.', author: 'André e Marta', role: 'Compra em Lisboa' },
+        ],
+      }},
+      { type: 'contact', variant: 'split', contentOverrides: {
+        title: 'Fale Com Um Consultor',
+        subtitle: 'Deixe-nos os seus dados e um dos nossos consultores entrará em contacto em menos de 24 horas.',
+        fields: [
+          { label: 'Nome', type: 'text', required: true },
+          { label: 'Email', type: 'email', required: true },
+          { label: 'Estou interessado em...', type: 'text', required: false },
+          { label: 'Mensagem', type: 'textarea', required: false },
+        ],
+        buttonText: 'Solicitar Contacto',
+      }},
+      { type: 'footer', variant: 'columns', contentOverrides: {
+        companyName: 'Prime Imóveis',
+        description: 'A sua imobiliária de confiança desde 2004. AMI 12345.',
+        links: [
+          { label: 'Imóveis à Venda', url: '#' },
+          { label: 'Arrendamento', url: '#' },
+          { label: 'Avaliação Gratuita', url: '#' },
+          { label: 'Contactos', url: '#' },
+        ],
+      }},
     ],
     theme: { palette: 'blue', fonts: 'classic' },
   },
+
+  // ─── Evento / Conferência ───
   {
     id: 'evento-conferencia',
     name: 'Evento / Conferência',
@@ -158,16 +444,55 @@ export const PAGE_TEMPLATES: PageTemplate[] = [
     category: 'evento',
     icon: 'Calendar',
     sections: [
-      { type: 'navbar', variant: 'simple' },
-      { type: 'hero', variant: 'gradient' },
-      { type: 'features', variant: 'grid' },
-      { type: 'pricing', variant: 'cards' },
-      { type: 'faq', variant: 'accordion' },
-      { type: 'cta', variant: 'floating' },
-      { type: 'footer', variant: 'simple' },
+      { type: 'navbar', variant: 'simple', contentOverrides: { logo: 'Summit 2025', ctaText: 'Inscrever-me' } },
+      { type: 'hero', variant: 'gradient', contentOverrides: {
+        title: 'Digital Summit 2025 — O Futuro É Agora',
+        subtitle: '15 e 16 de Março · Centro de Congressos de Lisboa · 30+ speakers · 2000+ participantes · Networking premium',
+        ctaText: 'Garantir o Meu Lugar',
+        ctaLink: '#pricing',
+      }},
+      { type: 'features', variant: 'grid', contentOverrides: {
+        title: 'O Que Vai Encontrar',
+        subtitle: 'Dois dias intensivos de conhecimento, networking e inspiração.',
+        items: [
+          { icon: 'Users', title: '30+ Speakers', description: 'CEOs, CTOs e especialistas de empresas como Google, Meta e Spotify.' },
+          { icon: 'Zap', title: 'Workshops Práticos', description: '12 workshops hands-on com vagas limitadas para aplicar o que aprende.' },
+          { icon: 'Globe', title: 'Networking Premium', description: 'Área VIP de networking com matchmaking inteligente entre participantes.' },
+          { icon: 'Award', title: 'Startup Competition', description: 'Concurso de startups com prémio de 10.000€ e mentoria de 6 meses.' },
+        ],
+      }},
+      { type: 'pricing', variant: 'cards', contentOverrides: {
+        title: 'Bilhetes',
+        subtitle: 'Preços early bird até 15 de Janeiro.',
+        plans: [
+          { name: 'Standard', price: '149', period: '', description: 'Acesso geral', features: ['Acesso a todas as talks', 'Coffee breaks incluídos', 'Certificado de participação', 'Acesso à app do evento'], ctaText: 'Comprar', ctaLink: '#', highlighted: false },
+          { name: 'Premium', price: '299', period: '', description: 'Acesso total', features: ['Tudo do Standard', 'Acesso a workshops', 'Almoço incluído (2 dias)', 'Lugar reservado nas talks', 'Kit exclusivo'], ctaText: 'Mais Popular', ctaLink: '#', highlighted: true },
+          { name: 'VIP', price: '599', period: '', description: 'Experiência exclusiva', features: ['Tudo do Premium', 'Jantar com speakers', 'Área VIP networking', 'Gravações de todas as talks', 'Mentoria pós-evento'], ctaText: 'Reservar', ctaLink: '#', highlighted: false },
+        ],
+      }},
+      { type: 'faq', variant: 'accordion', contentOverrides: {
+        title: 'Informações Práticas',
+        subtitle: '',
+        items: [
+          { question: 'Onde é o evento?', answer: 'Centro de Congressos de Lisboa, Praça das Indústrias. Fácil acesso por metro (estação Alcântara-Terra).' },
+          { question: 'Os bilhetes são reembolsáveis?', answer: 'Sim, até 30 dias antes do evento. Após essa data, pode transferir o bilhete para outra pessoa sem custos.' },
+          { question: 'Existe livestream?', answer: 'Sim! Os bilhetes Standard e Premium incluem acesso à transmissão ao vivo. As gravações ficam disponíveis por 30 dias.' },
+        ],
+      }},
+      { type: 'cta', variant: 'floating', contentOverrides: {
+        title: '⏰ Early Bird Termina em Breve',
+        subtitle: 'Garanta o seu bilhete com até 40% de desconto. Restam poucas vagas para workshops.',
+        buttonText: 'Inscrever-me Agora',
+      }},
+      { type: 'footer', variant: 'simple', contentOverrides: {
+        companyName: 'Digital Summit 2025',
+        description: 'Um evento organizado por EventPro · info@digitalsummit.pt',
+      }},
     ],
     theme: { palette: 'violet', fonts: 'modern' },
   },
+
+  // ─── SaaS / App ───
   {
     id: 'saas-app',
     name: 'SaaS / App',
@@ -175,18 +500,72 @@ export const PAGE_TEMPLATES: PageTemplate[] = [
     category: 'tecnologia',
     icon: 'Rocket',
     sections: [
-      { type: 'navbar', variant: 'simple' },
-      { type: 'hero', variant: 'split' },
-      { type: 'logobar' },
-      { type: 'features', variant: 'cards' },
-      { type: 'pricing', variant: 'cards' },
-      { type: 'testimonials', variant: 'cards' },
-      { type: 'faq', variant: 'accordion' },
-      { type: 'cta', variant: 'gradient' },
-      { type: 'footer', variant: 'columns' },
+      { type: 'navbar', variant: 'simple', contentOverrides: { logo: 'FlowMetrics', ctaText: 'Começar Grátis' } },
+      { type: 'hero', variant: 'split', contentOverrides: {
+        title: 'Analítica Inteligente Para Equipas Modernas',
+        subtitle: 'Dashboards em tempo real, relatórios automáticos e insights acionáveis. Tome decisões melhores com dados, não com intuição.',
+        ctaText: 'Começar Grátis — 14 Dias',
+        ctaLink: '#pricing',
+      }},
+      { type: 'logobar', contentOverrides: {
+        title: 'Utilizado por mais de 2.000 empresas',
+      }},
+      { type: 'features', variant: 'cards', contentOverrides: {
+        title: 'Tudo o Que Precisa, Num Só Lugar',
+        subtitle: 'Funcionalidades pensadas para simplificar o seu dia-a-dia.',
+        items: [
+          { icon: 'BarChart', title: 'Dashboards em Tempo Real', description: 'Visualize métricas-chave num painel personalizável e atualizado ao segundo.' },
+          { icon: 'Zap', title: 'Relatórios Automáticos', description: 'Agende relatórios semanais ou mensais e receba-os diretamente no email.' },
+          { icon: 'Lock', title: 'Segurança Enterprise', description: 'Encriptação AES-256, SSO, MFA e conformidade com RGPD incluída.' },
+          { icon: 'Cpu', title: 'Integrações Nativas', description: 'Conecte-se a Slack, Google Analytics, HubSpot, Stripe e mais de 50 ferramentas.' },
+        ],
+      }},
+      { type: 'pricing', variant: 'cards', contentOverrides: {
+        title: 'Planos Simples e Transparentes',
+        subtitle: 'Sem contratos. Sem surpresas. Cancele quando quiser.',
+        plans: [
+          { name: 'Starter', price: '29', period: '/mês', description: 'Para equipas pequenas', features: ['Até 5 utilizadores', '10 dashboards', 'Relatórios semanais', 'Suporte por email', 'Integrações básicas'], ctaText: 'Começar Grátis', ctaLink: '#', highlighted: false },
+          { name: 'Business', price: '79', period: '/mês', description: 'Para equipas em crescimento', features: ['Até 25 utilizadores', 'Dashboards ilimitados', 'Relatórios personalizados', 'Suporte prioritário', 'Todas as integrações', 'API acesso'], ctaText: 'Mais Popular', ctaLink: '#', highlighted: true },
+          { name: 'Enterprise', price: '199', period: '/mês', description: 'Para grandes organizações', features: ['Utilizadores ilimitados', 'SSO & SAML', 'SLA 99.9%', 'Gestor de conta dedicado', 'Onboarding personalizado', 'Contratos customizados'], ctaText: 'Falar com Vendas', ctaLink: '#', highlighted: false },
+        ],
+      }},
+      { type: 'testimonials', variant: 'cards', contentOverrides: {
+        title: 'Porquê FlowMetrics?',
+        items: [
+          { quote: 'Substituímos 3 ferramentas pelo FlowMetrics. Poupamos 200€/mês e ganhamos em produtividade.', author: 'David Chen', role: 'CTO, ScaleUp.io' },
+          { quote: 'Os relatórios automáticos poupam-nos 10 horas por semana. Melhor investimento que fizemos.', author: 'Sara Oliveira', role: 'Head of Growth, NovaBrand' },
+        ],
+      }},
+      { type: 'faq', variant: 'accordion', contentOverrides: {
+        title: 'Perguntas Frequentes',
+        subtitle: '',
+        items: [
+          { question: 'Posso experimentar gratuitamente?', answer: 'Sim! Todos os planos incluem 14 dias de teste gratuito. Não é necessário cartão de crédito.' },
+          { question: 'Os meus dados estão seguros?', answer: 'Absolutamente. Usamos encriptação de nível bancário, servidores na UE e cumprimos todos os requisitos do RGPD.' },
+          { question: 'Posso migrar de outra ferramenta?', answer: 'Sim, oferecemos migração assistida gratuita para planos Business e Enterprise.' },
+        ],
+      }},
+      { type: 'cta', variant: 'gradient', contentOverrides: {
+        title: 'Comece Hoje — É Grátis',
+        subtitle: 'Junte-se a mais de 2.000 empresas que já usam FlowMetrics para tomar melhores decisões.',
+        buttonText: 'Criar Conta Gratuita',
+      }},
+      { type: 'footer', variant: 'columns', contentOverrides: {
+        companyName: 'FlowMetrics',
+        description: 'Analítica inteligente para equipas modernas.',
+        links: [
+          { label: 'Documentação', url: '#' },
+          { label: 'API', url: '#' },
+          { label: 'Status', url: '#' },
+          { label: 'Blog', url: '#' },
+          { label: 'Suporte', url: '#' },
+        ],
+      }},
     ],
     theme: { palette: 'blue', fonts: 'modern' },
   },
+
+  // ─── Landing Page Simples ───
   {
     id: 'landing-simples',
     name: 'Landing Page Simples',
@@ -194,13 +573,35 @@ export const PAGE_TEMPLATES: PageTemplate[] = [
     category: 'landing',
     icon: 'Zap',
     sections: [
-      { type: 'hero', variant: 'centered' },
-      { type: 'features', variant: 'grid' },
-      { type: 'cta', variant: 'banner' },
-      { type: 'footer', variant: 'simple' },
+      { type: 'hero', variant: 'centered', contentOverrides: {
+        title: 'Duplique as Suas Vendas em 30 Dias',
+        subtitle: 'Descubra o método comprovado que já ajudou mais de 1.000 empreendedores a escalar os seus negócios online. Acesso imediato e gratuito.',
+        ctaText: 'Descarregar Guia Gratuito',
+        ctaLink: '#',
+      }},
+      { type: 'features', variant: 'grid', contentOverrides: {
+        title: 'O Que Vai Descobrir',
+        subtitle: '',
+        items: [
+          { icon: 'Target', title: '3 Estratégias de Conversão', description: 'Técnicas testadas para transformar visitantes em clientes pagantes.' },
+          { icon: 'TrendingUp', title: 'Funil de Vendas Automatizado', description: 'Template pronto a usar para montar o seu funil em menos de 1 hora.' },
+          { icon: 'CheckCircle', title: 'Checklist de Otimização', description: '47 pontos de verificação para maximizar a taxa de conversão da sua página.' },
+        ],
+      }},
+      { type: 'cta', variant: 'banner', contentOverrides: {
+        title: '🔥 Oferta Limitada — Acesso 100% Gratuito',
+        subtitle: 'Mais de 5.000 downloads. Junte-se aos empreendedores que já estão a aplicar estas estratégias.',
+        buttonText: 'Quero o Meu Guia Gratuito',
+      }},
+      { type: 'footer', variant: 'simple', contentOverrides: {
+        companyName: 'GrowthLab',
+        description: '© 2024 GrowthLab · Termos de Uso · Política de Privacidade',
+      }},
     ],
     theme: { palette: 'slate', fonts: 'modern' },
   },
+
+  // ─── Freelancer ───
   {
     id: 'freelancer',
     name: 'Freelancer',
@@ -208,15 +609,48 @@ export const PAGE_TEMPLATES: PageTemplate[] = [
     category: 'freelancer',
     icon: 'User',
     sections: [
-      { type: 'navbar', variant: 'minimal' },
-      { type: 'hero', variant: 'minimal' },
-      { type: 'features', variant: 'list' },
-      { type: 'testimonials', variant: 'simple' },
-      { type: 'contact', variant: 'simple' },
-      { type: 'footer', variant: 'minimal' },
+      { type: 'navbar', variant: 'minimal', contentOverrides: { logo: 'Tomás Dev' } },
+      { type: 'hero', variant: 'minimal', contentOverrides: {
+        title: 'Desenvolvimento Web Que Gera Resultados',
+        subtitle: 'Olá! Sou o Tomás — desenvolvedor full-stack especializado em React, Node.js e aplicações escaláveis. Transformo ideias em produtos digitais.',
+        ctaText: 'Ver Projetos',
+        ctaLink: '#features',
+      }},
+      { type: 'features', variant: 'list', contentOverrides: {
+        title: 'O Que Faço',
+        subtitle: 'Soluções técnicas de ponta a ponta.',
+        items: [
+          { icon: 'Code', title: 'Desenvolvimento Web', description: 'Sites, landing pages e aplicações web com React, Next.js e TypeScript.' },
+          { icon: 'Database', title: 'Backend & APIs', description: 'APIs REST e GraphQL, microsserviços e integrações com serviços de terceiros.' },
+          { icon: 'Cloud', title: 'Deploy & DevOps', description: 'CI/CD, Docker, AWS e monitorização — o seu projeto online e estável.' },
+        ],
+      }},
+      { type: 'testimonials', variant: 'simple', contentOverrides: {
+        title: 'O Que Dizem Os Clientes',
+        items: [
+          { quote: 'O Tomás entregou o projeto antes do prazo e com qualidade excepcional. Já é o nosso developer de referência.', author: 'Marta Figueiredo', role: 'Product Manager, FinPay' },
+          { quote: 'Profissional, comunicativo e com excelente domínio técnico. Recomendo sem hesitar.', author: 'Bruno Costa', role: 'CEO, AppVenture' },
+        ],
+      }},
+      { type: 'contact', variant: 'simple', contentOverrides: {
+        title: 'Vamos Trabalhar Juntos?',
+        subtitle: 'Descreva o seu projeto e receba um orçamento detalhado em 24 horas.',
+        fields: [
+          { label: 'Nome', type: 'text', required: true },
+          { label: 'Email', type: 'email', required: true },
+          { label: 'Descreva o seu projeto', type: 'textarea', required: true },
+        ],
+        buttonText: 'Enviar Pedido',
+      }},
+      { type: 'footer', variant: 'minimal', contentOverrides: {
+        companyName: 'Tomás Dev',
+        description: '© 2024 Tomás Dev · Full-Stack Developer · Disponível para projetos remotos',
+      }},
     ],
     theme: { palette: 'slate', fonts: 'classic' },
   },
+
+  // ─── Institucional ───
   {
     id: 'institucional',
     name: 'Institucional',
@@ -224,13 +658,56 @@ export const PAGE_TEMPLATES: PageTemplate[] = [
     category: 'institucional',
     icon: 'Building2',
     sections: [
-      { type: 'navbar', variant: 'simple' },
-      { type: 'hero', variant: 'centered' },
-      { type: 'features', variant: 'icon-left' },
-      { type: 'stats' },
-      { type: 'testimonials', variant: 'cards' },
-      { type: 'contact', variant: 'simple' },
-      { type: 'footer', variant: 'columns' },
+      { type: 'navbar', variant: 'simple', contentOverrides: { logo: 'Grupo Horizonte', ctaText: 'Contacte-nos' } },
+      { type: 'hero', variant: 'centered', contentOverrides: {
+        title: 'Construímos o Futuro Com Responsabilidade',
+        subtitle: 'Há mais de 30 anos a criar valor sustentável para a sociedade, colaboradores e parceiros. Liderança, inovação e compromisso.',
+        ctaText: 'Conhecer a Nossa História',
+        ctaLink: '#features',
+      }},
+      { type: 'features', variant: 'icon-left', contentOverrides: {
+        title: 'As Nossas Áreas de Atuação',
+        subtitle: 'Presentes em setores estratégicos com impacto real na economia.',
+        items: [
+          { icon: 'Building', title: 'Construção & Engenharia', description: 'Projetos de infraestrutura, edifícios residenciais e comerciais com os mais altos padrões de qualidade.' },
+          { icon: 'Globe', title: 'Energia & Sustentabilidade', description: 'Soluções de energia renovável e projetos de eficiência energética para um futuro mais verde.' },
+          { icon: 'Rocket', title: 'Inovação & Tecnologia', description: 'Investimento em startups e desenvolvimento de soluções tecnológicas para a indústria.' },
+          { icon: 'Users', title: 'Responsabilidade Social', description: 'Programas de educação, saúde e desenvolvimento comunitário nas regiões onde operamos.' },
+        ],
+      }},
+      { type: 'stats', contentOverrides: {
+        title: 'O Grupo em Números',
+        subtitle: '',
+        items: [
+          { value: '30', label: 'Anos de história', suffix: '+' },
+          { value: '2500', label: 'Colaboradores', suffix: '+' },
+          { value: '150', label: 'Milhões em projetos', prefix: '€', suffix: '' },
+          { value: '12', label: 'Países com presença', suffix: '' },
+        ],
+      }},
+      { type: 'testimonials', variant: 'cards', contentOverrides: {
+        title: 'Parceiros e Reconhecimento',
+        items: [
+          { quote: 'O Grupo Horizonte é um parceiro de confiança absoluta. A qualidade e rigor nos seus projetos são exemplares.', author: 'Câmara Municipal de Lisboa', role: 'Parceiro institucional' },
+          { quote: 'Uma empresa com visão de futuro e compromisso real com a sustentabilidade. Orgulhosos de colaborar.', author: 'Fundação Calouste Gulbenkian', role: 'Parceiro em projetos sociais' },
+        ],
+      }},
+      { type: 'contact', variant: 'simple', contentOverrides: {
+        title: 'Entre em Contacto',
+        subtitle: 'Para informações, parcerias ou oportunidades de carreira.',
+        buttonText: 'Enviar Mensagem',
+      }},
+      { type: 'footer', variant: 'columns', contentOverrides: {
+        companyName: 'Grupo Horizonte',
+        description: 'Liderança, inovação e responsabilidade desde 1994.',
+        links: [
+          { label: 'Sobre Nós', url: '#' },
+          { label: 'Carreiras', url: '#' },
+          { label: 'Sustentabilidade', url: '#' },
+          { label: 'Imprensa', url: '#' },
+          { label: 'Contactos', url: '#' },
+        ],
+      }},
     ],
     theme: { palette: 'blue', fonts: 'modern' },
   },

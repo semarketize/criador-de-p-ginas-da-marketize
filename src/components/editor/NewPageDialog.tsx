@@ -110,9 +110,13 @@ export function NewPageDialog({ open, onOpenChange }: Props) {
   };
 
   const handleCreateFromTemplate = async (template: PageTemplate) => {
-    const sections: Section[] = template.sections.map((s) =>
-      createDefaultSection(s.type, nanoid(8), s.variant)
-    );
+    const sections: Section[] = template.sections.map((s) => {
+      const section = createDefaultSection(s.type, nanoid(8), s.variant);
+      if (s.contentOverrides) {
+        section.content = { ...section.content, ...s.contentOverrides };
+      }
+      return section;
+    });
     const result = await createPage.mutateAsync({
       title: title || template.name,
       content: sections,
