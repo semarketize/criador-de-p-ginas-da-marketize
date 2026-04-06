@@ -1,24 +1,61 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
-import { usePages, useDeletePage, useDuplicatePage } from '@/hooks/usePages';
+import { usePages, useDeletePage, useDuplicatePage, useUpdatePage } from '@/hooks/usePages';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { DropdownMenu, DropdownMenuContent, DropdownMenuItem, DropdownMenuTrigger } from '@/components/ui/dropdown-menu';
-import { Plus, MoreHorizontal, Copy, Trash2, ExternalLink, LogOut, FileText, Loader2, Settings } from 'lucide-react';
+import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from '@/components/ui/dialog';
+import { Input } from '@/components/ui/input';
+import { Plus, MoreHorizontal, Copy, Trash2, ExternalLink, LogOut, FileText, Loader2, Settings, Pencil } from 'lucide-react';
 import { Page } from '@/types/editor';
 import { NewPageDialog } from '@/components/editor/NewPageDialog';
 import { formatDistanceToNow } from 'date-fns';
 import { pt } from 'date-fns/locale';
 import { motion } from 'framer-motion';
+import { toast } from 'sonner';
+
+const SLUG_REGEX = /^[a-z0-9-]+$/;
 
 export default function Dashboard() {
   const { user, signOut } = useAuth();
   const { data: pages, isLoading } = usePages();
   const deletePage = useDeletePage();
   const duplicatePage = useDuplicatePage();
+  const updatePage = useUpdatePage();
   const navigate = useNavigate();
   const [newPageOpen, setNewPageOpen] = useState(false);
+  const [editingSlug, setEditingSlug] = useState<{ id: string; slug: string } | null>(null);
+  const [slugInput, setSlugInput] = useState('');
+  const [slugError, setSlugError] = useState('');
+
+  const openSlugEditor = (page: Page, e: React.MouseEvent) => {
+    e.stopPropagation();
+    setEditingSlug({ id: page.id, slug: page.slug });
+    setSlugInput(page.slug);
+    setSlugError('');
+  };
+
+  const handleSaveSlug = () => {
+    const trimmed = slugInput.trim();
+    if (!trimmed) { setSlugError('O slug não pode estar vazio'); return; }
+    if (!SLUG_REGEX.test(trimmed)) { setSlugError('Apenas letras minúsculas, números e hífens'); return; }
+    if (trimmed === editingSlug?.slug) { setEditingSlug(null); return; }
+
+    updatePage.mutate(
+      { id: editingSlug!.id, slug: trimmed },
+      {
+        onSuccess: () => { toast.success('Slug atualizado!'); setEditingSlug(null); },
+        onError: (err) => {
+          if (err.message?.includes('duplicate') || err.message?.includes('unique')) {
+            setSlugError('Este slug já está em uso. Escolha outro.');
+          } else {
+            toast.error('Erro ao atualizar slug: ' + err.message);
+          }
+        },
+      }
+    );
+  };
 
   return (
     <div className="min-h-screen bg-background">
@@ -99,18 +136,25 @@ export default function Dashboard() {
                             {formatDistanceToNow(new Date(page.updated_at), { addSuffix: true, locale: pt })}
                           </span>
                         </div>
-                        {page.status === 'published' && (
+                        <div className="flex items-center gap-1 mt-1">
                           <a
                             href={`/p/${page.slug}`}
                             target="_blank"
                             rel="noopener noreferrer"
                             onClick={(e) => e.stopPropagation()}
-                            className="text-[11px] text-primary hover:underline mt-1 inline-flex items-center gap-1"
+                            className="text-[11px] text-primary hover:underline inline-flex items-center gap-1"
                           >
-                            <ExternalLink className="h-3 w-3" />
+                            {page.status === 'published' && <ExternalLink className="h-3 w-3" />}
                             /p/{page.slug}
                           </a>
-                        )}
+                          <button
+                            onClick={(e) => openSlugEditor(page, e)}
+                            className="text-muted-foreground hover:text-foreground transition-colors p-0.5 rounded"
+                            title="Editar slug"
+                          >
+                            <Pencil className="h-3 w-3" />
+                          </button>
+                        </div>
                       </div>
 
                       <DropdownMenu>
@@ -146,6 +190,37 @@ export default function Dashboard() {
       </main>
 
       <NewPageDialog open={newPageOpen} onOpenChange={setNewPageOpen} />
+
+      <Dialog open={!!editingSlug} onOpenChange={(open) => !open && setEditingSlug(null)}>
+        <DialogContent className="sm:max-w-md" onClick={(e) => e.stopPropagation()}>
+          <DialogHeader>
+            <DialogTitle>Editar slug da página</DialogTitle>
+          </DialogHeader>
+          <div className="space-y-2">
+            <div className="flex items-center gap-2 text-sm text-muted-foreground">
+              <span>URL:</span>
+              <span className="font-mono">/p/</span>
+            </div>
+            <Input
+              value={slugInput}
+              onChange={(e) => { setSlugInput(e.target.value.toLowerCase().replace(/\s/g, '-')); setSlugError(''); }}
+              placeholder="meu-slug"
+              className="font-mono"
+              onKeyDown={(e) => e.key === 'Enter' && handleSaveSlug()}
+            />
+            {slugError && <p className="text-xs text-destructive">{slugError}</p>}
+            <p className="text-xs text-muted-foreground">
+              Apenas letras minúsculas, números e hífens. Ex: <span className="font-mono">minha-pagina-2025</span>
+            </p>
+          </div>
+          <DialogFooter>
+            <Button variant="outline" onClick={() => setEditingSlug(null)}>Cancelar</Button>
+            <Button onClick={handleSaveSlug} disabled={updatePage.isPending}>
+              {updatePage.isPending ? <Loader2 className="h-4 w-4 animate-spin" /> : 'Guardar'}
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 }

@@ -101,6 +101,7 @@ export function useUpdatePage() {
     mutationFn: async ({ id, ...updates }: Partial<Page> & { id: string }) => {
       const payload: any = {};
       if (updates.title !== undefined) payload.title = updates.title;
+      if (updates.slug !== undefined) payload.slug = updates.slug;
       if (updates.content !== undefined) payload.content = updates.content;
       if (updates.theme !== undefined) payload.theme = updates.theme;
       if (updates.status !== undefined) {
