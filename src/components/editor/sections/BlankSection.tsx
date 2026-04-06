@@ -55,6 +55,20 @@ function getElementWrapperStyle(elStyle?: ElementStyle): React.CSSProperties {
   };
 }
 
+function getMobileClassName(elStyle?: ElementStyle): string {
+  if (!elStyle) return '';
+  return elStyle.mobileHidden ? 'el-mobile-hidden' : '';
+}
+
+function MobileStyleTag({ elementId, elStyle }: { elementId: string; elStyle?: ElementStyle }) {
+  if (!elStyle) return null;
+  const rules: string[] = [];
+  if (elStyle.mobileFontSize) rules.push(`font-size: ${elStyle.mobileFontSize}px !important`);
+  if (elStyle.mobileWidth) rules.push(`width: ${elStyle.mobileWidth} !important`);
+  if (rules.length === 0) return null;
+  return <style>{`@media (max-width: 767px) { [data-el-id="${elementId}"] { ${rules.join('; ')} } }`}</style>;
+}
+
 export function RenderElement({ element, onUpdate, isEditing, isSelected, onSelect }: {
   element: PageElement;
   onUpdate?: (props: Record<string, any>) => void;
