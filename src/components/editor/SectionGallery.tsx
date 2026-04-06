@@ -418,6 +418,19 @@ function ContactPreview({ variant }: { variant: string }) {
       </div>
     );
   }
+  if (variant === 'minimal') {
+    return (
+      <div className="w-full h-full p-2 flex flex-col items-center justify-center gap-0.5">
+        <MiniBlock className="w-1/3 h-1.5" />
+        <MiniBlock className="w-1/4 h-0.5" />
+        <div className="w-1/2 space-y-0.5 mt-1">
+          <MiniBlock className="w-full h-1.5 rounded" />
+          <MiniBlock className="w-full h-1.5 rounded" />
+          <MiniBtn className="w-full h-1.5" accent />
+        </div>
+      </div>
+    );
+  }
   return (
     <div className="w-full h-full p-2 flex flex-col items-center justify-center gap-0.5">
       <MiniBlock className="w-1/2 h-1.5" />
