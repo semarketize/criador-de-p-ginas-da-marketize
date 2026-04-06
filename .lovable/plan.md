@@ -1,66 +1,60 @@
 
 
-# Domínios Personalizados Multi-Tenant
+# Domínio Único por Utilizador — Páginas como Slugs
 
-## Realidade Técnica
+## Modelo Atual
 
-O Lovable hosting não suporta domínios arbitrários — só serve conteúdo para domínios adicionados manualmente no painel do projeto. Para que clientes usem os seus próprios domínios (de qualquer registrador), é necessária uma camada de proxy externa.
+Cada domínio está associado ao `user_id` do utilizador. Todas as páginas publicadas desse utilizador ficam automaticamente disponíveis como slugs do domínio.
 
-A solução mais prática: uma **Edge Function que serve o HTML da página** + um **Cloudflare Worker (gratuito) como proxy universal** que os clientes apontam via CNAME/A record.
+Exemplo:
+- `meudominio.com/` → primeira página publicada (por `created_at`)
+- `meudominio.com/pagina-vendas` → página com slug `pagina-vendas`
+
+## Arquitetura
 
 ```text
 Cliente (qualquer registrador)
   │
   │  CNAME → proxy.semarketize.com
-  │  (ou A record → IP do Cloudflare)
   │
   ▼
-Cloudflare Worker (sua conta, gratuito)
+Cloudflare Worker (proxy universal)
   │
-  │  Lê hostname → chama Edge Function
+  │  Lê hostname + path → chama Edge Function
   │
   ▼
 Edge Function "serve-page"
   │
-  │  Busca domínio → page_id → gera HTML
+  │  hostname → user_id → slug → gera HTML
   │
   ▼
 HTML completo da página servido
 ```
 
-## Alterações
+## Código do Worker (Cloudflare)
 
-### 1. Migração — Adicionar `page_id` à tabela `custom_domains`
-- Coluna `page_id UUID REFERENCES pages(id)` (nullable inicialmente)
-- Permite associar cada domínio a uma página específica
+```javascript
+export default {
+  async fetch(request) {
+    const url = new URL(request.url);
+    const hostname = url.hostname;
+    const path = url.pathname;
+    const edgeFnUrl = `https://flsmuaimzweevjdxdapp.supabase.co/functions/v1/serve-page?hostname=${encodeURIComponent(hostname)}&path=${encodeURIComponent(path)}`;
+    const response = await fetch(edgeFnUrl);
+    const html = await response.text();
+    return new Response(html, {
+      status: response.status,
+      headers: {
+        'Content-Type': 'text/html; charset=utf-8',
+        'Cache-Control': 'public, max-age=300',
+      },
+    });
+  },
+};
+```
 
-### 2. Edge Function `serve-page`
-- Recebe o hostname via query param ou header
-- Busca na tabela `custom_domains` qual `page_id` está associado
-- Carrega o conteúdo da página e gera HTML completo (reutilizando lógica de `exportHtml.ts`)
-- Retorna o HTML com headers corretos (`Content-Type: text/html`)
-- Sem autenticação (público) — usa service role key internamente
-
-### 3. UI — Associar domínio a página
-- No `DomainSettings.tsx`, adicionar dropdown para selecionar qual página o domínio deve servir
-- Mostrar instruções claras: "Aponte o CNAME do seu domínio para `proxy.semarketize.com`"
-- Atualizar `useDomains.ts` com o campo `page_id`
-
-### 4. Cloudflare Worker (instruções + código)
-- Criar um Worker simples na sua conta Cloudflare (plano gratuito)
-- O Worker lê o `Host` header, chama a Edge Function `serve-page`, e devolve o HTML
-- Os clientes apontam CNAME para o domínio do Worker (ex: `proxy.semarketize.com`)
-- Fornecer o código do Worker pronto para copiar e configurar
-
-## Limitações e Notas
-- O Cloudflare Worker é gratuito até 100k requests/dia — suficiente para começar
-- SSL é automático no Cloudflare para domínios com proxy ativo
-- Precisa de uma conta Cloudflare sua (gratuita) para hospedar o Worker
-- Esta é a única forma de fazer routing de domínios arbitrários sem um VPS próprio
-
-## Detalhes Técnicos
-- A Edge Function `serve-page` usa `SUPABASE_SERVICE_ROLE_KEY` para ler dados sem autenticação do visitante
-- O HTML gerado inclui CSS inline, SEO tags e tracking scripts
-- O Worker adiciona cache headers para performance
-- A política RLS de `pages` já permite SELECT em páginas publicadas (`status = 'published'`)
-
+## Notas Técnicas
+- O campo `page_id` na tabela `custom_domains` não é mais utilizado
+- A Edge Function usa `SUPABASE_SERVICE_ROLE_KEY` para ler dados sem autenticação
+- SSL automático via Cloudflare
+- Cache de 5 min no Worker, 1-5 min na Edge Function
