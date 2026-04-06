@@ -116,6 +116,21 @@ export function useUpdatePage() {
         .select()
         .single();
       if (error) throw error;
+
+      // Trigger static HTML generation on publish
+      if (updates.status === 'published' || (updates.content !== undefined && payload.status === undefined)) {
+        // Generate static HTML in background (fire-and-forget)
+        const pageData = parsePageRow(data);
+        if (pageData.status === 'published') {
+          supabase.functions.invoke('generate-static-html', {
+            body: { page_id: id },
+          }).then(res => {
+            if (res.error) console.error('[static-html] Generation failed:', res.error);
+            else console.log('[static-html] Generated successfully');
+          }).catch(err => console.error('[static-html] Error:', err));
+        }
+      }
+
       return parsePageRow(data);
     },
     onSuccess: (data) => {
