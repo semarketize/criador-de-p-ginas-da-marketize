@@ -6,9 +6,9 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { ArrowLeft, Loader2, User, Globe, Shield, Copy, Check, ExternalLink } from 'lucide-react';
+import { ArrowLeft, Loader2, User, Globe, Shield } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { toast } from 'sonner';
+import DomainSettings from '@/components/settings/DomainSettings';
 
 export default function Settings() {
   const navigate = useNavigate();
@@ -17,7 +17,6 @@ export default function Settings() {
   const updateProfile = useUpdateProfile();
   const [displayName, setDisplayName] = useState('');
   const [nameInitialized, setNameInitialized] = useState(false);
-  const [copied, setCopied] = useState(false);
 
   if (profile && !nameInitialized) {
     setDisplayName(profile.display_name || '');
@@ -27,13 +26,6 @@ export default function Settings() {
   const handleSaveProfile = async () => {
     if (!profile) return;
     await updateProfile.mutateAsync({ id: profile.id, display_name: displayName });
-  };
-
-  const copyToClipboard = (text: string) => {
-    navigator.clipboard.writeText(text);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-    toast.success('Copiado!');
   };
 
   return (
@@ -82,43 +74,7 @@ export default function Settings() {
             </TabsContent>
 
             <TabsContent value="domain">
-              <Card>
-                <CardHeader>
-                  <CardTitle className="text-lg">Domínio Personalizado</CardTitle>
-                  <CardDescription>Conecte o seu próprio domínio às suas páginas</CardDescription>
-                </CardHeader>
-                <CardContent className="space-y-6">
-                  <div className="rounded-lg border border-border bg-muted/30 p-4 space-y-3">
-                    <h4 className="text-sm font-semibold">Como configurar</h4>
-                    <ol className="text-sm text-muted-foreground space-y-2 list-decimal list-inside">
-                      <li>Aceda ao painel do seu registrador de domínio (GoDaddy, Cloudflare, Namecheap, etc.)</li>
-                      <li>Adicione um registo <strong>A</strong> apontando para <code className="bg-muted px-1.5 py-0.5 rounded text-xs font-mono">185.158.133.1</code></li>
-                      <li>Aguarde a propagação DNS (pode demorar até 72 horas)</li>
-                      <li>O certificado SSL será emitido automaticamente</li>
-                    </ol>
-                  </div>
-
-                  <div className="space-y-2">
-                    <Label className="text-sm">Endereço IP para registo A</Label>
-                    <div className="flex items-center gap-2">
-                      <Input value="185.158.133.1" readOnly className="font-mono text-sm bg-muted/50" />
-                      <Button variant="outline" size="icon" onClick={() => copyToClipboard('185.158.133.1')}>
-                        {copied ? <Check className="h-4 w-4 text-green-500" /> : <Copy className="h-4 w-4" />}
-                      </Button>
-                    </div>
-                  </div>
-
-                  <div className="rounded-lg border border-border bg-primary/5 p-4 flex items-start gap-3">
-                    <ExternalLink className="h-5 w-5 text-primary shrink-0 mt-0.5" />
-                    <div className="text-sm">
-                      <p className="font-medium text-foreground">Precisa de ajuda?</p>
-                      <p className="text-muted-foreground mt-1">
-                        Consulte a <a href="https://docs.lovable.dev/features/custom-domain" target="_blank" rel="noopener noreferrer" className="text-primary underline">documentação completa</a> para instruções detalhadas.
-                      </p>
-                    </div>
-                  </div>
-                </CardContent>
-              </Card>
+              <DomainSettings />
             </TabsContent>
 
             <TabsContent value="account">
