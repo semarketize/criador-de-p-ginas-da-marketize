@@ -108,10 +108,10 @@ export default function DomainSettings() {
   );
 
   const dnsRecords = isSubdomain
-    ? [{ type: 'CNAME', name: domain || 'subdomínio', value: 'cname.lovable.app' }]
+    ? [{ type: 'CNAME', name: domain || 'subdomínio', value: 'proxy.semarketize.com' }]
     : [
-        { type: 'A', name: '@', value: '185.158.133.1' },
-        { type: 'A', name: 'www', value: '185.158.133.1' },
+        { type: 'CNAME', name: '@', value: 'proxy.semarketize.com' },
+        { type: 'CNAME', name: 'www', value: 'proxy.semarketize.com' },
       ];
 
   const steps = [
