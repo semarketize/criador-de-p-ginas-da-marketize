@@ -246,7 +246,7 @@ Deno.serve(async (req) => {
     // Look up domain → user_id
     const { data: domainRecord, error: domainErr } = await supabase
       .from('custom_domains')
-      .select('user_id, status')
+      .select('user_id, status, page_id')
       .eq('domain', hostname)
       .single()
 
@@ -264,25 +264,31 @@ Deno.serve(async (req) => {
     const slug = path.replace(/^\/+/, '').replace(/\/+$/, '')
 
     if (!slug || slug === '') {
-      // Root path: show first published page or index
-      const { data: pages, error: pagesErr } = await supabase
-        .from('pages')
-        .select('title, slug, content, theme, status')
-        .eq('user_id', userId)
-        .eq('status', 'published')
-        .order('created_at', { ascending: true })
-
-      if (pagesErr || !pages || pages.length === 0) {
+      // Root path: serve the selected root page or show error
+      if (!domainRecord.page_id) {
         const pageIcon = '<svg viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>';
-        return new Response(brandedErrorPage(pageIcon, 'Nenhuma página publicada', 'Este domínio está configurado, mas ainda não tem páginas publicadas. Publique a sua primeira página para que fique visível aqui.', 'Ir para SeMarketize', 'https://semarketize.com'), {
+        return new Response(brandedErrorPage(pageIcon, 'Nenhuma página selecionada', 'Nenhuma página foi selecionada como página inicial deste domínio. Aceda às definições e escolha uma página raiz.', 'Ir para SeMarketize', 'https://semarketize.com'), {
           status: 404,
           headers: { ...corsHeaders, 'Content-Type': 'text/html; charset=utf-8' },
         })
       }
 
-      // Serve the first published page as the homepage
-      const page = pages[0]
-      const html = buildFullHtml(page.title, page.content as any[], page.theme as PageTheme)
+      const { data: rootPage, error: rootErr } = await supabase
+        .from('pages')
+        .select('title, slug, content, theme, status')
+        .eq('id', domainRecord.page_id)
+        .eq('status', 'published')
+        .single()
+
+      if (rootErr || !rootPage) {
+        const pageIcon = '<svg viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>';
+        return new Response(brandedErrorPage(pageIcon, 'Página raiz não encontrada', 'A página selecionada como página inicial não existe ou não está publicada.', 'Ir para SeMarketize', 'https://semarketize.com'), {
+          status: 404,
+          headers: { ...corsHeaders, 'Content-Type': 'text/html; charset=utf-8' },
+        })
+      }
+
+      const html = buildFullHtml(rootPage.title, rootPage.content as any[], rootPage.theme as PageTheme)
       return new Response(html, {
         status: 200,
         headers: { ...corsHeaders, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=60, s-maxage=300' },
