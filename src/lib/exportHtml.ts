@@ -1,4 +1,4 @@
-import { Section, PageTheme, HeroContent, FeaturesContent, CtaContent, TestimonialsContent, FaqContent, FooterContent, PricingContent, ContactContent, StatsContent, LogoBarContent } from '@/types/editor';
+import { Section, PageTheme, NavbarContent, HeroContent, FeaturesContent, CtaContent, TestimonialsContent, FaqContent, FooterContent, PricingContent, ContactContent, StatsContent, LogoBarContent } from '@/types/editor';
 
 interface ThemeVars {
   primary: string;
