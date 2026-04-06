@@ -299,6 +299,7 @@ export interface PageSeo {
   ogImage?: string;
   facebookPixelId?: string;
   googleAnalyticsId?: string;
+  gtmId?: string;
 }
 
 export type SectionContent =

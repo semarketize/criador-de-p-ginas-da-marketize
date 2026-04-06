@@ -79,6 +79,20 @@ export function SeoSettings({ seo, onChange }: Props) {
           Encontre em Google Analytics → Admin → Fluxos de dados
         </p>
       </div>
+
+      <div>
+        <Label className="text-xs">Google Tag Manager ID</Label>
+        <Input
+          value={seo.gtmId || ''}
+          onChange={(e) => set('gtmId', sanitizeTrackingId(e.target.value))}
+          placeholder="GTM-XXXXXXX"
+          className="mt-1"
+          maxLength={20}
+        />
+        <p className="text-[10px] text-muted-foreground mt-0.5">
+          Encontre em Google Tag Manager → Admin → Informações do contentor
+        </p>
+      </div>
     </div>
   );
 }

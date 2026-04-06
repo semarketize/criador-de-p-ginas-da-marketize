@@ -317,6 +317,19 @@ export function exportPageToHtml(title: string, sections: Section[], theme: Page
     gtag('js',new Date());gtag('config','${gaId}');
   </script>` : '';
 
+  const gtmId = seo?.gtmId && safeId.test(seo.gtmId) ? seo.gtmId : '';
+
+  const gtmHeadScript = gtmId ? `
+  <!-- Google Tag Manager -->
+  <script>(function(w,d,s,l,i){w[l]=w[l]||[];w[l].push({'gtm.start':
+  new Date().getTime(),event:'gtm.js'});var f=d.getElementsByTagName(s)[0],
+  j=d.createElement(s),dl=l!='dataLayer'?'&l='+l:'';j.async=true;j.src=
+  'https://www.googletagmanager.com/gtm.js?id='+i+dl;f.parentNode.insertBefore(j,f);
+  })(window,document,'script','dataLayer','${gtmId}');</script>` : '';
+
+  const gtmNoscript = gtmId ? `
+<noscript><iframe src="https://www.googletagmanager.com/ns.html?id=${gtmId}" height="0" width="0" style="display:none;visibility:hidden"></iframe></noscript>` : '';
+
   return `<!DOCTYPE html>
 <html lang="pt">
 <head>
@@ -327,7 +340,7 @@ export function exportPageToHtml(title: string, sections: Section[], theme: Page
   ${seo?.metaTitle ? `<meta property="og:title" content="${esc(seo.metaTitle)}">` : ''}
   ${seo?.metaDescription ? `<meta property="og:description" content="${esc(seo.metaDescription)}">` : ''}
   ${seo?.ogImage ? `<meta property="og:image" content="${esc(seo.ogImage)}">` : ''}
-  ${fontLinks.join('\n  ')}${fbHeadScript}${gaHeadScript}
+  ${fontLinks.join('\n  ')}${fbHeadScript}${gaHeadScript}${gtmHeadScript}
   <style>
     *, *::before, *::after { box-sizing: border-box; }
     body { margin: 0; font-family: ${t.fontBody}; color: #111; -webkit-font-smoothing: antialiased; }
@@ -340,7 +353,7 @@ export function exportPageToHtml(title: string, sections: Section[], theme: Page
     }
   </style>
 </head>
-<body>${fbNoscript}
+<body>${gtmNoscript}${fbNoscript}
 ${body}
 </body>
 </html>`;
