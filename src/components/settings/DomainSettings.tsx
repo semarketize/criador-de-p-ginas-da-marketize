@@ -252,10 +252,15 @@ export default function DomainSettings() {
                         {d.status === 'origin_unreachable' && (
                           <TableRow>
                             <TableCell colSpan={5} className="bg-orange-50 dark:bg-orange-950/30 border-t-0 pt-0">
-                              <p className="text-xs text-orange-700 dark:text-orange-400 flex items-center gap-1.5">
-                                <AlertCircle className="h-3 w-3 shrink-0" />
-                                O DNS está correto, mas o servidor de origem/proxy não está a responder (erro 522). Verifique se o proxy em <code className="bg-muted px-1 rounded font-mono">proxy.semarketize.com</code> está ativo e a encaminhar corretamente.
-                              </p>
+                              <div className="text-xs text-orange-700 dark:text-orange-400 space-y-1">
+                                <p className="flex items-center gap-1.5">
+                                  <AlertCircle className="h-3 w-3 shrink-0" />
+                                  O DNS está correto, mas o servidor de origem não está a responder (erro 522).
+                                </p>
+                                <p className="pl-[18px]">
+                                  <strong>Causa provável:</strong> O Cloudflare Worker pode estar a enviar o hostname errado. Verifique que o Worker usa <code className="bg-muted px-1 rounded font-mono">request.headers.get('Host')</code> em vez de <code className="bg-muted px-1 rounded font-mono">url.hostname</code>, e que o domínio está configurado como <strong>Custom Domain</strong> ou <strong>Route</strong> no Cloudflare Workers.
+                                </p>
+                              </div>
                             </TableCell>
                           </TableRow>
                         )}
