@@ -36,6 +36,8 @@ const SECTION_VARIANTS: Partial<Record<SectionType, VariantOption[]>> = {
     { value: 'gradient', label: 'Gradiente', preview: <HeroPreview variant="gradient" /> },
     { value: 'full-image', label: 'Imagem Fundo', preview: <HeroPreview variant="full-image" /> },
     { value: 'video-bg', label: 'Fundo Escuro', preview: <HeroPreview variant="video-bg" /> },
+    { value: 'hero-video', label: 'Com Vídeo', preview: <HeroPreview variant="hero-video" /> },
+    { value: 'hero-stats', label: 'Com Stats', preview: <HeroPreview variant="hero-stats" /> },
   ],
   features: [
     { value: 'grid', label: 'Grelha', preview: <FeaturesPreview variant="grid" /> },
@@ -43,6 +45,7 @@ const SECTION_VARIANTS: Partial<Record<SectionType, VariantOption[]>> = {
     { value: 'list', label: 'Lista', preview: <FeaturesPreview variant="list" /> },
     { value: 'icon-left', label: 'Ícone Esq.', preview: <FeaturesPreview variant="icon-left" /> },
     { value: 'bordered', label: 'Com Bordas', preview: <FeaturesPreview variant="bordered" /> },
+    { value: 'alternating', label: 'Alternado', preview: <FeaturesPreview variant="alternating" /> },
   ],
   cta: [
     { value: 'banner', label: 'Banner', preview: <CtaPreview variant="banner" /> },
@@ -50,11 +53,14 @@ const SECTION_VARIANTS: Partial<Record<SectionType, VariantOption[]>> = {
     { value: 'minimal', label: 'Minimalista', preview: <CtaPreview variant="minimal" /> },
     { value: 'gradient', label: 'Gradiente', preview: <CtaPreview variant="gradient" /> },
     { value: 'floating', label: 'Flutuante', preview: <CtaPreview variant="floating" /> },
+    { value: 'split-image', label: 'Com Imagem', preview: <CtaPreview variant="split-image" /> },
   ],
   testimonials: [
     { value: 'cards', label: 'Cartões', preview: <TestimonialsPreview variant="cards" /> },
     { value: 'simple', label: 'Simples', preview: <TestimonialsPreview variant="simple" /> },
     { value: 'large-quote', label: 'Citação', preview: <TestimonialsPreview variant="large-quote" /> },
+    { value: 'minimal', label: 'Mínimo', preview: <TestimonialsPreview variant="minimal" /> },
+    { value: 'carousel', label: 'Carrossel', preview: <TestimonialsPreview variant="carousel" /> },
     { value: 'grid', label: 'Grelha', preview: <TestimonialsPreview variant="grid" /> },
   ],
   pricing: [
@@ -78,10 +84,12 @@ const SECTION_VARIANTS: Partial<Record<SectionType, VariantOption[]>> = {
     { value: 'simple', label: 'Simples', preview: <ContactPreview variant="simple" /> },
     { value: 'split', label: 'Dividido', preview: <ContactPreview variant="split" /> },
     { value: 'card', label: 'Card', preview: <ContactPreview variant="card" /> },
+    { value: 'minimal', label: 'Mínimo', preview: <ContactPreview variant="minimal" /> },
   ],
   stats: [
     { value: 'inline', label: 'Em Linha', preview: <StatsPreview variant="inline" /> },
     { value: 'cards', label: 'Cards', preview: <StatsPreview variant="cards" /> },
+    { value: 'centered', label: 'Centrado', preview: <StatsPreview variant="centered" /> },
     { value: 'gradient', label: 'Gradiente', preview: <StatsPreview variant="gradient" /> },
   ],
 };

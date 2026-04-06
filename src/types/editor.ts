@@ -200,7 +200,9 @@ export interface HeroContent {
   ctaText: string;
   ctaLink: string;
   imageUrl?: string;
-  variant: 'centered' | 'split' | 'minimal' | 'gradient' | 'full-image' | 'video-bg';
+  videoUrl?: string;
+  heroStats?: { value: string; label: string }[];
+  variant: 'centered' | 'split' | 'minimal' | 'gradient' | 'full-image' | 'video-bg' | 'hero-video' | 'hero-stats';
   titleStyle?: TextStyle;
   subtitleStyle?: TextStyle;
   ctaStyle?: { bgColor?: string; textColor?: string; borderRadius?: number; fontSize?: number };
