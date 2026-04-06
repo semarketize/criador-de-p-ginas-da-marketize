@@ -573,7 +573,7 @@ export function ElementProperties({ element, onUpdate, onUpdateStyle, onDelete }
           <ElementStylePanel style={elStyle} onChange={(newStyle) => onUpdateStyle?.(newStyle)} />
         </div>
       )}
-
+      {onUpdateStyle && (
         <Collapsible open={showSpacing} onOpenChange={setShowSpacing}>
           <CollapsibleTrigger className="w-full flex items-center gap-2 px-3 py-2 rounded-lg border border-border text-xs font-medium hover:bg-muted/50 transition-colors">
             <Ruler className="h-3.5 w-3.5 text-muted-foreground" />
