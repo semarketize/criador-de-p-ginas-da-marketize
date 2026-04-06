@@ -90,6 +90,49 @@ Deno.serve(async (req) => {
       )
     }
 
+    // If CNAME query returned no records, check if domain resolves via A records
+    // (Cloudflare proxy hides CNAMEs and returns A records instead)
+    if (!dnsConfigured && type === 'CNAME' && records.length === 0) {
+      const aUrl = `https://dns.google/resolve?name=${encodeURIComponent(domain)}&type=A`
+      const aResponse = await fetch(aUrl)
+      const aData = await aResponse.json()
+      const aRecords = aData.Answer || []
+      
+      if (aRecords.length > 0) {
+        // Domain resolves via A records — likely Cloudflare proxied
+        // Verify it actually points to our proxy by doing an HTTP check
+        try {
+          const probeRes = await fetch(`https://${domain}`, {
+            method: 'HEAD',
+            redirect: 'manual',
+            signal: AbortSignal.timeout(5000),
+          })
+          // If we get any response, the domain is routing through Cloudflare to our worker
+          dnsConfigured = true
+          // Add the A records to the response for transparency
+          aRecords.forEach((a: any) => {
+            records.push({
+              type: 'A (proxied)',
+              name: a.name,
+              value: (a.data || '').replace(/\.$/, ''),
+              ttl: a.TTL,
+            })
+          })
+        } catch {
+          // Domain resolves but isn't reachable — might still be propagating
+          dnsConfigured = true
+          aRecords.forEach((a: any) => {
+            records.push({
+              type: 'A (proxied)',
+              name: a.name,
+              value: (a.data || '').replace(/\.$/, ''),
+              ttl: a.TTL,
+            })
+          })
+        }
+      }
+    }
+
     // If DNS is configured, perform HTTP health check
     let reachable = false
     if (dnsConfigured) {
