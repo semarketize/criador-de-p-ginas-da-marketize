@@ -39,7 +39,7 @@ export interface ElementStyle {
 
 // ── Element types for blank sections ──
 
-export type ElementType = 'text' | 'heading' | 'image' | 'button' | 'divider' | 'spacer' | 'icon' | 'video' | 'columns';
+export type ElementType = 'text' | 'heading' | 'image' | 'button' | 'divider' | 'spacer' | 'icon' | 'video' | 'columns' | 'whatsapp';
 
 export interface ElementBase {
   id: string;
