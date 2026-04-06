@@ -1,4 +1,8 @@
-import { corsHeaders } from '@supabase/supabase-js/cors'
+const corsHeaders = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type',
+}
+
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
 const DOMAIN_REGEX = /^([a-zA-Z0-9-]+\.)+[a-zA-Z]{2,}$/
@@ -11,7 +15,6 @@ Deno.serve(async (req) => {
   }
 
   try {
-    // Validate auth
     const authHeader = req.headers.get('Authorization')
     if (!authHeader) {
       return new Response(JSON.stringify({ error: 'Não autorizado' }), {
@@ -49,7 +52,6 @@ Deno.serve(async (req) => {
       })
     }
 
-    // Use Google's public DNS-over-HTTPS API
     const dnsUrl = `https://dns.google/resolve?name=${encodeURIComponent(domain)}&type=${type}`
     const dnsResponse = await fetch(dnsUrl)
     const dnsData = await dnsResponse.json()
@@ -57,7 +59,7 @@ Deno.serve(async (req) => {
     const records = (dnsData.Answer || []).map((a: any) => ({
       type: type,
       name: a.name,
-      value: (a.data || '').replace(/\.$/, ''), // remove trailing dot
+      value: (a.data || '').replace(/\.$/, ''),
       ttl: a.TTL,
     }))
 
