@@ -187,6 +187,7 @@ export default function Editor() {
         onViewModeChange={setViewMode}
         onSave={handleSave}
         onPublish={handlePublish}
+        onUnpublish={page.status === 'published' ? handleUnpublish : undefined}
         onExport={() => downloadHtml(title, sections, theme)}
         onPreview={page.slug ? () => window.open(`/p/${page.slug}`, '_blank') : undefined}
         isSaving={updatePage.isPending}
