@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import { useAuth } from '@/contexts/AuthContext';
+import { supabase } from '@/integrations/supabase/client';
 import { useProfile, useUpdateProfile } from '@/hooks/useProfile';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -88,6 +89,7 @@ export default function Settings() {
                     <Label>Email da conta</Label>
                     <Input value={user?.email || ''} disabled className="bg-muted/50" />
                   </div>
+                  <ChangePasswordForm />
                   <div className="pt-4 border-t border-border">
                     <Button variant="destructive" onClick={signOut} className="gap-2">
                       Terminar sessão
