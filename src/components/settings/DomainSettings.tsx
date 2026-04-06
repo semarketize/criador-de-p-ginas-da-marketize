@@ -116,8 +116,8 @@ export default function DomainSettings() {
 
   const steps = [
     { number: 1, title: 'Inserir domínio', description: 'Introduza o seu domínio ou subdomínio personalizado', icon: Globe },
-    { number: 2, title: 'Configurar DNS', description: isSubdomain ? 'Adicione um registo CNAME no seu registrador' : 'Adicione registos A no seu registrador de domínio', icon: Server },
-    { number: 3, title: 'Verificação e SSL', description: 'O certificado SSL será emitido automaticamente após a propagação DNS', icon: ShieldCheck },
+    { number: 2, title: 'Configurar DNS', description: 'Adicione um registo CNAME apontando para proxy.semarketize.com', icon: Server },
+    { number: 3, title: 'Associar página', description: 'Selecione qual página publicada o domínio deve servir', icon: Link },
   ];
 
   return (
