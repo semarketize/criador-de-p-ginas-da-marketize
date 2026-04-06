@@ -1,6 +1,6 @@
-import { BlankContent, PageElement, ElementStyle, TextElementProps, HeadingElementProps, ImageElementProps, ButtonElementProps, DividerElementProps, SpacerElementProps, IconElementProps, VideoElementProps, ColumnsElementProps, WhatsAppElementProps, getColumnWidths, COLUMN_LAYOUTS } from '@/types/editor';
+import { BlankContent, PageElement, ElementStyle, TextElementProps, HeadingElementProps, ImageElementProps, ButtonElementProps, DividerElementProps, SpacerElementProps, IconElementProps, VideoElementProps, ColumnsElementProps, WhatsAppElementProps, CountdownElementProps, getColumnWidths, COLUMN_LAYOUTS } from '@/types/editor';
 import { InlineEditable } from '../InlineEditable';
-import { Plus, Type, Heading, ImageIcon, MousePointer, Minus, MoveVertical, Sparkles, Video, GripVertical, Columns, MessageCircle } from 'lucide-react';
+import { Plus, Type, Heading, ImageIcon, MousePointer, Minus, MoveVertical, Sparkles, Video, GripVertical, Columns, MessageCircle, Timer } from 'lucide-react';
 import * as Icons from 'lucide-react';
 import { nanoid } from 'nanoid';
 import { useState } from 'react';
@@ -19,6 +19,7 @@ export const ELEMENT_TYPES = [
   { type: 'video', label: 'Vídeo', icon: Video },
   { type: 'columns', label: 'Colunas', icon: Columns },
   { type: 'whatsapp', label: 'WhatsApp', icon: MessageCircle },
+  { type: 'countdown', label: 'Countdown', icon: Timer },
 ] as const;
 
 export function createDefaultElement(type: string): PageElement {
@@ -34,6 +35,7 @@ export function createDefaultElement(type: string): PageElement {
     video: { url: '', aspectRatio: '16/9' },
     columns: { layout: '50-50', columns: [{ elements: [] }, { elements: [] }], gap: 16 },
     whatsapp: { phone: '', message: 'Olá! Gostaria de saber mais informações.', label: 'Fale connosco', position: 'floating-right', size: 56, bgColor: '#25D366' },
+    countdown: { targetDate: new Date(Date.now() + 7 * 24 * 60 * 60 * 1000).toISOString(), label: 'Oferta termina em:', expiredMessage: 'Oferta expirada!', variant: 'boxes', size: 'md', bgColor: '', textColor: '', labelColor: '' },
   };
   return { id, type: type as any, props: defaults[type] || {} };
 }
@@ -276,6 +278,15 @@ export function RenderElement({ element, onUpdate, isEditing, isSelected, onSele
           {isEditing && !wp.phone && (
             <p className="text-[10px] text-muted-foreground mt-1 text-center">Configure o número no painel lateral</p>
           )}
+        </div>
+      );
+    }
+
+    case 'countdown': {
+      const cd = p as CountdownElementProps;
+      return (
+        <div onClickCapture={wrapperClickCapture} data-el-id={element.id} className={`rounded-md transition-all ${selectionRing} ${hoverRing} ${mobileClass}`} style={getElementWrapperStyle(element.elementStyle)}>
+          <CountdownDisplay {...cd} />
         </div>
       );
     }
