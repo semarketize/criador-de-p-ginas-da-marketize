@@ -9,6 +9,8 @@ import Dashboard from "./pages/Dashboard";
 import Editor from "./pages/Editor";
 import Settings from "./pages/Settings";
 import PublicPage from "./pages/PublicPage";
+import ResetPassword from "./pages/ResetPassword";
+import Submissions from "./pages/Submissions";
 import NotFound from "./pages/NotFound";
 import { Loader2 } from "lucide-react";
 
@@ -33,6 +35,7 @@ function AppRoutes() {
   return (
     <Routes>
       <Route path="/auth" element={<Auth />} />
+      <Route path="/reset-password" element={<ResetPassword />} />
       <Route path="/p/:slug" element={<PublicPage />} />
       <Route
         path="/"
@@ -55,6 +58,22 @@ function AppRoutes() {
         element={
           <ProtectedRoute>
             <Settings />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/submissions"
+        element={
+          <ProtectedRoute>
+            <Submissions />
+          </ProtectedRoute>
+        }
+      />
+      <Route
+        path="/submissions/:pageId"
+        element={
+          <ProtectedRoute>
+            <Submissions />
           </ProtectedRoute>
         }
       />
