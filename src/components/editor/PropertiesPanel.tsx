@@ -32,6 +32,8 @@ import { useState } from 'react';
 import { toast } from 'sonner';
 import { Separator } from '@/components/ui/separator';
 import { Label } from '@/components/ui/label';
+import { createDefaultElement } from './sections/BlankSection';
+import { nanoid } from 'nanoid';
 
 interface Props {
   section: Section;
