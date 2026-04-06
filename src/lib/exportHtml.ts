@@ -290,17 +290,44 @@ export function exportPageToHtml(title: string, sections: Section[], theme: Page
     fontLinks.push('<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin><link href="https://fonts.googleapis.com/css2?family=Sora:wght@400;500;600;700&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">');
   }
 
+  const safeId = /^[a-zA-Z0-9\-_]+$/;
+  const seo = theme.seo;
+  const fbId = seo?.facebookPixelId && safeId.test(seo.facebookPixelId) ? seo.facebookPixelId : '';
+  const gaId = seo?.googleAnalyticsId && safeId.test(seo.googleAnalyticsId) ? seo.googleAnalyticsId : '';
+
+  const fbHeadScript = fbId ? `
+  <!-- Facebook Pixel -->
+  <script>
+    !function(f,b,e,v,n,t,s){if(f.fbq)return;n=f.fbq=function(){n.callMethod?
+    n.callMethod.apply(n,arguments):n.queue.push(arguments)};if(!f._fbq)f._fbq=n;
+    n.push=n;n.loaded=!0;n.version='2.0';n.queue=[];t=b.createElement(e);t.async=!0;
+    t.src=v;s=b.getElementsByTagName(e)[0];s.parentNode.insertBefore(t,s)}(window,
+    document,'script','https://connect.facebook.net/en_US/fbevents.js');
+    fbq('init','${fbId}');fbq('track','PageView');
+  </script>` : '';
+
+  const fbNoscript = fbId ? `
+<noscript><img height="1" width="1" style="display:none" src="https://www.facebook.com/tr?id=${fbId}&ev=PageView&noscript=1"/></noscript>` : '';
+
+  const gaHeadScript = gaId ? `
+  <!-- Google Analytics -->
+  <script async src="https://www.googletagmanager.com/gtag/js?id=${gaId}"></script>
+  <script>
+    window.dataLayer=window.dataLayer||[];function gtag(){dataLayer.push(arguments);}
+    gtag('js',new Date());gtag('config','${gaId}');
+  </script>` : '';
+
   return `<!DOCTYPE html>
 <html lang="pt">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>${esc(theme.seo?.metaTitle || title)}</title>
-  ${theme.seo?.metaDescription ? `<meta name="description" content="${esc(theme.seo.metaDescription)}">` : ''}
-  ${theme.seo?.metaTitle ? `<meta property="og:title" content="${esc(theme.seo.metaTitle)}">` : ''}
-  ${theme.seo?.metaDescription ? `<meta property="og:description" content="${esc(theme.seo.metaDescription)}">` : ''}
-  ${theme.seo?.ogImage ? `<meta property="og:image" content="${esc(theme.seo.ogImage)}">` : ''}
-  ${fontLinks.join('\n  ')}
+  <title>${esc(seo?.metaTitle || title)}</title>
+  ${seo?.metaDescription ? `<meta name="description" content="${esc(seo.metaDescription)}">` : ''}
+  ${seo?.metaTitle ? `<meta property="og:title" content="${esc(seo.metaTitle)}">` : ''}
+  ${seo?.metaDescription ? `<meta property="og:description" content="${esc(seo.metaDescription)}">` : ''}
+  ${seo?.ogImage ? `<meta property="og:image" content="${esc(seo.ogImage)}">` : ''}
+  ${fontLinks.join('\n  ')}${fbHeadScript}${gaHeadScript}
   <style>
     *, *::before, *::after { box-sizing: border-box; }
     body { margin: 0; font-family: ${t.fontBody}; color: #111; -webkit-font-smoothing: antialiased; }
@@ -313,7 +340,7 @@ export function exportPageToHtml(title: string, sections: Section[], theme: Page
     }
   </style>
 </head>
-<body>
+<body>${fbNoscript}
 ${body}
 </body>
 </html>`;
