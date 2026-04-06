@@ -1,83 +1,112 @@
+# Funcionalidades em Falta para um Sistema Completo
+
+## Análise do Estado Atual
+
+O sistema já tem uma base sólida: autenticação, editor visual com 12+ tipos de secções, 17 templates de nicho, HTML estático pré-gerado, SEO/tracking, exportação HTML, undo/redo, autosave, drag-and-drop, temas/paletas, e elementos avançados (WhatsApp, countdown, embeds, etc.).
+
+## Funcionalidades em Falta (por prioridade)
+
+### 2. Recuperação de Password
+
+**Problema**: Não existe fluxo de "Esqueci a password". Se o utilizador perder a password, fica bloqueado.
+
+- Adicionar link "Esqueceu a password?" no Auth
+- Criar página `/reset-password` para definir nova password
+- Usar `resetPasswordForEmail` + `updateUser`
+
+### 3. Analytics Básico das Páginas
+
+**Problema**: O utilizador publica páginas mas não sabe quantas visitas teve.
+
+- Registar page views (edge function ou pixel simples)
+- Tabela `page_views` (page_id, timestamp, referrer, country)
+- Widget no Dashboard com visitas por página (últimos 7/30 dias)
+
+### 4. Preview de Thumbnail no Dashboard
+
+**Problema**: Os cards das páginas no Dashboard mostram apenas um ícone genérico — sem referência visual do conteúdo.
+
+- Gerar uma miniatura visual (reutilizar o `PageTemplatePreview` ou screenshot via edge function)
+- Mostrar no card do Dashboard em vez do ícone FileText
+
+### 5. Confirmação de Eliminação
+
+**Problema**: Eliminar uma página não pede confirmação — um clique errado e a página desaparece.
+
+- Dialog de confirmação antes de eliminar
+
+### 6. Pesquisa/Filtro de Páginas no Dashboard
+
+**Problema**: Com muitas páginas, não há como pesquisar ou filtrar (por status, data, nome).
+
+- Campo de busca no topo
+- Filtro por status (rascunho/publicada)
+- Ordenação (nome, data, status)
+
+### 7. Alterar Password na Conta
+
+**Problema**: A página de Settings/Conta não permite alterar a password.
+
+- Formulário para alterar password (password atual + nova)
+
+### 8. Responsividade do Editor
+
+**Problema**: O editor (sidebar + canvas + properties) não é usável em mobile/tablet.
+
+- Adaptar layout do editor para tablets (collapsible panels)
+- Mensagem de aviso em ecrãs muito pequenos
+
+### 9. Favicon Personalizado
+
+**Problema**: As páginas publicadas usam o favicon padrão da app.
+
+- Campo no SEO settings para upload de favicon
+- Incluir no HTML estático gerado
+
+### 10. Despublicar Página
+
+**Problema**: Depois de publicada, não há opção de despublicar (voltar a rascunho).
+
+- Botão "Despublicar" no editor quando a página está publicada
+
+## Implementação Proposta
+
+### Fase A — Essenciais (maior impacto)
+
+1. **Formulários funcionais** — tabela + edge function + dashboard de submissões
+2. **Recuperação de password** — Auth + página de reset
+3. **Confirmação de eliminação** — dialog simples
+4. **Despublicar página** — botão no toolbar
+5. **Alterar password** — formulário na Settings
+
+### Fase B — Experiência melhorada
+
+6. **Analytics de visitas** — tabela + tracking + widget
+7. **Thumbnails no Dashboard** — preview visual nos cards
+8. **Pesquisa/filtro no Dashboard** — busca + filtros
+9. **Favicon personalizado** — campo SEO + inclusão no HTML
+
+### Fase C — Polish
+
+10. **Responsividade do editor** — tablet-friendly
+
+### Ficheiros afetados (estimativa)
 
 
-# Carregamento Ultra-Rápido de Páginas Públicas
+| Ficheiro                                            | Fases |
+| --------------------------------------------------- | ----- |
+| `src/pages/Auth.tsx`                                | A     |
+| Nova: `src/pages/ResetPassword.tsx`                 | A     |
+| `src/App.tsx` (rota /reset-password)                | A     |
+| `src/pages/Settings.tsx`                            | A     |
+| `src/pages/Dashboard.tsx`                           | A, B  |
+| `src/components/editor/EditorToolbar.tsx`           | A     |
+| Nova: `supabase/functions/submit-form/index.ts`     | A     |
+| Nova: `src/pages/FormSubmissions.tsx` ou componente | A     |
+| Migração DB: `form_submissions` + `page_views`      | A, B  |
+| `src/components/editor/SeoSettings.tsx`             | B     |
+| `supabase/functions/generate-static-html/index.ts`  | B     |
+| `src/hooks/usePages.ts`                             | A     |
 
-## Problema Atual
 
-Existem **dois caminhos** de servir páginas, ambos com limitações:
-
-1. **Rota SPA** (`/p/:slug`): O browser carrega todo o bundle React (~300KB+), depois faz uma query ao banco, depois renderiza com React. Lento.
-2. **Edge Function** (`serve-page`): Gera HTML no servidor a cada pedido, mas consulta o banco **todas as vezes**. Cache-Control de apenas 60s/300s.
-
-## Solução: HTML Estático Pré-Gerado
-
-A abordagem mais rápida é **gerar o HTML no momento da publicação** e armazená-lo, eliminando toda a computação no momento do acesso.
-
-```text
-Fluxo atual:
-  Visitante → Edge Function → Query DB → Gera HTML → Responde
-
-Fluxo novo:
-  Publicar → Gera HTML → Guarda no Storage (page-assets)
-  Visitante → Edge Function → Lê HTML do Storage (cache) → Responde
-```
-
-### Implementação em 3 partes
-
-#### 1. Gerar HTML estático ao publicar
-
-**Ficheiro: `src/hooks/usePages.ts`** — No `useUpdatePage`, quando `status === 'published'`, chamar uma nova edge function `generate-static-html` que:
-- Recebe o `page_id`
-- Busca os dados da página
-- Gera o HTML completo (reutilizando `buildFullHtml`)
-- Guarda em Storage: `page-assets/static/{page_id}.html`
-- Guarda também por slug: `page-assets/static/slug-{slug}.html`
-
-**Ficheiro: `supabase/functions/generate-static-html/index.ts`** (nova edge function)
-- Recebe `{ page_id }` via POST
-- Busca a página no DB
-- Gera HTML com `buildFullHtml` (copiar lógica existente do serve-page)
-- Upload para bucket `page-assets` com path `static/{page_id}.html`
-- Responde com sucesso
-
-#### 2. Servir HTML estático na edge function
-
-**Ficheiro: `supabase/functions/serve-page/index.ts`** — Modificar para:
-- Primeiro tentar ler o HTML do Storage (`page-assets/static/{page_id}.html`)
-- Se existir, servir diretamente com cache longo (`Cache-Control: public, max-age=3600, s-maxage=86400`)
-- Fallback: gerar dinamicamente como faz hoje (e guardar no Storage para próxima vez)
-
-#### 3. Rota `/p/:slug` servir HTML estático
-
-**Ficheiro: `src/pages/PublicPage.tsx`** — Duas opções (recomendo a A):
-
-**Opção A — Redirecionar para HTML estático**: Ao invés de renderizar com React, verificar se existe HTML no Storage e servir via iframe ou redirect. Mais simples.
-
-**Opção B — Manter SPA mas com prefetch**: Usar `<link rel="prefetch">` no `index.html` e React Query `staleTime` longo. Melhoria parcial.
-
-**Opção recomendada**: Criar uma rota no Vercel (`pages.semarketize.com/p/:slug`) que faz proxy direto ao ficheiro estático no Storage, sem carregar o React. Isso dá carregamento instantâneo.
-
-### Otimizações adicionais incluídas
-
-- **Invalidação**: Ao republicar/editar, regenerar o HTML estático automaticamente
-- **Fonts preload**: Adicionar `<link rel="preload">` para as fontes no HTML gerado
-- **Imagens**: Adicionar `loading="lazy"` e `decoding="async"` nas imagens do HTML
-- **CSS inline**: O HTML já tem CSS inline (sem ficheiros externos além de fontes)
-- **Minificação**: Comprimir o HTML antes de guardar no Storage
-
-## Ficheiros afetados
-
-| Ficheiro | Ação |
-|---|---|
-| `supabase/functions/generate-static-html/index.ts` | Novo — gera e guarda HTML |
-| `supabase/functions/serve-page/index.ts` | Editar — ler do Storage primeiro |
-| `src/hooks/usePages.ts` | Editar — chamar geração ao publicar |
-| `src/pages/PublicPage.tsx` | Editar — servir HTML estático ou redirect |
-
-## Resultado esperado
-
-- **Primeira visita**: ~50-100ms (leitura do Storage + cache CDN)
-- **Visitas seguintes**: ~10-20ms (servido do cache CDN)
-- **Vs. atual SPA**: ~2-4 segundos (bundle React + query + render)
-- **Vs. atual edge function**: ~200-500ms (query DB + geração HTML)
-
+Posso implementar tudo de uma vez ou fase por fase.
