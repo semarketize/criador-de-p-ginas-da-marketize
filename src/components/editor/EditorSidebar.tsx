@@ -339,6 +339,19 @@ export function EditorSidebar({
     }
   };
 
+  const handleDeleteElement = (sectionId: string, elementId: string) => {
+    const section = sections.find((s) => s.id === sectionId);
+    if (!section) return;
+
+    if (section.type === 'blank') {
+      const content = section.content as BlankContent;
+      onUpdateSection(sectionId, { ...content, elements: content.elements.filter((el) => el.id !== elementId) });
+    } else {
+      const content = section.content as any;
+      onUpdateSection(sectionId, { ...content, extraElements: (content.extraElements || []).filter((el: PageElement) => el.id !== elementId) });
+    }
+  };
+
   return (
     <div className="w-[220px] border-r border-border bg-card flex flex-col shrink-0">
       <div className="p-3 border-b border-border flex items-center justify-between">
@@ -375,6 +388,7 @@ export function EditorSidebar({
                 onUpdateElementZIndex={handleUpdateElementZIndex}
                 onReorderElements={onReorderElements}
                 onToggleElementLock={handleToggleElementLock}
+                onDeleteElement={handleDeleteElement}
               />
             ))}
           </SortableContext>
