@@ -4,7 +4,7 @@ import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragEndEvent } from '@dnd-kit/core';
 import { SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy, arrayMove } from '@dnd-kit/sortable';
-import { GripVertical, Eye, EyeOff, Trash2, Plus, Copy, ChevronRight, ChevronDown, Layers, Type, Heading, ImageIcon, MousePointer, Minus, MoveVertical, Video, Columns, MessageCircle, Timer, List, Tag, Share2, MapPin, Code } from 'lucide-react';
+import { GripVertical, Eye, EyeOff, Trash2, Plus, Copy, ChevronRight, ChevronDown, Layers, Type, Heading, ImageIcon, MousePointer, Minus, MoveVertical, Video, Columns, MessageCircle, Timer, List, Tag, Share2, MapPin, Code, Lock, Unlock } from 'lucide-react';
 import * as Icons from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
@@ -43,16 +43,19 @@ function SortableElementLayerItem({
   isSelected,
   onSelect,
   onUpdateZIndex,
+  onToggleLock,
 }: {
   element: PageElement;
   isSelected: boolean;
   onSelect: () => void;
   onUpdateZIndex: (z: number) => void;
+  onToggleLock: () => void;
 }) {
   const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id: element.id });
   const [showZ, setShowZ] = useState(false);
   const Icon = ELEMENT_ICON_MAP[element.type] || Type;
   const zIndex = element.elementStyle?.zIndex ?? 0;
+  const isLocked = !!element.locked;
   const label = element.type === 'heading'
     ? (element.props?.text?.substring(0, 18) || 'Título')
     : element.type === 'text'
@@ -68,14 +71,23 @@ function SortableElementLayerItem({
       <div
         className={`flex items-center gap-1 px-1.5 py-1 rounded text-[11px] cursor-pointer transition-colors group/el ${
           isSelected ? 'bg-primary/15 text-primary' : 'text-muted-foreground hover:bg-muted hover:text-foreground'
-        }`}
+        } ${isLocked ? 'opacity-60' : ''}`}
         onClick={onSelect}
       >
-        <button {...attributes} {...listeners} className="cursor-grab active:cursor-grabbing p-0.5 text-muted-foreground">
+        <button {...attributes} {...listeners} className={`p-0.5 text-muted-foreground ${isLocked ? 'cursor-not-allowed' : 'cursor-grab active:cursor-grabbing'}`} disabled={isLocked}>
           <GripVertical className="h-2.5 w-2.5" />
         </button>
         <Icon className="h-3 w-3 shrink-0" />
         <span className="flex-1 truncate">{label}</span>
+        <button
+          onClick={(e) => { e.stopPropagation(); onToggleLock(); }}
+          className={`p-0.5 transition-opacity ${
+            isLocked ? 'text-amber-500' : 'opacity-0 group-hover/el:opacity-100 text-muted-foreground hover:text-foreground'
+          }`}
+          title={isLocked ? 'Desbloquear' : 'Bloquear'}
+        >
+          {isLocked ? <Lock className="h-2.5 w-2.5" /> : <Unlock className="h-2.5 w-2.5" />}
+        </button>
         <button
           onClick={(e) => { e.stopPropagation(); setShowZ(!showZ); }}
           className={`px-1 py-0.5 rounded text-[9px] font-mono transition-colors ${
@@ -115,6 +127,7 @@ interface SortableItemProps {
   onSelectElement: (id: string | null) => void;
   onUpdateElementZIndex: (sectionId: string, elementId: string, z: number) => void;
   onReorderElements: (sectionId: string, elements: PageElement[]) => void;
+  onToggleElementLock: (sectionId: string, elementId: string) => void;
 }
 
 function SortableItem({
@@ -128,6 +141,7 @@ function SortableItem({
   onSelectElement,
   onUpdateElementZIndex,
   onReorderElements,
+  onToggleElementLock,
 }: SortableItemProps) {
   const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id: section.id });
   const [expanded, setExpanded] = useState(false);
@@ -210,6 +224,7 @@ function SortableItem({
                   isSelected={selectedElementId === el.id}
                   onSelect={() => { onClick(); onSelectElement(el.id); }}
                   onUpdateZIndex={(z) => onUpdateElementZIndex(section.id, el.id, z)}
+                  onToggleLock={() => onToggleElementLock(section.id, el.id)}
                 />
               ))}
             </SortableContext>
@@ -295,6 +310,22 @@ export function EditorSidebar({
     }
   };
 
+  const handleToggleElementLock = (sectionId: string, elementId: string) => {
+    const section = sections.find((s) => s.id === sectionId);
+    if (!section) return;
+
+    const mapEl = (el: PageElement) =>
+      el.id === elementId ? { ...el, locked: !el.locked } : el;
+
+    if (section.type === 'blank') {
+      const content = section.content as BlankContent;
+      onUpdateSection(sectionId, { ...content, elements: content.elements.map(mapEl) });
+    } else {
+      const content = section.content as any;
+      onUpdateSection(sectionId, { ...content, extraElements: (content.extraElements || []).map(mapEl) });
+    }
+  };
+
   return (
     <div className="w-[220px] border-r border-border bg-card flex flex-col shrink-0">
       <div className="p-3 border-b border-border flex items-center justify-between">
@@ -330,6 +361,7 @@ export function EditorSidebar({
                 onSelectElement={onSelectElement}
                 onUpdateElementZIndex={handleUpdateElementZIndex}
                 onReorderElements={onReorderElements}
+                onToggleElementLock={handleToggleElementLock}
               />
             ))}
           </SortableContext>
