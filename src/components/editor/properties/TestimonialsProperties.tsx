@@ -66,6 +66,7 @@ export function TestimonialsProperties({ content, onUpdate }: Props) {
         </Select>
       </div>
 
+      <div className="space-y-2">
         <div className="flex items-center justify-between">
           <Label className="text-xs">Testemunhos ({content.items.length})</Label>
           <Button variant="ghost" size="sm" className="h-6 text-xs" onClick={addItem}>
