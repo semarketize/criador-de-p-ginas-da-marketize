@@ -103,7 +103,7 @@ export function TestimonialsSection({ content, onUpdate, staggerDisabled }: Prop
             {content.items.length > 1 && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
                 {content.items.slice(1).map((item, i) => (
-                  <StaggerItem key={i} index={i} disabled={staggerDisabled} className="bg-card rounded-xl p-5 border border-border/50">
+                  <StaggerItem key={i} index={i} disabled={staggerDisabled} className="bg-card rounded-xl p-5 border border-border/50 card-hover">
                     <p className="text-sm italic text-foreground" style={{ fontFamily: 'var(--theme-font-body, inherit)' }}>"{renderQuote(item, i + 1)}"</p>
                     <div className="mt-3 flex items-center gap-3">
                       <Avatar item={item} />
@@ -146,7 +146,7 @@ export function TestimonialsSection({ content, onUpdate, staggerDisabled }: Prop
             {header}
             <div className={`grid grid-cols-1 ${gridCls} gap-5`}>
               {content.items.map((item, i) => (
-                <StaggerItem key={i} index={i} disabled={staggerDisabled} className="bg-card rounded-xl p-5 shadow-sm border border-border/50">
+                <StaggerItem key={i} index={i} disabled={staggerDisabled} className="bg-card rounded-xl p-5 shadow-sm border border-border/50 card-hover">
                   <Quote className="h-4 w-4 mb-2" style={{ color: 'hsl(var(--theme-primary) / 0.4)' }} />
                   <p className="text-sm text-foreground italic" style={{ fontFamily: 'var(--theme-font-body, inherit)' }}>"{renderQuote(item, i)}"</p>
                   <div className="mt-3 flex items-center gap-2">
@@ -199,7 +199,7 @@ export function TestimonialsSection({ content, onUpdate, staggerDisabled }: Prop
             {header}
             <div className={`grid grid-cols-1 ${cardGridCls} gap-6`}>
               {content.items.map((item, i) => (
-                <StaggerItem key={i} index={i} disabled={staggerDisabled} className="bg-card rounded-xl p-6 shadow-sm border border-border/50">
+                <StaggerItem key={i} index={i} disabled={staggerDisabled} className="bg-card rounded-xl p-6 shadow-sm border border-border/50 card-hover">
                   <Quote className="h-5 w-5 mb-3" style={{ color: 'hsl(var(--theme-primary) / 0.4)' }} />
                   <p className="text-foreground italic" style={{ fontFamily: 'var(--theme-font-body, inherit)' }}>"{renderQuote(item, i)}"</p>
                   <div className="mt-4 flex items-center gap-3">

@@ -136,7 +136,7 @@ export function PricingSection({ content, onUpdate, staggerDisabled }: Props) {
             <div className="text-center mb-14">{editableTitle}{editableSubtitle}</div>
             <div className={`grid gap-8 ${content.plans.length <= 3 ? `grid-cols-1 md:grid-cols-${content.plans.length}` : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-4'}`}>
               {content.plans.map((plan, i) => (
-                <StaggerItem key={i} index={i} className={`rounded-2xl p-8 ${plan.highlighted ? 'text-white shadow-xl scale-105' : 'bg-card border border-border shadow-sm'}`} style={plan.highlighted ? { background: 'hsl(var(--theme-primary))' } : {}} disabled={staggerDisabled}>
+                <StaggerItem key={i} index={i} className={`rounded-2xl p-8 card-hover ${plan.highlighted ? 'text-white shadow-xl scale-105' : 'bg-card border border-border shadow-sm'}`} style={plan.highlighted ? { background: 'hsl(var(--theme-primary))' } : {}} disabled={staggerDisabled}>
                   <h3 className="text-xl font-bold">{renderPlanName(plan, i)}</h3>
                   <p className={`mt-1 text-sm ${plan.highlighted ? 'opacity-80' : 'text-muted-foreground'}`}>{renderPlanDesc(plan, i)}</p>
                   <div className="mt-4"><span className="text-4xl font-bold">€{renderPlanPrice(plan, i)}</span><span className={`text-sm ${plan.highlighted ? 'opacity-70' : 'text-muted-foreground'}`}>{plan.period}</span></div>
@@ -161,7 +161,7 @@ export function PricingSection({ content, onUpdate, staggerDisabled }: Props) {
             <div className="text-center mb-14">{editableTitle}{editableSubtitle}</div>
             <div className={`grid gap-8 ${content.plans.length <= 3 ? `grid-cols-1 md:grid-cols-${content.plans.length}` : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-4'}`}>
               {content.plans.map((plan, i) => (
-                <StaggerItem key={i} index={i} className={`rounded-xl p-8 border ${plan.highlighted ? 'border-2 shadow-lg relative' : 'border-border shadow-sm'}`} style={plan.highlighted ? { borderColor: 'hsl(var(--theme-primary))' } : {}} disabled={staggerDisabled}>
+                <StaggerItem key={i} index={i} className={`rounded-xl p-8 border card-hover ${plan.highlighted ? 'border-2 shadow-lg relative' : 'border-border shadow-sm'}`} style={plan.highlighted ? { borderColor: 'hsl(var(--theme-primary))' } : {}} disabled={staggerDisabled}>
                   {plan.highlighted && (
                     <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full text-xs font-semibold text-white" style={{ background: 'hsl(var(--theme-primary))' }}>Popular</div>
                   )}
