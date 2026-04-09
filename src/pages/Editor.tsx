@@ -7,7 +7,7 @@ import { EditorToolbar } from '@/components/editor/EditorToolbar';
 import { EditorCanvas } from '@/components/editor/EditorCanvas';
 import { PropertiesPanel } from '@/components/editor/PropertiesPanel';
 import { getThemeCSSVars } from '@/components/editor/ThemeSelector';
-import { Section, SectionContent, SectionStyle, PageTheme, BlankContent } from '@/types/editor';
+import { Section, SectionContent, SectionStyle, PageTheme, BlankContent, PageElement } from '@/types/editor';
 import { Loader2 } from 'lucide-react';
 import { toast } from 'sonner';
 import { SECTION_LABELS, SectionType, createDefaultSection } from '@/types/editor';
@@ -160,6 +160,16 @@ export default function Editor() {
     update({ sections: newSections });
   }, [update]);
 
+  const handleReorderElements = useCallback((sectionId: string, newElements: PageElement[]) => {
+    setSections((prev) => prev.map((s) => {
+      if (s.id !== sectionId) return s;
+      if (s.type === 'blank') {
+        return { ...s, content: { ...(s.content as BlankContent), elements: newElements } };
+      }
+      return { ...s, content: { ...(s.content as any), extraElements: newElements } };
+    }));
+  }, [setSections]);
+
   const activeSectionData = sections.find((s) => s.id === activeSection);
 
   if (isLoading) {
@@ -214,6 +224,7 @@ export default function Editor() {
           onAdd={handleAddSection}
           onDuplicate={handleDuplicateSection}
           onUpdateSection={handleUpdateSection}
+          onReorderElements={handleReorderElements}
         />
 
         <EditorCanvas
