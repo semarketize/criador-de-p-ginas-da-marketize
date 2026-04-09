@@ -119,18 +119,20 @@ export function SectionRenderer({ section, onUpdateContent, selectedElementId, o
     sectionStyle.fontSize = `${mobileFontScale}em`;
   }
 
+  const staggerOff = !!s.staggerDisabled;
+
   const renderSection = () => {
     switch (section.type) {
       case 'navbar': return <NavbarSection content={section.content as NavbarContent} onUpdate={onUpdateContent as any} />;
       case 'hero': return <HeroSection content={section.content as HeroContent} onUpdate={onUpdateContent as any} />;
-      case 'features': return <FeaturesSection content={section.content as FeaturesContent} onUpdate={onUpdateContent as any} />;
+      case 'features': return <FeaturesSection content={section.content as FeaturesContent} onUpdate={onUpdateContent as any} staggerDisabled={staggerOff} />;
       case 'cta': return <CtaSection content={section.content as CtaContent} onUpdate={onUpdateContent as any} />;
-      case 'testimonials': return <TestimonialsSection content={section.content as TestimonialsContent} onUpdate={onUpdateContent as any} />;
-      case 'faq': return <FaqSection content={section.content as FaqContent} onUpdate={onUpdateContent as any} />;
+      case 'testimonials': return <TestimonialsSection content={section.content as TestimonialsContent} onUpdate={onUpdateContent as any} staggerDisabled={staggerOff} />;
+      case 'faq': return <FaqSection content={section.content as FaqContent} onUpdate={onUpdateContent as any} staggerDisabled={staggerOff} />;
       case 'footer': return <FooterSection content={section.content as FooterContent} onUpdate={onUpdateContent as any} />;
-      case 'pricing': return <PricingSection content={section.content as PricingContent} onUpdate={onUpdateContent as any} />;
+      case 'pricing': return <PricingSection content={section.content as PricingContent} onUpdate={onUpdateContent as any} staggerDisabled={staggerOff} />;
       case 'contact': return <ContactSection content={section.content as ContactContent} onUpdate={onUpdateContent as any} />;
-      case 'stats': return <StatsSection content={section.content as StatsContent} onUpdate={onUpdateContent as any} />;
+      case 'stats': return <StatsSection content={section.content as StatsContent} onUpdate={onUpdateContent as any} staggerDisabled={staggerOff} />;
       case 'logobar': return <LogoBarSection content={section.content as LogoBarContent} onUpdate={onUpdateContent as any} />;
       case 'blank': return <BlankSection content={section.content as BlankContent} sectionId={section.id} onUpdate={onUpdateContent as any} selectedElementId={selectedElementId} onSelectElement={onSelectElement} />;
       default: return null;

@@ -6,6 +6,7 @@ interface Props {
   index: number;
   className?: string;
   style?: React.CSSProperties;
+  disabled?: boolean;
 }
 
 const itemVariants = {
@@ -17,7 +18,11 @@ const itemVariants = {
   }),
 };
 
-export function StaggerItem({ children, index, className, style }: Props) {
+export function StaggerItem({ children, index, className, style, disabled }: Props) {
+  if (disabled) {
+    return <div className={className} style={style}>{children}</div>;
+  }
+
   return (
     <motion.div
       className={className}
