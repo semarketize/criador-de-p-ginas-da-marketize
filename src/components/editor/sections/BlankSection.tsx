@@ -159,6 +159,12 @@ function getElementWrapperStyle(elStyle?: ElementStyle): React.CSSProperties {
     }
   }
 
+  // z-index
+  if (elStyle.zIndex !== undefined && elStyle.zIndex !== 0) {
+    s.zIndex = elStyle.zIndex;
+    s.position = 'relative';
+  }
+
   // Transform
   const transforms: string[] = [];
   if (elStyle.rotation) transforms.push(`rotate(${elStyle.rotation}deg)`);
