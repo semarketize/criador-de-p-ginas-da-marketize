@@ -1,51 +1,39 @@
 
 
-# Corrigir Edição de Elementos Extra em Secções Template
+# Drag-and-Drop de Elementos no Painel de Camadas
 
-## Problema
+## Problema Actual
 
-Quando o utilizador adiciona elementos extra (título, texto, imagem, etc.) a uma secção template (Hero, Features, etc.), não consegue editá-los. O painel de propriedades ignora estes elementos porque só procura elementos dentro de secções "blank".
-
-**Causa raiz:** `PropertiesPanel.tsx` linha 75 — `selectedElement` só pesquisa em `blankContent?.elements`, nunca em `extraElements` das secções template.
+O painel de camadas (sidebar) permite arrastar secções para reordená-las, mas os **elementos dentro de cada secção** (títulos, botões, imagens) não podem ser reordenados por drag-and-drop — apenas têm controlo de z-index.
 
 ## Solução
 
-### Ficheiro: `src/components/editor/PropertiesPanel.tsx`
+Adicionar `SortableContext` e `useSortable` aos elementos filhos de cada secção no painel de camadas, permitindo arrastá-los para mudar a ordem.
 
-1. **Encontrar o elemento seleccionado também nos `extraElements`** — Quando `selectedElementId` existe e a secção não é blank, pesquisar nos `extraElements`
-2. **Mostrar `ElementProperties` para elementos extra** — Quando um extra element está seleccionado, renderizar o painel de edição com props de update e delete que actuam sobre o array `extraElements`
-3. **Adicionar botão "Voltar à secção"** — Para o utilizador poder sair da edição do elemento e voltar ao painel da secção template
+## Alterações
 
-Alterações concretas:
-- Criar variável `selectedExtraElement` que pesquisa em `extraElements` quando `selectedElementId` não é encontrado no blank
-- No `renderContentPanel()`, adicionar um novo branch: se `selectedExtraElement` existe, mostrar `ElementProperties` com handlers de update/delete que operam sobre `extraElements`
-- Handler de update: `onUpdateContent({ ...content, extraElements: extras.map(el => el.id === id ? { ...el, props } : el) })`
-- Handler de delete: `onUpdateContent({ ...content, extraElements: extras.filter(el => el.id !== id) })`
-- Handler de updateStyle: mesmo padrão, actualizando `elementStyle` do extra element
-- Adicionar na lista de extras (linha 246) um `onClick` em cada item para seleccionar o elemento: `onSelectElement?.(el.id)`
+### `src/components/editor/EditorSidebar.tsx`
 
-### Ficheiro: `src/components/editor/EditorCanvas.tsx`
+1. **Tornar `ElementLayerItem` sortable** — Adicionar `useSortable` ao componente, com grip handle e transform/transition
+2. **Envolver a lista de elementos num `SortableContext`** dentro do `SortableItem` expandido
+3. **Adicionar `DndContext` aninhado** (separado do DndContext das secções) para gerir o drag dos elementos sem conflito
+4. **Handler `onDragEnd` para elementos** — Chamar `onReorderElements(sectionId, arrayMove(elements, oldIndex, newIndex))` que actualiza o array `elements` (blank) ou `extraElements` (template)
+5. **Nova prop `onReorderElements`** no componente
 
-- No `onClick` do wrapper da secção (linha 209), NÃO fazer `onSetSelectedElementId(null)` quando o click vem de um extra element (o click já é propagado pelo `onSelectElement` do `SectionRenderer`)
+### `src/pages/Editor.tsx`
 
-### Ficheiro: `src/components/editor/SectionRenderer.tsx`
+1. **Criar `handleReorderElements`** — Recebe `sectionId` e novo array de elementos, actualiza via `handleUpdateSection` mapeando para `content.elements` ou `content.extraElements` conforme o tipo de secção
 
-- Garantir que o `onSelect` do `SortableExtraElement` faz `stopPropagation` para que clicar num extra element não limpe a selecção
+## Detalhes Técnicos
 
-## Resultado
+- Usar `DndContext` separado (com id único via `useId()`) para evitar conflitos entre o drag de secções e o drag de elementos
+- Reutilizar os mesmos sensors (`PointerSensor` com distance 5)
+- O grip handle será o ícone do tipo de elemento (já existente), ou um `GripVertical` adicional
 
-O utilizador poderá:
-- Clicar num elemento extra no canvas e ver o painel de propriedades
-- Clicar num elemento na lista do painel lateral para seleccioná-lo
-- Editar texto, imagem, botão e qualquer propriedade do elemento
-- Eliminar o elemento
-- Voltar ao painel da secção template
-
-## Ficheiros Alterados
+## Ficheiros
 
 | Ficheiro | Alteração |
 |----------|-----------|
-| `src/components/editor/PropertiesPanel.tsx` | Pesquisar e editar `extraElements`, click na lista para seleccionar |
-| `src/components/editor/SectionRenderer.tsx` | `stopPropagation` no click de extra elements |
-| `src/components/editor/EditorCanvas.tsx` | Não limpar selecção quando click vem de elemento |
+| `src/components/editor/EditorSidebar.tsx` | Elementos sortable com DndContext aninhado |
+| `src/pages/Editor.tsx` | Handler `handleReorderElements` + passar prop |
 
