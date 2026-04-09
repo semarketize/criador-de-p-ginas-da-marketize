@@ -153,6 +153,7 @@ function SortableItem({
   onUpdateElementZIndex,
   onReorderElements,
   onToggleElementLock,
+  onDeleteElement,
 }: SortableItemProps) {
   const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id: section.id });
   const [expanded, setExpanded] = useState(false);
@@ -236,6 +237,7 @@ function SortableItem({
                   onSelect={() => { onClick(); onSelectElement(el.id); }}
                   onUpdateZIndex={(z) => onUpdateElementZIndex(section.id, el.id, z)}
                   onToggleLock={() => onToggleElementLock(section.id, el.id)}
+                  onDelete={() => onDeleteElement(section.id, el.id)}
                 />
               ))}
             </SortableContext>
