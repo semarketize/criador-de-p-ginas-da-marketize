@@ -176,7 +176,7 @@ export function SectionRenderer({ section, onUpdateContent, selectedElementId, o
     return (
       <motion.div
         ref={ref}
-        style={sectionStyle}
+        style={{ ...sectionStyle, ...(animation === 'flip' ? { perspective: 1200 } : {}) }}
         id={s.anchorId || undefined}
         className={s.customClass || undefined}
         initial="hidden"
