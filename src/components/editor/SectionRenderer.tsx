@@ -14,6 +14,9 @@ import { BlankSection } from './sections/BlankSection';
 import { motion } from 'framer-motion';
 import { useRef, useEffect, useState, useMemo } from 'react';
 import { RenderElement } from './sections/BlankSection';
+import { SortableContext, verticalListSortingStrategy, useSortable } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
+import { GripVertical } from 'lucide-react';
 
 interface Props {
   section: Section;
@@ -112,14 +115,20 @@ export function SectionRenderer({ section, onUpdateContent, selectedElementId, o
       )}
       <div style={{ position: s.backgroundImage ? 'relative' : undefined, zIndex: s.backgroundImage ? 1 : undefined }}>
         {renderSection()}
-        {/* Render extra elements for template sections */}
+        {/* Render extra elements for template sections with drag-and-drop */}
         {extraElements.length > 0 && (
           <div className="mx-auto max-w-4xl px-6 py-4 space-y-4">
-            {extraElements.map((el: PageElement) => (
-              <div key={el.id}>
-                <RenderElement element={el} isEditing={!!onUpdateContent} isSelected={false} />
-              </div>
-            ))}
+            <SortableContext items={extraElements.map(el => el.id)} strategy={verticalListSortingStrategy}>
+              {extraElements.map((el: PageElement) => (
+                <SortableExtraElement
+                  key={el.id}
+                  element={el}
+                  isEditing={!!onUpdateContent}
+                  isSelected={selectedElementId === el.id}
+                  onSelect={() => onSelectElement?.(el.id)}
+                />
+              ))}
+            </SortableContext>
           </div>
         )}
       </div>
