@@ -157,6 +157,25 @@ export function PropertiesPanel({ section, onUpdateContent, onUpdateStyle, onClo
   };
 
   const renderContentPanel = () => {
+    // Locked element guard
+    const lockedElement = selectedExtraElement || selectedElement;
+    if (lockedElement?.locked) {
+      return (
+        <div className="space-y-3">
+          {!isBlank && (
+            <button onClick={() => onSelectElement?.(null)} className="flex items-center gap-1 text-xs text-primary hover:underline mb-2">
+              ← Voltar à secção
+            </button>
+          )}
+          <div className="flex flex-col items-center gap-2 py-8 text-center text-muted-foreground">
+            <Lock className="h-8 w-8 text-amber-500/60" />
+            <p className="text-xs font-medium">Elemento bloqueado</p>
+            <p className="text-[11px]">Desbloqueie no painel de camadas para editar.</p>
+          </div>
+        </div>
+      );
+    }
+
     // Edit extra element in template section
     if (!isBlank && selectedExtraElement) {
       return (
