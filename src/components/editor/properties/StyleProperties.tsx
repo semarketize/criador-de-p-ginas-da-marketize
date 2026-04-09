@@ -115,7 +115,7 @@ export function StyleProperties({ style, onUpdate }: Props) {
         />
       </div>
 
-      {/* Background Image - now with upload */}
+      {/* Background Image - upload or AI generation */}
       <div className="space-y-2">
         <Label className="text-xs font-semibold">Imagem de Fundo</Label>
         <ImageUpload
@@ -124,6 +124,34 @@ export function StyleProperties({ style, onUpdate }: Props) {
           placeholder="Carregar imagem de fundo"
           aspectRatio="16/9"
         />
+        <div className="space-y-1.5">
+          <Label className="text-xs flex items-center gap-1">
+            <Sparkles className="h-3 w-3 text-primary" />
+            Gerar com IA
+          </Label>
+          <div className="flex gap-1.5">
+            <Input
+              value={aiPrompt}
+              onChange={(e) => setAiPrompt(e.target.value)}
+              placeholder="Ex: paisagem abstrata azul e roxa"
+              className="h-8 text-xs flex-1"
+              disabled={generating}
+              onKeyDown={(e) => e.key === 'Enter' && handleGenerateBgImage()}
+            />
+            <Button
+              size="sm"
+              variant="outline"
+              className="h-8 px-2.5 text-xs shrink-0"
+              onClick={handleGenerateBgImage}
+              disabled={generating}
+            >
+              {generating ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
+            </Button>
+          </div>
+          {generating && (
+            <p className="text-[10px] text-muted-foreground animate-pulse">A gerar imagem com IA…</p>
+          )}
+        </div>
         {style.backgroundImage && (
           <div className="space-y-1.5">
             <Label className="text-xs">Sobreposição</Label>
