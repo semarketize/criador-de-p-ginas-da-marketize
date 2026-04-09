@@ -53,8 +53,19 @@ export function TestimonialsProperties({ content, onUpdate }: Props) {
           </SelectContent>
         </Select>
       </div>
+      <div className="space-y-1.5">
+        <Label className="text-xs">Colunas</Label>
+        <Select value={String(content.columns || 2)} onValueChange={(v) => set('columns', Number(v))}>
+          <SelectTrigger><SelectValue /></SelectTrigger>
+          <SelectContent>
+            <SelectItem value="1">1 Coluna</SelectItem>
+            <SelectItem value="2">2 Colunas</SelectItem>
+            <SelectItem value="3">3 Colunas</SelectItem>
+            <SelectItem value="4">4 Colunas</SelectItem>
+          </SelectContent>
+        </Select>
+      </div>
 
-      <div className="space-y-2">
         <div className="flex items-center justify-between">
           <Label className="text-xs">Testemunhos ({content.items.length})</Label>
           <Button variant="ghost" size="sm" className="h-6 text-xs" onClick={addItem}>

@@ -214,4 +214,5 @@ export function TestimonialsSection({ content, onUpdate }: Props) {
         </section>
       );
     }
+  }
 }
