@@ -20,6 +20,13 @@ export function StatsProperties({ content, onUpdate }: Props) {
     set('items', items);
   };
 
+  const moveItem = (from: number, to: number) => {
+    const items = [...content.items];
+    const [moved] = items.splice(from, 1);
+    items.splice(to, 0, moved);
+    set('items', items);
+  };
+
   return (
     <div className="space-y-4">
       <div className="space-y-1.5">
@@ -51,6 +58,10 @@ export function StatsProperties({ content, onUpdate }: Props) {
         {content.items.map((item, i) => (
           <div key={i} className="border border-border rounded-lg p-3 space-y-2">
             <div className="flex items-center gap-2">
+              <div className="flex items-center gap-1">
+                {i > 0 && <button onClick={() => moveItem(i, i - 1)} className="p-0.5 text-muted-foreground hover:text-foreground text-xs">▲</button>}
+                {i < content.items.length - 1 && <button onClick={() => moveItem(i, i + 1)} className="p-0.5 text-muted-foreground hover:text-foreground text-xs">▼</button>}
+              </div>
               <Input value={item.label} onChange={(e) => updateItem(i, { label: e.target.value })} placeholder="Label" className="h-7 text-xs flex-1" />
               <Button variant="ghost" size="icon" className="h-6 w-6 shrink-0" onClick={() => set('items', content.items.filter((_, fi) => fi !== i))}>
                 <Trash2 className="h-3 w-3 text-destructive" />

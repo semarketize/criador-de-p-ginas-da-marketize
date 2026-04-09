@@ -32,6 +32,13 @@ export function PricingProperties({ content, onUpdate }: Props) {
     set('plans', content.plans.filter((_, i) => i !== index));
   };
 
+  const movePlan = (from: number, to: number) => {
+    const plans = [...content.plans];
+    const [moved] = plans.splice(from, 1);
+    plans.splice(to, 0, moved);
+    set('plans', plans);
+  };
+
   return (
     <div className="space-y-4">
       <div className="space-y-1.5">
@@ -63,7 +70,11 @@ export function PricingProperties({ content, onUpdate }: Props) {
         {content.plans.map((plan, i) => (
           <div key={i} className="border border-border rounded-lg p-3 space-y-2">
             <div className="flex items-center justify-between">
-              <Input value={plan.name} onChange={(e) => updatePlan(i, { name: e.target.value })} className="h-7 text-xs font-semibold" />
+              <div className="flex items-center gap-1">
+                {i > 0 && <button onClick={() => movePlan(i, i - 1)} className="p-0.5 text-muted-foreground hover:text-foreground text-xs">▲</button>}
+                {i < content.plans.length - 1 && <button onClick={() => movePlan(i, i + 1)} className="p-0.5 text-muted-foreground hover:text-foreground text-xs">▼</button>}
+              </div>
+              <Input value={plan.name} onChange={(e) => updatePlan(i, { name: e.target.value })} className="h-7 text-xs font-semibold flex-1 mx-2" />
               <Button variant="ghost" size="icon" className="h-6 w-6 shrink-0" onClick={() => removePlan(i)}>
                 <Trash2 className="h-3 w-3 text-destructive" />
               </Button>

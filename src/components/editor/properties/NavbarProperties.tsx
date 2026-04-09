@@ -16,6 +16,13 @@ export function NavbarProperties({ content, onUpdate }: Props) {
   const set = <K extends keyof NavbarContent>(key: K, value: NavbarContent[K]) =>
     onUpdate({ ...content, [key]: value });
 
+  const moveLink = (from: number, to: number) => {
+    const links = [...content.links];
+    const [moved] = links.splice(from, 1);
+    links.splice(to, 0, moved);
+    set('links', links);
+  };
+
   return (
     <div className="space-y-4">
       <div>
@@ -59,6 +66,10 @@ export function NavbarProperties({ content, onUpdate }: Props) {
         </div>
         {content.links.map((link, i) => (
           <div key={i} className="flex gap-1.5 items-start">
+            <div className="flex flex-col items-center gap-0.5 shrink-0 pt-1">
+              {i > 0 && <button onClick={() => moveLink(i, i - 1)} className="p-0.5 text-muted-foreground hover:text-foreground text-xs">▲</button>}
+              {i < content.links.length - 1 && <button onClick={() => moveLink(i, i + 1)} className="p-0.5 text-muted-foreground hover:text-foreground text-xs">▼</button>}
+            </div>
             <div className="flex-1 space-y-1">
               <Input
                 value={link.label}
