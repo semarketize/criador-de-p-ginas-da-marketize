@@ -296,6 +296,31 @@ export function StyleProperties({ style, onUpdate }: Props) {
         />
       </div>
 
+      {!style.staggerDisabled && (
+        <div className="space-y-3 pl-1 border-l-2 border-primary/20 ml-1">
+          <div className="space-y-2">
+            <Label className="text-xs font-semibold">Duração do item: {(style.staggerDuration ?? 0.45).toFixed(2)}s</Label>
+            <Slider
+              value={[style.staggerDuration ?? 0.45]}
+              onValueChange={([v]) => set('staggerDuration', parseFloat(v.toFixed(2)))}
+              min={0.1}
+              max={2}
+              step={0.05}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label className="text-xs font-semibold">Intervalo entre itens: {(style.staggerDelay ?? 0.1).toFixed(2)}s</Label>
+            <Slider
+              value={[style.staggerDelay ?? 0.1]}
+              onValueChange={([v]) => set('staggerDelay', parseFloat(v.toFixed(2)))}
+              min={0}
+              max={0.5}
+              step={0.02}
+            />
+          </div>
+        </div>
+      )}
+
       {/* Device Visibility */}
       <div className="space-y-3">
         <Label className="text-xs font-semibold">Visibilidade</Label>

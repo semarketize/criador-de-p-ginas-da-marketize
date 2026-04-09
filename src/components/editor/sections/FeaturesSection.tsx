@@ -7,6 +7,8 @@ interface Props {
   content: FeaturesContent;
   onUpdate?: (content: FeaturesContent) => void;
   staggerDisabled?: boolean;
+  staggerDuration?: number;
+  staggerDelay?: number;
 }
 
 function applyTextStyle(base: React.CSSProperties, style?: TextStyle): React.CSSProperties {
@@ -24,7 +26,7 @@ function FeatureIcon({ name, color, bgColor }: { name: string; color?: string; b
   return Icon ? <Icon className="h-6 w-6" style={color ? { color } : undefined} /> : <span className="text-xs">{name}</span>;
 }
 
-export function FeaturesSection({ content, onUpdate, staggerDisabled }: Props) {
+export function FeaturesSection({ content, onUpdate, staggerDisabled, staggerDuration, staggerDelay }: Props) {
   const cols = content.columns || 3;
   const gridClass = cols === 1 ? 'grid-cols-1' : cols === 2 ? 'md:grid-cols-2' : cols === 4 ? 'md:grid-cols-4' : 'md:grid-cols-3';
 
@@ -89,7 +91,7 @@ export function FeaturesSection({ content, onUpdate, staggerDisabled }: Props) {
             {header}
             <div className="space-y-6">
               {content.items.map((item, i) => (
-                <StaggerItem key={i} index={i} disabled={staggerDisabled} className="flex items-start gap-5">
+                <StaggerItem key={i} index={i} disabled={staggerDisabled} duration={staggerDuration} staggerDelay={staggerDelay} className="flex items-start gap-5">
                   <div className="shrink-0 flex items-center justify-center w-12 h-12 rounded-xl" style={iconStyle}>
                     <FeatureIcon name={item.icon} color={content.iconColor} />
                   </div>
@@ -111,7 +113,7 @@ export function FeaturesSection({ content, onUpdate, staggerDisabled }: Props) {
             {header}
             <div className={`grid grid-cols-1 ${gridClass} gap-6`}>
               {content.items.map((item, i) => (
-                <StaggerItem key={i} index={i} disabled={staggerDisabled} className="border border-border rounded-xl p-6 hover:border-primary/40 transition-all text-center card-hover">
+                <StaggerItem key={i} index={i} disabled={staggerDisabled} duration={staggerDuration} staggerDelay={staggerDelay} className="border border-border rounded-xl p-6 hover:border-primary/40 transition-all text-center card-hover">
                   <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl mb-4" style={iconStyle}>
                     <FeatureIcon name={item.icon} color={content.iconColor} />
                   </div>
@@ -131,7 +133,7 @@ export function FeaturesSection({ content, onUpdate, staggerDisabled }: Props) {
             {header}
             <div className="space-y-12">
               {content.items.map((item, i) => (
-                <StaggerItem key={i} index={i} className={`flex items-center gap-8 ${i % 2 !== 0 ? 'flex-row-reverse' : ''}`} disabled={staggerDisabled}>
+                <StaggerItem key={i} index={i} className={`flex items-center gap-8 ${i % 2 !== 0 ? 'flex-row-reverse' : ''}`} disabled={staggerDisabled} duration={staggerDuration} staggerDelay={staggerDelay}>
                   <div className="shrink-0 flex items-center justify-center w-16 h-16 rounded-2xl" style={iconStyle}>
                     <FeatureIcon name={item.icon} color={content.iconColor} />
                   </div>
@@ -153,7 +155,7 @@ export function FeaturesSection({ content, onUpdate, staggerDisabled }: Props) {
             {header}
             <div className="space-y-4">
               {content.items.map((item, i) => (
-                <StaggerItem key={i} index={i} disabled={staggerDisabled} className="flex items-center gap-4 p-4 rounded-lg bg-card border border-border/50 card-hover">
+                <StaggerItem key={i} index={i} disabled={staggerDisabled} duration={staggerDuration} staggerDelay={staggerDelay} className="flex items-center gap-4 p-4 rounded-lg bg-card border border-border/50 card-hover">
                   <div className="shrink-0 flex items-center justify-center w-10 h-10 rounded-lg" style={iconStyle}>
                     <FeatureIcon name={item.icon} color={content.iconColor} />
                   </div>
@@ -175,7 +177,7 @@ export function FeaturesSection({ content, onUpdate, staggerDisabled }: Props) {
             {header}
             <div className={`grid grid-cols-1 ${gridClass} gap-6`}>
               {content.items.map((item, i) => (
-                <StaggerItem key={i} index={i} disabled={staggerDisabled} className="bg-card rounded-xl p-6 shadow-sm border border-border/50 text-center card-hover">
+                <StaggerItem key={i} index={i} disabled={staggerDisabled} duration={staggerDuration} staggerDelay={staggerDelay} className="bg-card rounded-xl p-6 shadow-sm border border-border/50 text-center card-hover">
                   <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl mb-5" style={iconStyle}>
                     <FeatureIcon name={item.icon} color={content.iconColor} />
                   </div>
@@ -196,7 +198,7 @@ export function FeaturesSection({ content, onUpdate, staggerDisabled }: Props) {
             {header}
             <div className={`grid grid-cols-1 ${gridClass} gap-8`}>
               {content.items.map((item, i) => (
-                <StaggerItem key={i} index={i} disabled={staggerDisabled} className="text-center">
+                <StaggerItem key={i} index={i} disabled={staggerDisabled} duration={staggerDuration} staggerDelay={staggerDelay} className="text-center">
                   <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl mb-4" style={iconStyle}>
                     <FeatureIcon name={item.icon} color={content.iconColor} />
                   </div>

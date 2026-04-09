@@ -8,9 +8,11 @@ interface Props {
   content: FaqContent;
   onUpdate?: (content: FaqContent) => void;
   staggerDisabled?: boolean;
+  staggerDuration?: number;
+  staggerDelay?: number;
 }
 
-export function FaqSection({ content, onUpdate, staggerDisabled }: Props) {
+export function FaqSection({ content, onUpdate, staggerDisabled, staggerDuration, staggerDelay }: Props) {
   const set = <K extends keyof FaqContent>(key: K, value: FaqContent[K]) =>
     onUpdate?.({ ...content, [key]: value });
 
@@ -69,7 +71,7 @@ export function FaqSection({ content, onUpdate, staggerDisabled }: Props) {
             {header}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {content.items.map((item, i) => (
-                <StaggerItem key={i} index={i} disabled={staggerDisabled}>
+                <StaggerItem key={i} index={i} disabled={staggerDisabled} duration={staggerDuration} staggerDelay={staggerDelay}>
                   <h3 className="font-semibold text-foreground">{renderQ(item, i)}</h3>
                   <p className="mt-2 text-sm text-muted-foreground">{renderA(item, i)}</p>
                 </StaggerItem>
@@ -86,7 +88,7 @@ export function FaqSection({ content, onUpdate, staggerDisabled }: Props) {
             {header}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               {content.items.map((item, i) => (
-                <StaggerItem key={i} index={i} disabled={staggerDisabled} className="bg-card rounded-xl p-6 border border-border/50 shadow-sm card-hover">
+                <StaggerItem key={i} index={i} disabled={staggerDisabled} duration={staggerDuration} staggerDelay={staggerDelay} className="bg-card rounded-xl p-6 border border-border/50 shadow-sm card-hover">
                   <h3 className="font-semibold text-foreground">{renderQ(item, i)}</h3>
                   <p className="mt-3 text-sm text-muted-foreground">{renderA(item, i)}</p>
                 </StaggerItem>
@@ -103,7 +105,7 @@ export function FaqSection({ content, onUpdate, staggerDisabled }: Props) {
             {header}
             <div className="space-y-8">
               {content.items.map((item, i) => (
-                <StaggerItem key={i} index={i} disabled={staggerDisabled}>
+                <StaggerItem key={i} index={i} disabled={staggerDisabled} duration={staggerDuration} staggerDelay={staggerDelay}>
                   <h3 className="text-lg font-semibold text-foreground">{renderQ(item, i)}</h3>
                   <p className="mt-2 text-muted-foreground">{renderA(item, i)}</p>
                 </StaggerItem>
