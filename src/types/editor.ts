@@ -7,7 +7,7 @@ export interface SectionStyle {
   anchorId?: string;
   opacity?: number;
   shadow?: 'none' | 'sm' | 'md' | 'lg' | 'xl';
-  animation?: 'none' | 'fade' | 'slide-up' | 'slide-left' | 'bounce' | 'zoom' | 'shake';
+  animation?: 'none' | 'fade' | 'slide-up' | 'slide-left' | 'bounce' | 'zoom' | 'shake' | 'blur-in' | 'flip' | 'rotate-in' | 'parallax';
   visibleDesktop?: boolean;
   visibleMobile?: boolean;
   borderRadius?: number;

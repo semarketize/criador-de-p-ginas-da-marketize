@@ -45,6 +45,10 @@ const ANIMATION_PRESETS: { label: string; value: SectionStyle['animation'] }[] =
   { label: 'Esquerda', value: 'slide-left' },
   { label: 'Bounce', value: 'bounce' },
   { label: 'Zoom', value: 'zoom' },
+  { label: 'Blur', value: 'blur-in' },
+  { label: 'Flip', value: 'flip' },
+  { label: 'Rodar', value: 'rotate-in' },
+  { label: 'Parallax', value: 'parallax' },
 ];
 
 interface Props {

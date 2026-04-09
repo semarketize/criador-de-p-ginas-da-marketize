@@ -40,6 +40,10 @@ const ANIMATION_VARIANTS: Record<string, any> = {
   bounce: { hidden: { opacity: 0, y: 40 }, visible: { opacity: 1, y: 0, transition: { type: 'spring', bounce: 0.5 } } },
   zoom: { hidden: { opacity: 0, scale: 0.9 }, visible: { opacity: 1, scale: 1 } },
   shake: { hidden: { opacity: 0, x: -10 }, visible: { opacity: 1, x: 0, transition: { type: 'spring', stiffness: 500 } } },
+  'blur-in': { hidden: { opacity: 0, filter: 'blur(12px)' }, visible: { opacity: 1, filter: 'blur(0px)' } },
+  flip: { hidden: { opacity: 0, rotateX: 90 }, visible: { opacity: 1, rotateX: 0, transition: { duration: 0.6 } } },
+  'rotate-in': { hidden: { opacity: 0, rotate: -15, scale: 0.9 }, visible: { opacity: 1, rotate: 0, scale: 1 } },
+  parallax: { hidden: { opacity: 0, y: 60 }, visible: { opacity: 1, y: 0, transition: { duration: 0.8, ease: [0.16, 1, 0.3, 1] as const } } },
 };
 
 function SortableExtraElement({ element, isEditing, isSelected, onSelect }: {
