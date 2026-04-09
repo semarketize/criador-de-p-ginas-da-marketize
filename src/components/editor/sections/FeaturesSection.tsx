@@ -6,6 +6,7 @@ import { StaggerItem } from './StaggerItem';
 interface Props {
   content: FeaturesContent;
   onUpdate?: (content: FeaturesContent) => void;
+  staggerDisabled?: boolean;
 }
 
 function applyTextStyle(base: React.CSSProperties, style?: TextStyle): React.CSSProperties {

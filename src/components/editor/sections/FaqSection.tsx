@@ -7,6 +7,7 @@ import { StaggerItem } from './StaggerItem';
 interface Props {
   content: FaqContent;
   onUpdate?: (content: FaqContent) => void;
+  staggerDisabled?: boolean;
 }
 
 export function FaqSection({ content, onUpdate }: Props) {

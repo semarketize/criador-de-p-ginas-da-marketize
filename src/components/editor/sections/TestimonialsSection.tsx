@@ -7,6 +7,7 @@ import { StaggerItem } from './StaggerItem';
 interface Props {
   content: TestimonialsContent;
   onUpdate?: (content: TestimonialsContent) => void;
+  staggerDisabled?: boolean;
 }
 
 function Avatar({ item }: { item: { author: string; avatarUrl?: string } }) {
