@@ -11,9 +11,10 @@ interface Props {
   className?: string;
   aspectRatio?: string;
   placeholder?: string;
+  objectFit?: 'cover' | 'contain';
 }
 
-export function ImageUpload({ value, onChange, className = '', aspectRatio = '16/9', placeholder = 'Carregar imagem' }: Props) {
+export function ImageUpload({ value, onChange, className = '', aspectRatio = '16/9', placeholder = 'Carregar imagem', objectFit = 'cover' }: Props) {
   const { user } = useAuth();
   const inputRef = useRef<HTMLInputElement>(null);
   const [uploading, setUploading] = useState(false);
@@ -58,7 +59,7 @@ export function ImageUpload({ value, onChange, className = '', aspectRatio = '16
   return (
     <div
       className={`relative group cursor-pointer overflow-hidden bg-muted/40 border border-dashed border-border/60 hover:border-primary/40 transition-colors ${className}`}
-      style={{ aspectRatio, borderRadius: '0.75rem' }}
+      style={{ ...(aspectRatio !== 'auto' ? { aspectRatio } : { minHeight: '60px' }), borderRadius: '0.75rem' }}
       onClick={() => inputRef.current?.click()}
       onDragOver={(e) => e.preventDefault()}
       onDrop={handleDrop}
@@ -77,7 +78,7 @@ export function ImageUpload({ value, onChange, className = '', aspectRatio = '16
 
       {value ? (
         <>
-          <img src={value} alt="" className="w-full h-full object-cover" />
+          <img src={value} alt="" className={`w-full h-full ${objectFit === 'contain' ? 'object-contain' : 'object-cover'}`} />
           <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-2">
             <span className="text-white text-sm font-medium">Alterar imagem</span>
             <button

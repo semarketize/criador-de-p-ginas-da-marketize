@@ -234,33 +234,91 @@ export function HeroSection({ content, onUpdate }: Props) {
     }
 
     case 'split':
-    default:
-      return (
-        <section className="relative py-16 px-6 lg:py-24">
-          <div className={`mx-auto max-w-6xl ${hasImage ? 'grid grid-cols-1 md:grid-cols-2 gap-10 items-center' : ''}`}>
-            <div className={hasImage ? 'text-left' : 'text-center max-w-4xl mx-auto'}>
+    default: {
+      const imgMode = content.imageMode || 'cover';
+      const imgPos = content.imagePosition || 'right';
+      const isImgLeft = imgPos === 'left';
+      const isImgBelow = imgPos === 'below';
+      const isImgBg = imgPos === 'background';
+
+      if (isImgBg && hasImage) {
+        return (
+          <section className="relative min-h-[440px] flex items-center justify-center px-6 py-20 overflow-hidden">
+            <img src={content.imageUrl} alt="" className="absolute inset-0 w-full h-full object-cover" />
+            <div className="absolute inset-0 bg-black/50" />
+            <div className="relative mx-auto max-w-4xl text-center">
               {content.logoUrl && (
-                <img src={content.logoUrl} alt="" className={`mb-5 ${hasImage ? '' : 'mx-auto'}`} style={{ height: content.logoSize || 40, width: 'auto' }} />
+                <img src={content.logoUrl} alt="" className="mx-auto mb-5" style={{ height: content.logoSize || 40, width: 'auto', objectFit: 'contain' }} />
               )}
-              <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight leading-tight" style={applyTextStyle({ fontFamily: 'var(--theme-font-display, inherit)' }, titleStyle)}>
+              <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight leading-tight text-white" style={applyTextStyle({ fontFamily: 'var(--theme-font-display, inherit)' }, titleStyle)}>
                 {title}
               </h1>
-              <p className={`mt-5 text-base md:text-lg text-muted-foreground ${hasImage ? '' : 'max-w-2xl mx-auto'}`} style={applyTextStyle({ fontFamily: 'var(--theme-font-body, inherit)' }, subtitleStyle)}>
+              <p className="mt-5 text-base md:text-lg max-w-2xl mx-auto text-white/80" style={applyTextStyle({ fontFamily: 'var(--theme-font-body, inherit)' }, subtitleStyle)}>
                 {subtitle}
               </p>
               <div className="mt-8">
-                <a href={content.ctaLink} className="inline-flex items-center justify-center h-11 px-7 text-sm font-medium transition-colors hover:opacity-90" style={{ ...ctaBtnStyle, fontFamily: 'var(--theme-font-body, inherit)' }}>
+                <a href={content.ctaLink} className="inline-flex items-center justify-center h-11 px-7 text-sm font-medium rounded-lg transition-colors hover:opacity-90" style={ctaBtnStyle}>
                   {ctaText}
                 </a>
               </div>
             </div>
-            {hasImage && (
-              <div className="rounded-xl overflow-hidden shadow-lg">
-                <img src={content.imageUrl} alt="" className="w-full h-auto object-cover" style={{ aspectRatio: '4/3' }} />
-              </div>
+          </section>
+        );
+      }
+
+      const textBlock = (
+        <div className={hasImage && !isImgBelow ? 'text-left' : 'text-center max-w-4xl mx-auto'}>
+          {content.logoUrl && (
+            <img src={content.logoUrl} alt="" className={`mb-5 ${hasImage && !isImgBelow ? '' : 'mx-auto'}`} style={{ height: content.logoSize || 40, width: 'auto', objectFit: 'contain' }} />
+          )}
+          <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight leading-tight" style={applyTextStyle({ fontFamily: 'var(--theme-font-display, inherit)' }, titleStyle)}>
+            {title}
+          </h1>
+          <p className={`mt-5 text-base md:text-lg text-muted-foreground ${hasImage && !isImgBelow ? '' : 'max-w-2xl mx-auto'}`} style={applyTextStyle({ fontFamily: 'var(--theme-font-body, inherit)' }, subtitleStyle)}>
+            {subtitle}
+          </p>
+          <div className="mt-8">
+            <a href={content.ctaLink} className="inline-flex items-center justify-center h-11 px-7 text-sm font-medium transition-colors hover:opacity-90" style={{ ...ctaBtnStyle, fontFamily: 'var(--theme-font-body, inherit)' }}>
+              {ctaText}
+            </a>
+          </div>
+        </div>
+      );
+
+      const imageBlock = hasImage ? (
+        <div className={`overflow-hidden ${isImgBelow ? 'mt-10 mx-auto max-w-2xl' : ''}`} style={{ borderRadius: imgMode === 'contain' ? 0 : '0.75rem' }}>
+          <img src={content.imageUrl} alt="" className={`w-full h-auto ${imgMode === 'contain' ? 'object-contain' : 'object-cover'}`} style={imgMode === 'cover' ? { aspectRatio: '4/3' } : undefined} />
+        </div>
+      ) : null;
+
+      if (isImgBelow) {
+        return (
+          <section className="relative py-16 px-6 lg:py-24">
+            <div className="mx-auto max-w-6xl">
+              {textBlock}
+              {imageBlock}
+            </div>
+          </section>
+        );
+      }
+
+      return (
+        <section className="relative py-16 px-6 lg:py-24">
+          <div className={`mx-auto max-w-6xl ${hasImage ? 'grid grid-cols-1 md:grid-cols-2 gap-10 items-center' : ''}`}>
+            {hasImage && isImgLeft ? (
+              <>
+                {imageBlock}
+                {textBlock}
+              </>
+            ) : (
+              <>
+                {textBlock}
+                {imageBlock}
+              </>
             )}
           </div>
         </section>
       );
+    }
   }
 }
