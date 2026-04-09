@@ -261,6 +261,15 @@ export function StyleProperties({ style, onUpdate }: Props) {
         </div>
       </div>
 
+      {/* Stagger Animation */}
+      <div className="flex items-center justify-between">
+        <Label className="text-xs font-semibold">Animação Staggered (itens)</Label>
+        <Switch
+          checked={!style.staggerDisabled}
+          onCheckedChange={(v) => set('staggerDisabled', !v)}
+        />
+      </div>
+
       {/* Device Visibility */}
       <div className="space-y-3">
         <Label className="text-xs font-semibold">Visibilidade</Label>
