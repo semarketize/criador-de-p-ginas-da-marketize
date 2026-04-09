@@ -141,25 +141,37 @@ export function EditorCanvas({
     const activeId = active.id as string;
     const overId = over.id as string;
 
-    // Within same section reorder
     const sourceSection = findSectionForElement(activeId);
     if (!sourceSection) return;
 
-    const sourceContent = sourceSection.content as BlankContent;
-
-    // Check if both elements are in the same section
-    const overInSameSection = sourceContent.elements.some((el) => el.id === overId);
-    if (overInSameSection) {
-      const oldIndex = sourceContent.elements.findIndex((el) => el.id === activeId);
-      const newIndex = sourceContent.elements.findIndex((el) => el.id === overId);
-      if (oldIndex !== -1 && newIndex !== -1) {
-        onUpdateSection(sourceSection.id, {
-          ...sourceContent,
-          elements: arrayMove(sourceContent.elements, oldIndex, newIndex),
-        });
+    if (sourceSection.type === 'blank') {
+      const sourceContent = sourceSection.content as BlankContent;
+      const overInSameSection = sourceContent.elements.some((el) => el.id === overId);
+      if (overInSameSection) {
+        const oldIndex = sourceContent.elements.findIndex((el) => el.id === activeId);
+        const newIndex = sourceContent.elements.findIndex((el) => el.id === overId);
+        if (oldIndex !== -1 && newIndex !== -1) {
+          onUpdateSection(sourceSection.id, {
+            ...sourceContent,
+            elements: arrayMove(sourceContent.elements, oldIndex, newIndex),
+          });
+        }
+      }
+    } else {
+      // Template section with extraElements
+      const extras = ((sourceSection.content as any).extraElements || []) as any[];
+      const overInSameSection = extras.some((el: any) => el.id === overId);
+      if (overInSameSection) {
+        const oldIndex = extras.findIndex((el: any) => el.id === activeId);
+        const newIndex = extras.findIndex((el: any) => el.id === overId);
+        if (oldIndex !== -1 && newIndex !== -1) {
+          onUpdateSection(sourceSection.id, {
+            ...(sourceSection.content as any),
+            extraElements: arrayMove(extras, oldIndex, newIndex),
+          });
+        }
       }
     }
-    // Cross-section moves are already handled in onDragOver
   }, [findSectionForElement, onUpdateSection]);
 
   return (
