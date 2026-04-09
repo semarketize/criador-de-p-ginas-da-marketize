@@ -3,8 +3,12 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
-import { Monitor, Smartphone } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Monitor, Smartphone, Sparkles, Loader2 } from 'lucide-react';
 import { ImageUpload } from '@/components/editor/ImageUpload';
+import { useState } from 'react';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
 
 const BG_PRESETS = [
   { label: 'Padrão', value: '' },
