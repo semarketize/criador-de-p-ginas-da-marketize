@@ -310,6 +310,22 @@ export function EditorSidebar({
     }
   };
 
+  const handleToggleElementLock = (sectionId: string, elementId: string) => {
+    const section = sections.find((s) => s.id === sectionId);
+    if (!section) return;
+
+    const mapEl = (el: PageElement) =>
+      el.id === elementId ? { ...el, locked: !el.locked } : el;
+
+    if (section.type === 'blank') {
+      const content = section.content as BlankContent;
+      onUpdateSection(sectionId, { ...content, elements: content.elements.map(mapEl) });
+    } else {
+      const content = section.content as any;
+      onUpdateSection(sectionId, { ...content, extraElements: (content.extraElements || []).map(mapEl) });
+    }
+  };
+
   return (
     <div className="w-[220px] border-r border-border bg-card flex flex-col shrink-0">
       <div className="p-3 border-b border-border flex items-center justify-between">
@@ -345,6 +361,7 @@ export function EditorSidebar({
                 onSelectElement={onSelectElement}
                 onUpdateElementZIndex={handleUpdateElementZIndex}
                 onReorderElements={onReorderElements}
+                onToggleElementLock={handleToggleElementLock}
               />
             ))}
           </SortableContext>
