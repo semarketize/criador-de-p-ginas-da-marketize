@@ -15,6 +15,14 @@ function getThemeVars(theme: PageTheme): ThemeVars {
     emerald: { primary: 'hsl(160,70%,40%)', primaryFg: 'hsl(0,0%,100%)', accent: 'hsl(140,60%,45%)' },
     violet: { primary: 'hsl(270,70%,55%)', primaryFg: 'hsl(0,0%,100%)', accent: 'hsl(290,60%,50%)' },
     rose: { primary: 'hsl(350,70%,55%)', primaryFg: 'hsl(0,0%,100%)', accent: 'hsl(330,60%,50%)' },
+    amber: { primary: 'hsl(38,92%,50%)', primaryFg: 'hsl(0,0%,100%)', accent: 'hsl(25,95%,53%)' },
+    cyan: { primary: 'hsl(185,80%,42%)', primaryFg: 'hsl(0,0%,100%)', accent: 'hsl(170,70%,45%)' },
+    indigo: { primary: 'hsl(240,70%,50%)', primaryFg: 'hsl(0,0%,100%)', accent: 'hsl(220,80%,60%)' },
+    coral: { primary: 'hsl(16,85%,60%)', primaryFg: 'hsl(0,0%,100%)', accent: 'hsl(350,80%,55%)' },
+    teal: { primary: 'hsl(175,70%,35%)', primaryFg: 'hsl(0,0%,100%)', accent: 'hsl(160,65%,40%)' },
+    crimson: { primary: 'hsl(0,80%,45%)', primaryFg: 'hsl(0,0%,100%)', accent: 'hsl(15,90%,50%)' },
+    luxury: { primary: 'hsl(45,90%,48%)', primaryFg: 'hsl(0,0%,10%)', accent: 'hsl(0,0%,10%)' },
+    custom: { primary: 'hsl(220,90%,50%)', primaryFg: 'hsl(0,0%,100%)', accent: 'hsl(200,90%,55%)' },
   };
   const fonts: Record<PageTheme['fonts'], { display: string; body: string }> = {
     modern: { display: "'Figtree', sans-serif", body: "'Figtree', sans-serif" },

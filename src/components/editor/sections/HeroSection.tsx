@@ -52,17 +52,20 @@ export function HeroSection({ content, onUpdate }: Props) {
   switch (content.variant) {
     case 'gradient':
       return (
-        <section className="relative py-24 px-6 lg:py-32 overflow-hidden">
+        <section className="relative py-20 px-6 lg:py-28 overflow-hidden">
           <div className="absolute inset-0" style={{ background: `linear-gradient(135deg, hsl(var(--theme-primary)), hsl(var(--theme-primary) / 0.6), hsl(var(--theme-accent, var(--theme-primary)) / 0.3))` }} />
           <div className="relative mx-auto max-w-4xl text-center">
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight leading-tight" style={applyTextStyle({ fontFamily: 'var(--theme-font-display, inherit)', color: 'hsl(var(--theme-primary-fg))' }, titleStyle)}>
+            {content.logoUrl && (
+              <img src={content.logoUrl} alt="" className="mx-auto mb-6" style={{ height: content.logoSize || 48, width: 'auto' }} />
+            )}
+            <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight leading-tight" style={applyTextStyle({ fontFamily: 'var(--theme-font-display, inherit)', color: 'hsl(var(--theme-primary-fg))' }, titleStyle)}>
               {title}
             </h1>
-            <p className="mt-6 text-lg md:text-xl max-w-2xl mx-auto" style={applyTextStyle({ fontFamily: 'var(--theme-font-body, inherit)', color: 'hsl(var(--theme-primary-fg) / 0.85)' }, subtitleStyle)}>
+            <p className="mt-5 text-base md:text-lg max-w-2xl mx-auto" style={applyTextStyle({ fontFamily: 'var(--theme-font-body, inherit)', color: 'hsl(var(--theme-primary-fg) / 0.85)' }, subtitleStyle)}>
               {subtitle}
             </p>
-            <div className="mt-10" style={subtitleStyle?.align ? { textAlign: subtitleStyle.align } : undefined}>
-              <a href={content.ctaLink} className="inline-flex items-center justify-center h-12 px-8 text-base font-medium rounded-lg transition-colors hover:opacity-90" style={ctaBtnStyle}>
+            <div className="mt-8" style={subtitleStyle?.align ? { textAlign: subtitleStyle.align } : undefined}>
+              <a href={content.ctaLink} className="inline-flex items-center justify-center h-11 px-7 text-sm font-medium rounded-lg transition-colors hover:opacity-90" style={ctaBtnStyle}>
                 {ctaText}
               </a>
             </div>
@@ -72,18 +75,21 @@ export function HeroSection({ content, onUpdate }: Props) {
 
     case 'full-image':
       return (
-        <section className="relative min-h-[500px] flex items-center justify-center px-6 py-24 overflow-hidden">
+        <section className="relative min-h-[440px] flex items-center justify-center px-6 py-20 overflow-hidden">
           {hasImage && <img src={content.imageUrl} alt="" className="absolute inset-0 w-full h-full object-cover" />}
           <div className="absolute inset-0 bg-black/60" />
           <div className="relative mx-auto max-w-4xl text-center">
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight leading-tight text-white" style={applyTextStyle({ fontFamily: 'var(--theme-font-display, inherit)' }, titleStyle)}>
+            {content.logoUrl && (
+              <img src={content.logoUrl} alt="" className="mx-auto mb-6" style={{ height: content.logoSize || 48, width: 'auto' }} />
+            )}
+            <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight leading-tight text-white" style={applyTextStyle({ fontFamily: 'var(--theme-font-display, inherit)' }, titleStyle)}>
               {title}
             </h1>
-            <p className="mt-6 text-lg md:text-xl max-w-2xl mx-auto text-white/80" style={applyTextStyle({ fontFamily: 'var(--theme-font-body, inherit)' }, subtitleStyle)}>
+            <p className="mt-5 text-base md:text-lg max-w-2xl mx-auto text-white/80" style={applyTextStyle({ fontFamily: 'var(--theme-font-body, inherit)' }, subtitleStyle)}>
               {subtitle}
             </p>
-            <div className="mt-10">
-              <a href={content.ctaLink} className="inline-flex items-center justify-center h-12 px-8 text-base font-medium rounded-lg transition-colors hover:opacity-90" style={ctaBtnStyle}>
+            <div className="mt-8">
+              <a href={content.ctaLink} className="inline-flex items-center justify-center h-11 px-7 text-sm font-medium rounded-lg transition-colors hover:opacity-90" style={ctaBtnStyle}>
                 {ctaText}
               </a>
             </div>
@@ -93,17 +99,20 @@ export function HeroSection({ content, onUpdate }: Props) {
 
     case 'video-bg':
       return (
-        <section className="relative min-h-[500px] flex items-center justify-center px-6 py-24 overflow-hidden bg-foreground">
+        <section className="relative min-h-[440px] flex items-center justify-center px-6 py-20 overflow-hidden bg-foreground">
           <div className="absolute inset-0 bg-gradient-to-br from-foreground via-foreground/90 to-foreground/70" />
           <div className="relative mx-auto max-w-4xl text-center">
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight leading-tight text-background" style={applyTextStyle({ fontFamily: 'var(--theme-font-display, inherit)' }, titleStyle)}>
+            {content.logoUrl && (
+              <img src={content.logoUrl} alt="" className="mx-auto mb-6" style={{ height: content.logoSize || 48, width: 'auto' }} />
+            )}
+            <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight leading-tight text-background" style={applyTextStyle({ fontFamily: 'var(--theme-font-display, inherit)' }, titleStyle)}>
               {title}
             </h1>
-            <p className="mt-6 text-lg md:text-xl max-w-2xl mx-auto text-background/70" style={applyTextStyle({ fontFamily: 'var(--theme-font-body, inherit)' }, subtitleStyle)}>
+            <p className="mt-5 text-base md:text-lg max-w-2xl mx-auto text-background/70" style={applyTextStyle({ fontFamily: 'var(--theme-font-body, inherit)' }, subtitleStyle)}>
               {subtitle}
             </p>
-            <div className="mt-10">
-              <a href={content.ctaLink} className="inline-flex items-center justify-center h-12 px-8 text-base font-medium rounded-lg transition-colors hover:opacity-90" style={ctaBtnStyle}>
+            <div className="mt-8">
+              <a href={content.ctaLink} className="inline-flex items-center justify-center h-11 px-7 text-sm font-medium rounded-lg transition-colors hover:opacity-90" style={ctaBtnStyle}>
                 {ctaText}
               </a>
             </div>
@@ -113,16 +122,19 @@ export function HeroSection({ content, onUpdate }: Props) {
 
     case 'minimal':
       return (
-        <section className="py-16 px-6">
+        <section className="py-14 px-6">
           <div className="mx-auto max-w-3xl text-center">
-            <h1 className="text-3xl md:text-4xl font-bold tracking-tight" style={applyTextStyle({ fontFamily: 'var(--theme-font-display, inherit)' }, titleStyle)}>
+            {content.logoUrl && (
+              <img src={content.logoUrl} alt="" className="mx-auto mb-5" style={{ height: content.logoSize || 40, width: 'auto' }} />
+            )}
+            <h1 className="text-2xl md:text-3xl font-bold tracking-tight" style={applyTextStyle({ fontFamily: 'var(--theme-font-display, inherit)' }, titleStyle)}>
               {title}
             </h1>
-            <p className="mt-4 text-muted-foreground" style={applyTextStyle({ fontFamily: 'var(--theme-font-body, inherit)' }, subtitleStyle)}>
+            <p className="mt-3 text-sm text-muted-foreground md:text-base" style={applyTextStyle({ fontFamily: 'var(--theme-font-body, inherit)' }, subtitleStyle)}>
               {subtitle}
             </p>
-            <div className="mt-8">
-              <a href={content.ctaLink} className="inline-flex items-center justify-center h-10 px-6 text-sm font-medium rounded-lg transition-colors hover:opacity-90" style={ctaBtnStyle}>
+            <div className="mt-6">
+              <a href={content.ctaLink} className="inline-flex items-center justify-center h-9 px-5 text-sm font-medium rounded-lg transition-colors hover:opacity-90" style={ctaBtnStyle}>
                 {ctaText}
               </a>
             </div>
@@ -132,17 +144,20 @@ export function HeroSection({ content, onUpdate }: Props) {
 
     case 'hero-video':
       return (
-        <section className="relative py-20 px-6 lg:py-28">
-          <div className="mx-auto max-w-6xl grid grid-cols-1 md:grid-cols-2 gap-12 items-center">
+        <section className="relative py-16 px-6 lg:py-24">
+          <div className="mx-auto max-w-6xl grid grid-cols-1 md:grid-cols-2 gap-10 items-center">
             <div>
-              <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight leading-tight" style={applyTextStyle({ fontFamily: 'var(--theme-font-display, inherit)' }, titleStyle)}>
+              {content.logoUrl && (
+                <img src={content.logoUrl} alt="" className="mb-5" style={{ height: content.logoSize || 40, width: 'auto' }} />
+              )}
+              <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight leading-tight" style={applyTextStyle({ fontFamily: 'var(--theme-font-display, inherit)' }, titleStyle)}>
                 {title}
               </h1>
-              <p className="mt-6 text-lg md:text-xl text-muted-foreground" style={applyTextStyle({ fontFamily: 'var(--theme-font-body, inherit)' }, subtitleStyle)}>
+              <p className="mt-5 text-base md:text-lg text-muted-foreground" style={applyTextStyle({ fontFamily: 'var(--theme-font-body, inherit)' }, subtitleStyle)}>
                 {subtitle}
               </p>
-              <div className="mt-10">
-                <a href={content.ctaLink} className="inline-flex items-center justify-center h-12 px-8 text-base font-medium transition-colors hover:opacity-90" style={{ ...ctaBtnStyle, fontFamily: 'var(--theme-font-body, inherit)' }}>
+              <div className="mt-8">
+                <a href={content.ctaLink} className="inline-flex items-center justify-center h-11 px-7 text-sm font-medium transition-colors hover:opacity-90" style={{ ...ctaBtnStyle, fontFamily: 'var(--theme-font-body, inherit)' }}>
                   {ctaText}
                 </a>
               </div>
