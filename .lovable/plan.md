@@ -1,81 +1,51 @@
 
 
-# Melhorar Responsividade, Flexibilidade e Controlo do Editor
+# Corrigir Edição de Elementos Extra em Secções Template
 
-## Problemas Identificados (das screenshots e feedback)
+## Problema
 
-1. **Imagem do Hero cortada** — A imagem (logo) é forçada num container com `aspectRatio: '4/3'` e `object-cover`, cortando PNGs/logos. O `ImageUpload` também força aspect ratio.
-2. **Colunas de Features fixas** — Mínimo é 2 colunas, não há opção "1 coluna" (lista vertical).
-3. **Testimonials rígidos** — Variante "grid" força 3 colunas fixas, sem opção de personalizar.
-4. **Edições mobile afetam desktop** — Não há estilos condicionais por dispositivo nas secções template.
-5. **ImageUpload com container rígido** — Força aspect ratio fixo, imagens PNG com fundo aparecem "dentro de um bloco".
-6. **Sem reordenação visual de elementos nas secções template** — Só funciona na secção "blank".
+Quando o utilizador adiciona elementos extra (título, texto, imagem, etc.) a uma secção template (Hero, Features, etc.), não consegue editá-los. O painel de propriedades ignora estes elementos porque só procura elementos dentro de secções "blank".
 
-## Plano (Priorizado por Impacto)
+**Causa raiz:** `PropertiesPanel.tsx` linha 75 — `selectedElement` só pesquisa em `blankContent?.elements`, nunca em `extraElements` das secções template.
 
-### 1. Corrigir Imagem/Logo no Hero
+## Solução
 
-**Ficheiros:** `HeroSection.tsx`, `ImageUpload.tsx`, `HeroProperties.tsx`
+### Ficheiro: `src/components/editor/PropertiesPanel.tsx`
 
-- Na variante `split`/`centered`, a imagem usa `style={{ aspectRatio: '4/3' }}` com `object-cover` — remover aspect ratio forçado, usar `object-contain` para logos
-- Adicionar propriedade `imageMode` ao `HeroContent`: `'cover' | 'contain'` (default: `cover`)
-- No `ImageUpload`, quando `aspectRatio="auto"`, não forçar ratio — o container adapta-se à imagem
-- No painel de propriedades do Hero, adicionar select "Ajuste da imagem" (Preencher / Conter)
+1. **Encontrar o elemento seleccionado também nos `extraElements`** — Quando `selectedElementId` existe e a secção não é blank, pesquisar nos `extraElements`
+2. **Mostrar `ElementProperties` para elementos extra** — Quando um extra element está seleccionado, renderizar o painel de edição com props de update e delete que actuam sobre o array `extraElements`
+3. **Adicionar botão "Voltar à secção"** — Para o utilizador poder sair da edição do elemento e voltar ao painel da secção template
 
-### 2. Features: Adicionar Opção 1 Coluna
+Alterações concretas:
+- Criar variável `selectedExtraElement` que pesquisa em `extraElements` quando `selectedElementId` não é encontrado no blank
+- No `renderContentPanel()`, adicionar um novo branch: se `selectedExtraElement` existe, mostrar `ElementProperties` com handlers de update/delete que operam sobre `extraElements`
+- Handler de update: `onUpdateContent({ ...content, extraElements: extras.map(el => el.id === id ? { ...el, props } : el) })`
+- Handler de delete: `onUpdateContent({ ...content, extraElements: extras.filter(el => el.id !== id) })`
+- Handler de updateStyle: mesmo padrão, actualizando `elementStyle` do extra element
+- Adicionar na lista de extras (linha 246) um `onClick` em cada item para seleccionar o elemento: `onSelectElement?.(el.id)`
 
-**Ficheiros:** `FeaturesProperties.tsx`, `FeaturesSection.tsx`
+### Ficheiro: `src/components/editor/EditorCanvas.tsx`
 
-- Adicionar `<SelectItem value="1">1 Coluna</SelectItem>` no selector de colunas
-- No `FeaturesSection`, tratar `cols === 1` com `grid-cols-1` (sem breakpoint multi-coluna)
+- No `onClick` do wrapper da secção (linha 209), NÃO fazer `onSetSelectedElementId(null)` quando o click vem de um extra element (o click já é propagado pelo `onSelectElement` do `SectionRenderer`)
 
-### 3. Testimonials: Colunas Personalizáveis
+### Ficheiro: `src/components/editor/SectionRenderer.tsx`
 
-**Ficheiros:** `TestimonialsSection.tsx`, `TestimonialsProperties.tsx`, `TestimonialsContent` em `types/editor.ts`
+- Garantir que o `onSelect` do `SortableExtraElement` faz `stopPropagation` para que clicar num extra element não limpe a selecção
 
-- Adicionar `columns?: number` (1-4) ao `TestimonialsContent`
-- No painel de propriedades, adicionar selector de colunas
-- No componente, usar `columns` para definir grid dinâmico em vez de fixo `md:grid-cols-2` / `md:grid-cols-3`
+## Resultado
 
-### 4. ImageUpload: Modo Flexível
+O utilizador poderá:
+- Clicar num elemento extra no canvas e ver o painel de propriedades
+- Clicar num elemento na lista do painel lateral para seleccioná-lo
+- Editar texto, imagem, botão e qualquer propriedade do elemento
+- Eliminar o elemento
+- Voltar ao painel da secção template
 
-**Ficheiro:** `ImageUpload.tsx`
-
-- Quando `aspectRatio="auto"`, não definir `aspectRatio` no style — o container cresce com a imagem
-- Adicionar prop `objectFit?: 'cover' | 'contain'` (default: `cover`)
-- Imagens PNG/logos mostram-se inteiras sem corte
-
-### 5. Estilos Independentes Mobile vs Desktop (Fase 1)
-
-**Ficheiros:** `HeroSection.tsx`, `SectionRenderer.tsx`, `types/editor.ts`
-
-- Adicionar ao `SectionStyle`: `mobilePaddingY?: number`, `mobileFontScale?: number`
-- No `SectionRenderer`, detectar viewport e aplicar estilos mobile quando `viewMode === 'mobile'` ou via media query
-- Adicionar no painel "Estilo" uma secção "Mobile" com override de padding e escala de fonte
-- **Nota**: Isto é a fase 1 — controlo básico. Um sistema completo tipo Elementor requer refactor maior.
-
-### 6. Hero: Posição da Imagem Configurável
-
-**Ficheiro:** `HeroContent` em `types/editor.ts`, `HeroSection.tsx`, `HeroProperties.tsx`
-
-- Adicionar `imagePosition?: 'right' | 'left' | 'background' | 'below'` ao `HeroContent`
-- Na variante split, trocar a ordem do grid conforme posição
-- Adicionar selector "Posição da imagem" no painel
-
----
-
-## Resumo de Ficheiros
+## Ficheiros Alterados
 
 | Ficheiro | Alteração |
 |----------|-----------|
-| `src/types/editor.ts` | `imageMode`, `imagePosition` no HeroContent; `columns` no TestimonialsContent; `mobilePaddingY`/`mobileFontScale` no SectionStyle |
-| `src/components/editor/sections/HeroSection.tsx` | `object-contain` condicional, posição de imagem configurável |
-| `src/components/editor/sections/FeaturesSection.tsx` | Suporte a 1 coluna |
-| `src/components/editor/sections/TestimonialsSection.tsx` | Colunas dinâmicas |
-| `src/components/editor/properties/HeroProperties.tsx` | Select ajuste imagem + posição |
-| `src/components/editor/properties/FeaturesProperties.tsx` | Opção 1 coluna |
-| `src/components/editor/properties/TestimonialsProperties.tsx` | Selector colunas |
-| `src/components/editor/ImageUpload.tsx` | Modo auto sem aspect ratio forçado |
-| `src/components/editor/properties/StyleProperties.tsx` | Secção "Mobile" com overrides |
-| `src/components/editor/SectionRenderer.tsx` | Aplicar estilos mobile condicionais |
+| `src/components/editor/PropertiesPanel.tsx` | Pesquisar e editar `extraElements`, click na lista para seleccionar |
+| `src/components/editor/SectionRenderer.tsx` | `stopPropagation` no click de extra elements |
+| `src/components/editor/EditorCanvas.tsx` | Não limpar selecção quando click vem de elemento |
 
