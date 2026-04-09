@@ -205,12 +205,15 @@ export default function Editor() {
         <EditorSidebar
           sections={sections}
           activeId={activeSection}
+          selectedElementId={selectedElementId}
           onSelectSection={setActiveSection}
+          onSelectElement={setSelectedElementId}
           onReorder={handleReorder}
           onToggleVisibility={handleToggleVisibility}
           onDelete={handleDeleteSection}
           onAdd={handleAddSection}
           onDuplicate={handleDuplicateSection}
+          onUpdateSection={handleUpdateSection}
         />
 
         <EditorCanvas
