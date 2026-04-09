@@ -8,7 +8,7 @@ import { useCreatePage } from '@/hooks/usePages';
 import { createDefaultSection, Section, PageTheme } from '@/types/editor';
 import { supabase } from '@/integrations/supabase/client';
 import { nanoid } from 'nanoid';
-import { Bot, LayoutTemplate, Hammer, ArrowLeft, Loader2, Sparkles, ChevronRight, Building2, Users, MessageSquare, LayoutGrid, Target, Search, Diamond } from 'lucide-react';
+import { Bot, LayoutTemplate, Hammer, ArrowLeft, Loader2, Sparkles, ChevronRight, Building2, Users, MessageSquare, LayoutGrid, Target, Search, Diamond, Eye } from 'lucide-react';
 import { toast } from 'sonner';
 import { PAGE_TEMPLATES, TEMPLATE_CATEGORIES, TemplateCategory, PageTemplate } from '@/data/pageTemplates';
 import { PageTemplatePreview } from './PageTemplatePreview';
@@ -69,9 +69,9 @@ const PAGE_GOALS = [
 ];
 
 type Step = 'choose' | 'ai' | 'template' | 'blank';
-type AIWizardStep = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
+type AIWizardStep = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
 
-const TOTAL_WIZARD_STEPS = 9;
+const TOTAL_WIZARD_STEPS = 10;
 
 export function NewPageDialog({ open, onOpenChange }: Props) {
   const [step, setStep] = useState<Step>('choose');
@@ -87,6 +87,8 @@ export function NewPageDialog({ open, onOpenChange }: Props) {
   const [pageGoals, setPageGoals] = useState<string[]>([]);
   const [keywords, setKeywords] = useState('');
   const [competitors, setCompetitors] = useState('');
+  const [referenceUrls, setReferenceUrls] = useState('');
+  const [visualStyle, setVisualStyle] = useState('');
   const [tone, setTone] = useState('');
   const [sectionCount, setSectionCount] = useState('6');
   
@@ -107,6 +109,8 @@ export function NewPageDialog({ open, onOpenChange }: Props) {
     setPageGoals([]);
     setKeywords('');
     setCompetitors('');
+    setReferenceUrls('');
+    setVisualStyle('');
     setTone('');
     setSectionCount('6');
     setAiGenerating(false);
@@ -173,6 +177,13 @@ Público-alvo: ${audienceLabel}.`;
     }
     if (competitors.trim()) {
       prompt += `\nConcorrentes de referência: ${competitors}.`;
+    }
+
+    if (referenceUrls.trim()) {
+      prompt += `\nReferências visuais (URLs): ${referenceUrls}.`;
+    }
+    if (visualStyle.trim()) {
+      prompt += `\nEstilo visual desejado: ${visualStyle}.`;
     }
 
     prompt += `\nTom de comunicação: ${toneLabel}.
@@ -243,9 +254,10 @@ Número de secções desejado: ${sectionCount}.`;
       case 4: return true; // value proposition is optional
       case 5: return pageGoals.length > 0;
       case 6: return true; // keywords/competitors optional
-      case 7: return !!tone;
-      case 8: return true;
+      case 7: return true; // references optional
+      case 8: return !!tone;
       case 9: return true;
+      case 10: return true;
       default: return false;
     }
   };
@@ -270,9 +282,10 @@ Número de secções desejado: ${sectionCount}.`;
     4: { title: 'Proposta de valor', desc: 'O que torna o seu negócio único?', icon: <Diamond className="h-4 w-4" /> },
     5: { title: 'Objetivo da página', desc: 'Qual é o objetivo principal desta página?', icon: <Target className="h-4 w-4" /> },
     6: { title: 'Palavras-chave', desc: 'Keywords e concorrência (opcional)', icon: <Search className="h-4 w-4" /> },
-    7: { title: 'Tom de comunicação', desc: 'Como quer comunicar?', icon: <MessageSquare className="h-4 w-4" /> },
-    8: { title: 'Estrutura da página', desc: 'Quantas secções deseja?', icon: <LayoutGrid className="h-4 w-4" /> },
-    9: { title: 'Resumo', desc: 'Reveja as suas escolhas antes de gerar', icon: <Sparkles className="h-4 w-4" /> },
+    7: { title: 'Referências visuais', desc: 'Sites ou estilos de inspiração (opcional)', icon: <Eye className="h-4 w-4" /> },
+    8: { title: 'Tom de comunicação', desc: 'Como quer comunicar?', icon: <MessageSquare className="h-4 w-4" /> },
+    9: { title: 'Estrutura da página', desc: 'Quantas secções deseja?', icon: <LayoutGrid className="h-4 w-4" /> },
+    10: { title: 'Resumo', desc: 'Reveja as suas escolhas antes de gerar', icon: <Sparkles className="h-4 w-4" /> },
   };
 
   const filteredTemplates = selectedCategory === 'todos'
