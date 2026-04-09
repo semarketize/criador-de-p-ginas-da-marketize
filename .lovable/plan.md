@@ -1,39 +1,98 @@
 
 
-# Drag-and-Drop de Elementos no Painel de Camadas
+## Problem
 
-## Problema Actual
+Template sections (footer, hero, CTA, etc.) have hardcoded Tailwind classes for colors (e.g. `bg-foreground text-background` on footer) that cannot be overridden by the user. The `SectionStyle.backgroundColor` from the style panel is applied on the wrapper div but gets overridden by the inner component's own classes.
 
-O painel de camadas (sidebar) permite arrastar secções para reordená-las, mas os **elementos dentro de cada secção** (títulos, botões, imagens) não podem ser reordenados por drag-and-drop — apenas têm controlo de z-index.
+The user wants **full customization freedom** on all sections, including:
+1. Background color, text color, link color on every template section
+2. The ability to rearrange built-in items (links, social links, feature items, etc.)
 
-## Solução
+## Plan
 
-Adicionar `SortableContext` e `useSortable` aos elementos filhos de cada secção no painel de camadas, permitindo arrastá-los para mudar a ordem.
+### 1. Add `bgColor`, `textColor`, and `linkColor` to all template content types
 
-## Alterações
+Add optional color properties to `FooterContent`, `NavbarContent`, `HeroContent`, `FeaturesContent`, `CtaContent`, `TestimonialsContent`, `FaqContent`, `PricingContent`, `ContactContent`, `StatsContent`, and `LogoBarContent` in `src/types/editor.ts`:
 
-### `src/components/editor/EditorSidebar.tsx`
+```ts
+bgColor?: string;
+textColor?: string;
+linkColor?: string;
+```
 
-1. **Tornar `ElementLayerItem` sortable** — Adicionar `useSortable` ao componente, com grip handle e transform/transition
-2. **Envolver a lista de elementos num `SortableContext`** dentro do `SortableItem` expandido
-3. **Adicionar `DndContext` aninhado** (separado do DndContext das secções) para gerir o drag dos elementos sem conflito
-4. **Handler `onDragEnd` para elementos** — Chamar `onReorderElements(sectionId, arrayMove(elements, oldIndex, newIndex))` que actualiza o array `elements` (blank) ou `extraElements` (template)
-5. **Nova prop `onReorderElements`** no componente
+(Some like Navbar already have `bgColor`/`linkColor` — skip those.)
 
-### `src/pages/Editor.tsx`
+### 2. Update each section component to use dynamic colors
 
-1. **Criar `handleReorderElements`** — Recebe `sectionId` e novo array de elementos, actualiza via `handleUpdateSection` mapeando para `content.elements` ou `content.extraElements` conforme o tipo de secção
+For each section in `src/components/editor/sections/`:
 
-## Detalhes Técnicos
+- Replace hardcoded background classes (`bg-foreground`, `bg-muted/30`, etc.) with inline `style={{ backgroundColor: content.bgColor || <default> }}`
+- Replace hardcoded text color classes with `style={{ color: content.textColor || <default> }}`
+- Apply `linkColor` to link elements
 
-- Usar `DndContext` separado (com id único via `useId()`) para evitar conflitos entre o drag de secções e o drag de elementos
-- Reutilizar os mesmos sensors (`PointerSensor` com distance 5)
-- O grip handle será o ícone do tipo de elemento (já existente), ou um `GripVertical` adicional
+**FooterSection.tsx** example: instead of `className="bg-foreground text-background"`, use `style={{ backgroundColor: content.bgColor || 'hsl(var(--foreground))', color: content.textColor || 'hsl(var(--background))' }}`.
 
-## Ficheiros
+Same pattern for all other template sections.
 
-| Ficheiro | Alteração |
-|----------|-----------|
-| `src/components/editor/EditorSidebar.tsx` | Elementos sortable com DndContext aninhado |
-| `src/pages/Editor.tsx` | Handler `handleReorderElements` + passar prop |
+### 3. Add color controls to each section's style panel
+
+Update the style panels to include `ColorControl` for `bgColor`, `textColor`, and `linkColor`:
+
+- **FooterStylePanel.tsx** — add bg, text, and link color controls
+- **HeroStylePanel.tsx** — add bg and text color controls
+- **FeaturesStylePanel.tsx** — already has some item colors; add section bg/text
+- **CtaStylePanel.tsx** — add bg and text color
+- **TestimonialsStylePanel.tsx** — add bg and text color
+- **FaqStylePanel.tsx** — add bg and text color
+- **PricingStylePanel.tsx** — add bg and text color
+- **ContactStylePanel.tsx** — add bg and text color
+- **StatsStylePanel.tsx** — add bg and text color
+
+### 4. Drag-and-drop reordering for built-in items
+
+Add drag-and-drop reordering in the properties panel for list-based content:
+
+- **FooterProperties.tsx**: links and socialLinks reorderable
+- **FeaturesProperties.tsx**: items reorderable
+- **FaqProperties.tsx**: items reorderable
+- **PricingProperties.tsx**: plans reorderable
+- **TestimonialsProperties.tsx**: items reorderable
+- **StatsProperties.tsx**: items reorderable
+- **NavbarProperties.tsx**: links reorderable
+
+This will use `@dnd-kit/sortable` (already in the project) for drag handles on each item row.
+
+### Technical Details
+
+- Sections that currently hardcode colors via Tailwind classes will switch to inline styles with sensible defaults matching the current look
+- The `SectionRenderer` already applies `section.style.backgroundColor` on the wrapper — the inner section color will now also be customizable via `content.bgColor`, giving two layers of control
+- All changes are backwards-compatible: existing pages without these new properties will render identically using defaults
+
+### Files to modify
+- `src/types/editor.ts` — add color fields to content interfaces
+- `src/components/editor/sections/FooterSection.tsx` — dynamic colors
+- `src/components/editor/sections/HeroSection.tsx` — dynamic colors
+- `src/components/editor/sections/FeaturesSection.tsx` — dynamic colors
+- `src/components/editor/sections/CtaSection.tsx` — dynamic colors
+- `src/components/editor/sections/TestimonialsSection.tsx` — dynamic colors
+- `src/components/editor/sections/FaqSection.tsx` — dynamic colors
+- `src/components/editor/sections/PricingSection.tsx` — dynamic colors
+- `src/components/editor/sections/ContactSection.tsx` — dynamic colors
+- `src/components/editor/sections/StatsSection.tsx` — dynamic colors
+- `src/components/editor/properties/FooterStylePanel.tsx` — color controls
+- `src/components/editor/properties/HeroStylePanel.tsx` — color controls
+- `src/components/editor/properties/FeaturesStylePanel.tsx` — color controls
+- `src/components/editor/properties/CtaStylePanel.tsx` — color controls
+- `src/components/editor/properties/TestimonialsStylePanel.tsx` — color controls
+- `src/components/editor/properties/FaqStylePanel.tsx` — color controls
+- `src/components/editor/properties/PricingStylePanel.tsx` — color controls
+- `src/components/editor/properties/ContactStylePanel.tsx` — color controls
+- `src/components/editor/properties/StatsStylePanel.tsx` — color controls
+- `src/components/editor/properties/FooterProperties.tsx` — drag reorder items
+- `src/components/editor/properties/FeaturesProperties.tsx` — drag reorder items
+- `src/components/editor/properties/FaqProperties.tsx` — drag reorder items
+- `src/components/editor/properties/TestimonialsProperties.tsx` — drag reorder items
+- `src/components/editor/properties/PricingProperties.tsx` — drag reorder items
+- `src/components/editor/properties/StatsProperties.tsx` — drag reorder items
+- `src/components/editor/properties/NavbarProperties.tsx` — drag reorder links
 
