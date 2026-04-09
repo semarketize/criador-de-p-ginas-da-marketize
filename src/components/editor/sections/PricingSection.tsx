@@ -10,7 +10,7 @@ interface Props {
   staggerDisabled?: boolean;
 }
 
-export function PricingSection({ content, onUpdate }: Props) {
+export function PricingSection({ content, onUpdate, staggerDisabled }: Props) {
   const set = <K extends keyof PricingContent>(key: K, value: PricingContent[K]) =>
     onUpdate?.({ ...content, [key]: value });
 

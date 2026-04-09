@@ -21,7 +21,7 @@ function Avatar({ item }: { item: { author: string; avatarUrl?: string } }) {
   );
 }
 
-export function TestimonialsSection({ content, onUpdate }: Props) {
+export function TestimonialsSection({ content, onUpdate, staggerDisabled }: Props) {
   const set = <K extends keyof TestimonialsContent>(key: K, value: TestimonialsContent[K]) =>
     onUpdate?.({ ...content, [key]: value });
 

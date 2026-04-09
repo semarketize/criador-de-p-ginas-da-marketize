@@ -9,7 +9,7 @@ interface Props {
   staggerDisabled?: boolean;
 }
 
-export function StatsSection({ content, onUpdate }: Props) {
+export function StatsSection({ content, onUpdate, staggerDisabled }: Props) {
   const set = <K extends keyof StatsContent>(key: K, value: StatsContent[K]) =>
     onUpdate?.({ ...content, [key]: value });
 
