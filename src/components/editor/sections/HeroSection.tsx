@@ -188,23 +188,26 @@ export function HeroSection({ content, onUpdate }: Props) {
         { value: '10+', label: 'Anos' },
       ];
       return (
-        <section className="relative py-24 px-6 lg:py-32">
+        <section className="relative py-20 px-6 lg:py-28">
           <div className="mx-auto max-w-4xl text-center">
-            <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight leading-tight" style={applyTextStyle({ fontFamily: 'var(--theme-font-display, inherit)' }, titleStyle)}>
+            {content.logoUrl && (
+              <img src={content.logoUrl} alt="" className="mx-auto mb-6" style={{ height: content.logoSize || 48, width: 'auto' }} />
+            )}
+            <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight leading-tight" style={applyTextStyle({ fontFamily: 'var(--theme-font-display, inherit)' }, titleStyle)}>
               {title}
             </h1>
-            <p className="mt-6 text-lg md:text-xl text-muted-foreground max-w-2xl mx-auto" style={applyTextStyle({ fontFamily: 'var(--theme-font-body, inherit)' }, subtitleStyle)}>
+            <p className="mt-5 text-base md:text-lg text-muted-foreground max-w-2xl mx-auto" style={applyTextStyle({ fontFamily: 'var(--theme-font-body, inherit)' }, subtitleStyle)}>
               {subtitle}
             </p>
-            <div className="mt-10">
-              <a href={content.ctaLink} className="inline-flex items-center justify-center h-12 px-8 text-base font-medium rounded-lg transition-colors hover:opacity-90" style={ctaBtnStyle}>
+            <div className="mt-8">
+              <a href={content.ctaLink} className="inline-flex items-center justify-center h-11 px-7 text-sm font-medium rounded-lg transition-colors hover:opacity-90" style={ctaBtnStyle}>
                 {ctaText}
               </a>
             </div>
-            <div className="mt-16 grid grid-cols-3 gap-8 border-t border-border pt-10">
+            <div className="mt-14 grid grid-cols-3 gap-6 border-t border-border pt-8">
               {stats.map((stat, i) => (
                 <div key={i} className="text-center">
-                  <div className="text-3xl md:text-4xl font-bold" style={{ color: 'hsl(var(--theme-primary))', fontFamily: 'var(--theme-font-display, inherit)' }}>
+                  <div className="text-2xl md:text-3xl font-bold" style={{ color: 'hsl(var(--theme-primary))', fontFamily: 'var(--theme-font-display, inherit)' }}>
                     {onUpdate ? (
                       <InlineEditable value={stat.value} onChange={(v) => {
                         const newStats = [...stats];
@@ -213,7 +216,7 @@ export function HeroSection({ content, onUpdate }: Props) {
                       }} as="span" />
                     ) : stat.value}
                   </div>
-                  <div className="mt-1 text-sm text-muted-foreground" style={{ fontFamily: 'var(--theme-font-body, inherit)' }}>
+                  <div className="mt-1 text-xs text-muted-foreground" style={{ fontFamily: 'var(--theme-font-body, inherit)' }}>
                     {onUpdate ? (
                       <InlineEditable value={stat.label} onChange={(v) => {
                         const newStats = [...stats];
@@ -233,17 +236,20 @@ export function HeroSection({ content, onUpdate }: Props) {
     case 'split':
     default:
       return (
-        <section className="relative py-20 px-6 lg:py-28">
-          <div className={`mx-auto max-w-6xl ${hasImage ? 'grid grid-cols-1 md:grid-cols-2 gap-12 items-center' : ''}`}>
+        <section className="relative py-16 px-6 lg:py-24">
+          <div className={`mx-auto max-w-6xl ${hasImage ? 'grid grid-cols-1 md:grid-cols-2 gap-10 items-center' : ''}`}>
             <div className={hasImage ? 'text-left' : 'text-center max-w-4xl mx-auto'}>
-              <h1 className="text-4xl md:text-5xl lg:text-6xl font-bold tracking-tight leading-tight" style={applyTextStyle({ fontFamily: 'var(--theme-font-display, inherit)' }, titleStyle)}>
+              {content.logoUrl && (
+                <img src={content.logoUrl} alt="" className={`mb-5 ${hasImage ? '' : 'mx-auto'}`} style={{ height: content.logoSize || 40, width: 'auto' }} />
+              )}
+              <h1 className="text-3xl md:text-4xl lg:text-5xl font-bold tracking-tight leading-tight" style={applyTextStyle({ fontFamily: 'var(--theme-font-display, inherit)' }, titleStyle)}>
                 {title}
               </h1>
-              <p className={`mt-6 text-lg md:text-xl text-muted-foreground ${hasImage ? '' : 'max-w-2xl mx-auto'}`} style={applyTextStyle({ fontFamily: 'var(--theme-font-body, inherit)' }, subtitleStyle)}>
+              <p className={`mt-5 text-base md:text-lg text-muted-foreground ${hasImage ? '' : 'max-w-2xl mx-auto'}`} style={applyTextStyle({ fontFamily: 'var(--theme-font-body, inherit)' }, subtitleStyle)}>
                 {subtitle}
               </p>
-              <div className="mt-10">
-                <a href={content.ctaLink} className="inline-flex items-center justify-center h-12 px-8 text-base font-medium transition-colors hover:opacity-90" style={{ ...ctaBtnStyle, fontFamily: 'var(--theme-font-body, inherit)' }}>
+              <div className="mt-8">
+                <a href={content.ctaLink} className="inline-flex items-center justify-center h-11 px-7 text-sm font-medium transition-colors hover:opacity-90" style={{ ...ctaBtnStyle, fontFamily: 'var(--theme-font-body, inherit)' }}>
                   {ctaText}
                 </a>
               </div>
