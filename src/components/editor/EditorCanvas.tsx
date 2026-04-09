@@ -48,19 +48,25 @@ export function EditorCanvas({
     useSensor(KeyboardSensor)
   );
 
-  // Find which blank section contains a given element ID
+  // Find which section (blank or template with extraElements) contains a given element ID
   const findSectionForElement = useCallback((elementId: string): Section | undefined => {
-    return sections.find(
-      (s) => s.type === 'blank' && (s.content as BlankContent).elements.some((el) => el.id === elementId)
-    );
+    return sections.find((s) => {
+      if (s.type === 'blank') {
+        return (s.content as BlankContent).elements.some((el) => el.id === elementId);
+      }
+      const extras = (s.content as any).extraElements as any[] | undefined;
+      return extras?.some((el: any) => el.id === elementId);
+    });
   }, [sections]);
 
   // Find the active dragged element for overlay
   const activeDragElement = activeDragId
     ? sections
-        .filter((s) => s.type === 'blank')
-        .flatMap((s) => (s.content as BlankContent).elements)
-        .find((el) => el.id === activeDragId)
+        .flatMap((s) => {
+          if (s.type === 'blank') return (s.content as BlankContent).elements;
+          return ((s.content as any).extraElements || []) as any[];
+        })
+        .find((el: any) => el.id === activeDragId)
     : null;
 
   const handleDragStart = useCallback((event: any) => {
