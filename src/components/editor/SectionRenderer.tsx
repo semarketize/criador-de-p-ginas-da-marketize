@@ -41,8 +41,34 @@ const ANIMATION_VARIANTS: Record<string, any> = {
   zoom: { hidden: { opacity: 0, scale: 0.9 }, visible: { opacity: 1, scale: 1 } },
   shake: { hidden: { opacity: 0, x: -10 }, visible: { opacity: 1, x: 0, transition: { type: 'spring', stiffness: 500 } } },
 };
+function SortableExtraElement({ element, isEditing, isSelected, onSelect }: {
+  element: PageElement;
+  isEditing: boolean;
+  isSelected: boolean;
+  onSelect?: () => void;
+}) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: element.id });
+  const style: React.CSSProperties = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+    position: 'relative',
+  };
 
-export function SectionRenderer({ section, onUpdateContent, selectedElementId, onSelectElement }: Props) {
+  return (
+    <div ref={setNodeRef} style={style} {...attributes} className="group/extra">
+      <div
+        className="absolute -left-6 top-1/2 -translate-y-1/2 opacity-0 group-hover/extra:opacity-100 transition-opacity cursor-grab active:cursor-grabbing z-10"
+        {...listeners}
+      >
+        <GripVertical className="h-4 w-4 text-muted-foreground" />
+      </div>
+      <RenderElement element={element} isEditing={isEditing} isSelected={isSelected} onSelect={onSelect} />
+    </div>
+  );
+}
+
+
   const [isInView, setIsInView] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
