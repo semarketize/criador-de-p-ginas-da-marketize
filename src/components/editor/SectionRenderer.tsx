@@ -66,9 +66,8 @@ function SortableExtraElement({ element, isEditing, isSelected, onSelect }: {
       <RenderElement element={element} isEditing={isEditing} isSelected={isSelected} onSelect={onSelect} />
     </div>
   );
-}
 
-
+export function SectionRenderer({ section, onUpdateContent, selectedElementId, onSelectElement }: Props) {
   const [isInView, setIsInView] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
 
