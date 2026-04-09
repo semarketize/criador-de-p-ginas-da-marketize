@@ -39,6 +39,10 @@ export function FeaturesSection({ content, onUpdate, staggerDisabled, staggerDur
     set('items', items);
   };
 
+  const sectionBg = content.bgColor || 'hsl(var(--muted) / 0.3)';
+  const sectionColor = content.textColor || undefined;
+  const sectionStyle: React.CSSProperties = { backgroundColor: sectionBg, color: sectionColor };
+
   const iconStyle = {
     background: content.iconBgColor || 'hsl(var(--theme-primary) / 0.1)',
     color: content.iconColor || 'hsl(var(--theme-primary))',
@@ -55,15 +59,15 @@ export function FeaturesSection({ content, onUpdate, staggerDisabled, staggerDur
   };
 
   const editableTitle = onUpdate ? (
-    <InlineEditable value={content.title} onChange={(v) => set('title', v)} as="h2" className="text-2xl md:text-3xl font-bold text-foreground" style={applyTextStyle({ fontFamily: 'var(--theme-font-display, inherit)' }, content.titleStyle)} />
+    <InlineEditable value={content.title} onChange={(v) => set('title', v)} as="h2" className="text-2xl md:text-3xl font-bold" style={applyTextStyle({ fontFamily: 'var(--theme-font-display, inherit)' }, content.titleStyle)} />
   ) : (
-    <h2 className="text-2xl md:text-3xl font-bold text-foreground" style={applyTextStyle({ fontFamily: 'var(--theme-font-display, inherit)' }, content.titleStyle)}>{content.title}</h2>
+    <h2 className="text-2xl md:text-3xl font-bold" style={applyTextStyle({ fontFamily: 'var(--theme-font-display, inherit)' }, content.titleStyle)}>{content.title}</h2>
   );
 
   const editableSubtitle = onUpdate ? (
-    <InlineEditable value={content.subtitle} onChange={(v) => set('subtitle', v)} as="p" className="mt-3 text-sm md:text-base text-muted-foreground max-w-2xl mx-auto" style={applyTextStyle({ fontFamily: 'var(--theme-font-body, inherit)' }, content.subtitleStyle)} multiline />
+    <InlineEditable value={content.subtitle} onChange={(v) => set('subtitle', v)} as="p" className="mt-3 text-sm md:text-base opacity-70 max-w-2xl mx-auto" style={applyTextStyle({ fontFamily: 'var(--theme-font-body, inherit)' }, content.subtitleStyle)} multiline />
   ) : (
-    <p className="mt-3 text-sm md:text-base text-muted-foreground max-w-2xl mx-auto" style={applyTextStyle({ fontFamily: 'var(--theme-font-body, inherit)' }, content.subtitleStyle)}>{content.subtitle}</p>
+    <p className="mt-3 text-sm md:text-base opacity-70 max-w-2xl mx-auto" style={applyTextStyle({ fontFamily: 'var(--theme-font-body, inherit)' }, content.subtitleStyle)}>{content.subtitle}</p>
   );
 
   const header = (
@@ -86,7 +90,7 @@ export function FeaturesSection({ content, onUpdate, staggerDisabled, staggerDur
   switch (content.variant) {
     case 'icon-left':
       return (
-        <section className="py-20 px-6 bg-muted/30">
+        <section className="py-20 px-6" style={sectionStyle}>
           <div className="mx-auto max-w-5xl">
             {header}
             <div className="space-y-6">
@@ -96,8 +100,8 @@ export function FeaturesSection({ content, onUpdate, staggerDisabled, staggerDur
                     <FeatureIcon name={item.icon} color={content.iconColor} />
                   </div>
                   <div>
-                    <h3 className="text-lg font-semibold text-foreground" style={itemTitleStyle}>{renderItemTitle(item, i)}</h3>
-                    <p className="mt-1 text-sm text-muted-foreground" style={itemDescStyle}>{renderItemDesc(item, i)}</p>
+                    <h3 className="text-lg font-semibold" style={itemTitleStyle}>{renderItemTitle(item, i)}</h3>
+                    <p className="mt-1 text-sm opacity-70" style={itemDescStyle}>{renderItemDesc(item, i)}</p>
                   </div>
                 </StaggerItem>
               ))}
@@ -108,7 +112,7 @@ export function FeaturesSection({ content, onUpdate, staggerDisabled, staggerDur
 
     case 'bordered':
       return (
-        <section className="py-20 px-6 bg-muted/30">
+        <section className="py-20 px-6" style={sectionStyle}>
           <div className="mx-auto max-w-5xl">
             {header}
             <div className={`grid grid-cols-1 ${gridClass} gap-6`}>
@@ -117,8 +121,8 @@ export function FeaturesSection({ content, onUpdate, staggerDisabled, staggerDur
                   <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl mb-4" style={iconStyle}>
                     <FeatureIcon name={item.icon} color={content.iconColor} />
                   </div>
-                  <h3 className="text-lg font-semibold text-foreground" style={itemTitleStyle}>{renderItemTitle(item, i)}</h3>
-                  <p className="mt-2 text-sm text-muted-foreground" style={itemDescStyle}>{renderItemDesc(item, i)}</p>
+                  <h3 className="text-lg font-semibold" style={itemTitleStyle}>{renderItemTitle(item, i)}</h3>
+                  <p className="mt-2 text-sm opacity-70" style={itemDescStyle}>{renderItemDesc(item, i)}</p>
                 </StaggerItem>
               ))}
             </div>
@@ -128,7 +132,7 @@ export function FeaturesSection({ content, onUpdate, staggerDisabled, staggerDur
 
     case 'alternating':
       return (
-        <section className="py-20 px-6 bg-muted/30">
+        <section className="py-20 px-6" style={sectionStyle}>
           <div className="mx-auto max-w-4xl">
             {header}
             <div className="space-y-12">
@@ -138,8 +142,8 @@ export function FeaturesSection({ content, onUpdate, staggerDisabled, staggerDur
                     <FeatureIcon name={item.icon} color={content.iconColor} />
                   </div>
                   <div className={i % 2 !== 0 ? 'text-right' : ''}>
-                    <h3 className="text-xl font-semibold text-foreground" style={itemTitleStyle}>{renderItemTitle(item, i)}</h3>
-                    <p className="mt-2 text-muted-foreground" style={itemDescStyle}>{renderItemDesc(item, i)}</p>
+                    <h3 className="text-xl font-semibold" style={itemTitleStyle}>{renderItemTitle(item, i)}</h3>
+                    <p className="mt-2 opacity-70" style={itemDescStyle}>{renderItemDesc(item, i)}</p>
                   </div>
                 </StaggerItem>
               ))}
@@ -150,7 +154,7 @@ export function FeaturesSection({ content, onUpdate, staggerDisabled, staggerDur
 
     case 'list':
       return (
-        <section className="py-20 px-6 bg-muted/30">
+        <section className="py-20 px-6" style={sectionStyle}>
           <div className="mx-auto max-w-3xl">
             {header}
             <div className="space-y-4">
@@ -160,8 +164,8 @@ export function FeaturesSection({ content, onUpdate, staggerDisabled, staggerDur
                     <FeatureIcon name={item.icon} color={content.iconColor} />
                   </div>
                   <div>
-                    <h3 className="font-semibold text-foreground" style={itemTitleStyle}>{renderItemTitle(item, i)}</h3>
-                    <p className="text-sm text-muted-foreground" style={itemDescStyle}>{renderItemDesc(item, i)}</p>
+                    <h3 className="font-semibold" style={itemTitleStyle}>{renderItemTitle(item, i)}</h3>
+                    <p className="text-sm opacity-70" style={itemDescStyle}>{renderItemDesc(item, i)}</p>
                   </div>
                 </StaggerItem>
               ))}
@@ -172,7 +176,7 @@ export function FeaturesSection({ content, onUpdate, staggerDisabled, staggerDur
 
     case 'cards':
       return (
-        <section className="py-20 px-6 bg-muted/30">
+        <section className="py-20 px-6" style={sectionStyle}>
           <div className="mx-auto max-w-5xl">
             {header}
             <div className={`grid grid-cols-1 ${gridClass} gap-6`}>
@@ -181,8 +185,8 @@ export function FeaturesSection({ content, onUpdate, staggerDisabled, staggerDur
                   <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl mb-5" style={iconStyle}>
                     <FeatureIcon name={item.icon} color={content.iconColor} />
                   </div>
-                  <h3 className="text-lg font-semibold text-foreground" style={itemTitleStyle}>{renderItemTitle(item, i)}</h3>
-                  <p className="mt-2 text-sm text-muted-foreground" style={itemDescStyle}>{renderItemDesc(item, i)}</p>
+                  <h3 className="text-lg font-semibold" style={itemTitleStyle}>{renderItemTitle(item, i)}</h3>
+                  <p className="mt-2 text-sm opacity-70" style={itemDescStyle}>{renderItemDesc(item, i)}</p>
                 </StaggerItem>
               ))}
             </div>
@@ -193,7 +197,7 @@ export function FeaturesSection({ content, onUpdate, staggerDisabled, staggerDur
     case 'grid':
     default:
       return (
-        <section className="py-20 px-6 bg-muted/30">
+        <section className="py-20 px-6" style={sectionStyle}>
           <div className="mx-auto max-w-5xl">
             {header}
             <div className={`grid grid-cols-1 ${gridClass} gap-8`}>
@@ -202,8 +206,8 @@ export function FeaturesSection({ content, onUpdate, staggerDisabled, staggerDur
                   <div className="inline-flex items-center justify-center w-12 h-12 rounded-xl mb-4" style={iconStyle}>
                     <FeatureIcon name={item.icon} color={content.iconColor} />
                   </div>
-                  <h3 className="text-lg font-semibold text-foreground" style={itemTitleStyle}>{renderItemTitle(item, i)}</h3>
-                  <p className="mt-2 text-sm text-muted-foreground" style={itemDescStyle}>{renderItemDesc(item, i)}</p>
+                  <h3 className="text-lg font-semibold" style={itemTitleStyle}>{renderItemTitle(item, i)}</h3>
+                  <p className="mt-2 text-sm opacity-70" style={itemDescStyle}>{renderItemDesc(item, i)}</p>
                 </StaggerItem>
               ))}
             </div>

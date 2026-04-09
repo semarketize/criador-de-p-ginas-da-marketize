@@ -21,6 +21,11 @@ export function StatsSection({ content, onUpdate, staggerDisabled, staggerDurati
     set('items', items);
   };
 
+  const sectionStyle: CSSProperties = {
+    ...(content.bgColor ? { backgroundColor: content.bgColor } : {}),
+    ...(content.textColor ? { color: content.textColor } : {}),
+  };
+
   const titleDynamic: CSSProperties = {
     fontFamily: 'var(--theme-font-display, inherit)',
     color: content.titleStyle?.color || undefined,
@@ -43,9 +48,9 @@ export function StatsSection({ content, onUpdate, staggerDisabled, staggerDurati
   ) : null;
 
   const editableSubtitle = onUpdate && content.subtitle ? (
-    <InlineEditable value={content.subtitle} onChange={(v) => set('subtitle', v)} as="p" className="mt-3 text-muted-foreground" style={subtitleDynamic} multiline />
+    <InlineEditable value={content.subtitle} onChange={(v) => set('subtitle', v)} as="p" className="mt-3 opacity-70" style={subtitleDynamic} multiline />
   ) : content.subtitle ? (
-    <p className="mt-3 text-muted-foreground" style={subtitleDynamic}>{content.subtitle}</p>
+    <p className="mt-3 opacity-70" style={subtitleDynamic}>{content.subtitle}</p>
   ) : null;
 
   const renderValue = (item: typeof content.items[0], i: number) =>
@@ -59,7 +64,7 @@ export function StatsSection({ content, onUpdate, staggerDisabled, staggerDurati
       <div className="text-3xl md:text-4xl font-bold" style={{ fontFamily: 'var(--theme-font-display, inherit)' }}>
         {item.prefix}{renderValue(item, i)}{item.suffix}
       </div>
-      <div className="mt-2 text-sm text-muted-foreground" style={{ fontFamily: 'var(--theme-font-body, inherit)' }}>
+      <div className="mt-2 text-sm opacity-60" style={{ fontFamily: 'var(--theme-font-body, inherit)' }}>
         {renderLabel(item, i)}
       </div>
     </StaggerItem>
@@ -68,7 +73,7 @@ export function StatsSection({ content, onUpdate, staggerDisabled, staggerDurati
   switch (content.variant) {
     case 'cards':
       return (
-        <section className="py-20 px-6">
+        <section className="py-20 px-6" style={sectionStyle}>
           <div className="mx-auto max-w-6xl">
             {(editableTitle || editableSubtitle) && (
               <div className="text-center mb-12">{editableTitle}{editableSubtitle}</div>
@@ -79,7 +84,7 @@ export function StatsSection({ content, onUpdate, staggerDisabled, staggerDurati
                   <div className="text-3xl md:text-4xl font-bold" style={{ color: 'hsl(var(--theme-primary))', fontFamily: 'var(--theme-font-display, inherit)' }}>
                     {item.prefix}{renderValue(item, i)}{item.suffix}
                   </div>
-                  <div className="mt-2 text-sm text-muted-foreground">{renderLabel(item, i)}</div>
+                  <div className="mt-2 text-sm opacity-60">{renderLabel(item, i)}</div>
                 </StaggerItem>
               ))}
             </div>
@@ -89,7 +94,7 @@ export function StatsSection({ content, onUpdate, staggerDisabled, staggerDurati
 
     case 'centered':
       return (
-        <section className="py-20 px-6">
+        <section className="py-20 px-6" style={sectionStyle}>
           <div className="mx-auto max-w-4xl text-center">
             {editableTitle}
             {editableSubtitle && <div className="text-lg">{editableSubtitle}</div>}
@@ -103,17 +108,17 @@ export function StatsSection({ content, onUpdate, staggerDisabled, staggerDurati
     case 'gradient':
       return (
         <section className="relative py-20 px-6 overflow-hidden">
-          <div className="absolute inset-0" style={{ background: 'linear-gradient(135deg, hsl(var(--theme-primary)), hsl(var(--theme-primary) / 0.7))' }} />
+          <div className="absolute inset-0" style={{ background: content.bgColor || 'linear-gradient(135deg, hsl(var(--theme-primary)), hsl(var(--theme-primary) / 0.7))' }} />
           <div className="relative mx-auto max-w-6xl text-center">
-            {editableTitle && <h2 className="text-3xl font-bold" style={{ ...titleDynamic, color: content.titleStyle?.color || 'hsl(var(--theme-primary-fg))' }}>{onUpdate ? <InlineEditable value={content.title} onChange={(v) => set('title', v)} as="span" /> : content.title}</h2>}
-            {content.subtitle && <p className="mt-3 text-lg" style={{ ...subtitleDynamic, color: content.subtitleStyle?.color || 'hsl(var(--theme-primary-fg) / 0.8)' }}>{onUpdate ? <InlineEditable value={content.subtitle} onChange={(v) => set('subtitle', v)} as="span" multiline /> : content.subtitle}</p>}
+            {editableTitle && <h2 className="text-3xl font-bold" style={{ ...titleDynamic, color: content.titleStyle?.color || content.textColor || 'hsl(var(--theme-primary-fg))' }}>{onUpdate ? <InlineEditable value={content.title} onChange={(v) => set('title', v)} as="span" /> : content.title}</h2>}
+            {content.subtitle && <p className="mt-3 text-lg" style={{ ...subtitleDynamic, color: content.subtitleStyle?.color || content.textColor || 'hsl(var(--theme-primary-fg) / 0.8)' }}>{onUpdate ? <InlineEditable value={content.subtitle} onChange={(v) => set('subtitle', v)} as="span" multiline /> : content.subtitle}</p>}
             <div className={`mt-12 grid gap-8 grid-cols-2 md:grid-cols-${Math.min(content.items.length, 4)}`}>
               {content.items.map((item, i) => (
                 <StaggerItem key={i} index={i} disabled={staggerDisabled} duration={staggerDuration} staggerDelay={staggerDelay} className="text-center">
-                  <div className="text-3xl md:text-5xl font-bold" style={{ color: 'hsl(var(--theme-primary-fg))' }}>
+                  <div className="text-3xl md:text-5xl font-bold" style={{ color: content.textColor || 'hsl(var(--theme-primary-fg))' }}>
                     {item.prefix}{renderValue(item, i)}{item.suffix}
                   </div>
-                  <div className="mt-2 text-sm" style={{ color: 'hsl(var(--theme-primary-fg) / 0.7)' }}>{renderLabel(item, i)}</div>
+                  <div className="mt-2 text-sm" style={{ color: content.textColor ? undefined : 'hsl(var(--theme-primary-fg) / 0.7)' }}>{renderLabel(item, i)}</div>
                 </StaggerItem>
               ))}
             </div>
@@ -124,7 +129,7 @@ export function StatsSection({ content, onUpdate, staggerDisabled, staggerDurati
     case 'inline':
     default:
       return (
-        <section className="py-16 px-6 bg-muted/30">
+        <section className="py-16 px-6" style={{ backgroundColor: content.bgColor || 'hsl(var(--muted) / 0.3)', ...(content.textColor ? { color: content.textColor } : {}) }}>
           <div className="mx-auto max-w-6xl">
             {(editableTitle || editableSubtitle) && (
               <div className="text-center mb-12">{editableTitle}{editableSubtitle}</div>

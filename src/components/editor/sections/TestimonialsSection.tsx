@@ -33,6 +33,10 @@ export function TestimonialsSection({ content, onUpdate, staggerDisabled, stagge
     set('items', items);
   };
 
+  const sectionBg = content.bgColor || 'hsl(var(--muted) / 0.3)';
+  const sectionColor = content.textColor || undefined;
+  const sectionStyle: CSSProperties = { backgroundColor: sectionBg, color: sectionColor };
+
   const titleDynamic: CSSProperties = {
     fontFamily: 'var(--theme-font-display, inherit)',
     color: content.titleStyle?.color || undefined,
@@ -42,9 +46,9 @@ export function TestimonialsSection({ content, onUpdate, staggerDisabled, stagge
   };
 
   const editableTitle = onUpdate ? (
-    <InlineEditable value={content.title} onChange={(v) => set('title', v)} as="h2" className="text-2xl md:text-3xl font-bold text-foreground" style={titleDynamic} />
+    <InlineEditable value={content.title} onChange={(v) => set('title', v)} as="h2" className="text-2xl md:text-3xl font-bold" style={titleDynamic} />
   ) : (
-    <h2 className="text-2xl md:text-3xl font-bold text-foreground" style={titleDynamic}>{content.title}</h2>
+    <h2 className="text-2xl md:text-3xl font-bold" style={titleDynamic}>{content.title}</h2>
   );
 
   const header = <div className="text-center mb-14">{editableTitle}</div>;
@@ -61,18 +65,18 @@ export function TestimonialsSection({ content, onUpdate, staggerDisabled, stagge
   switch (content.variant) {
     case 'simple':
       return (
-        <section className="py-20 px-6 bg-muted/30">
+        <section className="py-20 px-6" style={sectionStyle}>
           <div className="mx-auto max-w-3xl">
             {header}
             <div className="space-y-8">
               {content.items.map((item, i) => (
                 <StaggerItem key={i} index={i} disabled={staggerDisabled} duration={staggerDuration} staggerDelay={staggerDelay} className="text-center">
-                  <p className="text-lg italic text-foreground" style={{ fontFamily: 'var(--theme-font-body, inherit)' }}>"{renderQuote(item, i)}"</p>
+                  <p className="text-lg italic" style={{ fontFamily: 'var(--theme-font-body, inherit)' }}>"{renderQuote(item, i)}"</p>
                   <div className="mt-4 flex items-center justify-center gap-3">
                     <Avatar item={item} />
                     <div className="text-left">
-                      <p className="text-sm font-medium text-foreground">{renderAuthor(item, i)}</p>
-                      <p className="text-xs text-muted-foreground">{renderRole(item, i)}</p>
+                      <p className="text-sm font-medium">{renderAuthor(item, i)}</p>
+                      <p className="text-xs opacity-60">{renderRole(item, i)}</p>
                     </div>
                   </div>
                 </StaggerItem>
@@ -84,20 +88,20 @@ export function TestimonialsSection({ content, onUpdate, staggerDisabled, stagge
 
     case 'large-quote':
       return (
-        <section className="py-20 px-6 bg-muted/30">
+        <section className="py-20 px-6" style={sectionStyle}>
           <div className="mx-auto max-w-5xl">
             {header}
             {content.items.length > 0 && (
               <div className="mb-10 text-center">
                 <Quote className="h-10 w-10 mx-auto mb-4" style={{ color: 'hsl(var(--theme-primary) / 0.3)' }} />
-                <p className="text-2xl md:text-3xl italic text-foreground max-w-3xl mx-auto" style={{ fontFamily: 'var(--theme-font-body, inherit)' }}>
+                <p className="text-2xl md:text-3xl italic max-w-3xl mx-auto" style={{ fontFamily: 'var(--theme-font-body, inherit)' }}>
                   "{renderQuote(content.items[0], 0)}"
                 </p>
                 <div className="mt-6 flex items-center justify-center gap-3">
                   <Avatar item={content.items[0]} />
                   <div className="text-left">
-                    <p className="font-medium text-foreground">{renderAuthor(content.items[0], 0)}</p>
-                    <p className="text-sm text-muted-foreground">{renderRole(content.items[0], 0)}</p>
+                    <p className="font-medium">{renderAuthor(content.items[0], 0)}</p>
+                    <p className="text-sm opacity-60">{renderRole(content.items[0], 0)}</p>
                   </div>
                 </div>
               </div>
@@ -106,12 +110,12 @@ export function TestimonialsSection({ content, onUpdate, staggerDisabled, stagge
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
                 {content.items.slice(1).map((item, i) => (
                   <StaggerItem key={i} index={i} disabled={staggerDisabled} duration={staggerDuration} staggerDelay={staggerDelay} className="bg-card rounded-xl p-5 border border-border/50 card-hover">
-                    <p className="text-sm italic text-foreground" style={{ fontFamily: 'var(--theme-font-body, inherit)' }}>"{renderQuote(item, i + 1)}"</p>
+                    <p className="text-sm italic" style={{ fontFamily: 'var(--theme-font-body, inherit)' }}>"{renderQuote(item, i + 1)}"</p>
                     <div className="mt-3 flex items-center gap-3">
                       <Avatar item={item} />
                       <div>
-                        <p className="text-sm font-medium text-foreground">{renderAuthor(item, i + 1)}</p>
-                        <p className="text-xs text-muted-foreground">{renderRole(item, i + 1)}</p>
+                        <p className="text-sm font-medium">{renderAuthor(item, i + 1)}</p>
+                        <p className="text-xs opacity-60">{renderRole(item, i + 1)}</p>
                       </div>
                     </div>
                   </StaggerItem>
@@ -124,14 +128,14 @@ export function TestimonialsSection({ content, onUpdate, staggerDisabled, stagge
 
     case 'minimal':
       return (
-        <section className="py-20 px-6">
+        <section className="py-20 px-6" style={{ ...(content.bgColor ? { backgroundColor: content.bgColor } : {}), color: sectionColor }}>
           <div className="mx-auto max-w-4xl">
             {header}
             <div className="space-y-6">
               {content.items.map((item, i) => (
                 <StaggerItem key={i} index={i} className="border-l-2 pl-6" style={{ borderColor: 'hsl(var(--theme-primary) / 0.3)' }} disabled={staggerDisabled} duration={staggerDuration} staggerDelay={staggerDelay}>
-                  <p className="text-foreground italic" style={{ fontFamily: 'var(--theme-font-body, inherit)' }}>"{renderQuote(item, i)}"</p>
-                  <p className="mt-2 text-sm text-muted-foreground">— {renderAuthor(item, i)}, {renderRole(item, i)}</p>
+                  <p className="italic" style={{ fontFamily: 'var(--theme-font-body, inherit)' }}>"{renderQuote(item, i)}"</p>
+                  <p className="mt-2 text-sm opacity-60">— {renderAuthor(item, i)}, {renderRole(item, i)}</p>
                 </StaggerItem>
               ))}
             </div>
@@ -143,19 +147,19 @@ export function TestimonialsSection({ content, onUpdate, staggerDisabled, stagge
       const cols = content.columns || 3;
       const gridCls = cols === 1 ? 'grid-cols-1' : cols === 2 ? 'md:grid-cols-2' : cols === 4 ? 'md:grid-cols-4' : 'md:grid-cols-3';
       return (
-        <section className="py-20 px-6 bg-muted/30">
+        <section className="py-20 px-6" style={sectionStyle}>
           <div className="mx-auto max-w-5xl">
             {header}
             <div className={`grid grid-cols-1 ${gridCls} gap-5`}>
               {content.items.map((item, i) => (
                 <StaggerItem key={i} index={i} disabled={staggerDisabled} duration={staggerDuration} staggerDelay={staggerDelay} className="bg-card rounded-xl p-5 shadow-sm border border-border/50 card-hover">
                   <Quote className="h-4 w-4 mb-2" style={{ color: 'hsl(var(--theme-primary) / 0.4)' }} />
-                  <p className="text-sm text-foreground italic" style={{ fontFamily: 'var(--theme-font-body, inherit)' }}>"{renderQuote(item, i)}"</p>
+                  <p className="text-sm italic" style={{ fontFamily: 'var(--theme-font-body, inherit)' }}>"{renderQuote(item, i)}"</p>
                   <div className="mt-3 flex items-center gap-2">
                     <Avatar item={item} />
                     <div>
-                      <p className="text-xs font-medium text-foreground">{renderAuthor(item, i)}</p>
-                      <p className="text-xs text-muted-foreground">{renderRole(item, i)}</p>
+                      <p className="text-xs font-medium">{renderAuthor(item, i)}</p>
+                      <p className="text-xs opacity-60">{renderRole(item, i)}</p>
                     </div>
                   </div>
                 </StaggerItem>
@@ -167,7 +171,7 @@ export function TestimonialsSection({ content, onUpdate, staggerDisabled, stagge
     }
     case 'carousel':
       return (
-        <section className="py-20 px-6 bg-muted/30">
+        <section className="py-20 px-6" style={sectionStyle}>
           <div className="mx-auto max-w-4xl">
             {header}
             <div className="relative overflow-hidden">
@@ -175,12 +179,12 @@ export function TestimonialsSection({ content, onUpdate, staggerDisabled, stagge
                 {content.items.map((item, i) => (
                   <div key={i} className="min-w-[300px] md:min-w-[400px] snap-center bg-card rounded-xl p-6 shadow-sm border border-border/50 flex-shrink-0">
                     <Quote className="h-5 w-5 mb-3" style={{ color: 'hsl(var(--theme-primary) / 0.4)' }} />
-                    <p className="text-foreground italic" style={{ fontFamily: 'var(--theme-font-body, inherit)' }}>"{renderQuote(item, i)}"</p>
+                    <p className="italic" style={{ fontFamily: 'var(--theme-font-body, inherit)' }}>"{renderQuote(item, i)}"</p>
                     <div className="mt-4 flex items-center gap-3">
                       <Avatar item={item} />
                       <div>
-                        <p className="text-sm font-medium text-foreground">{renderAuthor(item, i)}</p>
-                        <p className="text-xs text-muted-foreground">{renderRole(item, i)}</p>
+                        <p className="text-sm font-medium">{renderAuthor(item, i)}</p>
+                        <p className="text-xs opacity-60">{renderRole(item, i)}</p>
                       </div>
                     </div>
                   </div>
@@ -196,19 +200,19 @@ export function TestimonialsSection({ content, onUpdate, staggerDisabled, stagge
       const cardCols = content.columns || 2;
       const cardGridCls = cardCols === 1 ? 'grid-cols-1' : cardCols === 3 ? 'md:grid-cols-3' : cardCols === 4 ? 'md:grid-cols-4' : 'md:grid-cols-2';
       return (
-        <section className="py-20 px-6 bg-muted/30">
+        <section className="py-20 px-6" style={sectionStyle}>
           <div className="mx-auto max-w-5xl">
             {header}
             <div className={`grid grid-cols-1 ${cardGridCls} gap-6`}>
               {content.items.map((item, i) => (
                 <StaggerItem key={i} index={i} disabled={staggerDisabled} duration={staggerDuration} staggerDelay={staggerDelay} className="bg-card rounded-xl p-6 shadow-sm border border-border/50 card-hover">
                   <Quote className="h-5 w-5 mb-3" style={{ color: 'hsl(var(--theme-primary) / 0.4)' }} />
-                  <p className="text-foreground italic" style={{ fontFamily: 'var(--theme-font-body, inherit)' }}>"{renderQuote(item, i)}"</p>
+                  <p className="italic" style={{ fontFamily: 'var(--theme-font-body, inherit)' }}>"{renderQuote(item, i)}"</p>
                   <div className="mt-4 flex items-center gap-3">
                     <Avatar item={item} />
                     <div>
-                      <p className="text-sm font-medium text-foreground">{renderAuthor(item, i)}</p>
-                      <p className="text-xs text-muted-foreground">{renderRole(item, i)}</p>
+                      <p className="text-sm font-medium">{renderAuthor(item, i)}</p>
+                      <p className="text-xs opacity-60">{renderRole(item, i)}</p>
                     </div>
                   </div>
                 </StaggerItem>
