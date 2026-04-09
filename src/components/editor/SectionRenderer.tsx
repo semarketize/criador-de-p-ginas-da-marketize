@@ -57,7 +57,14 @@ function SortableExtraElement({ element, isEditing, isSelected, onSelect }: {
   };
 
   return (
-    <div ref={setNodeRef} style={style} {...attributes} className="group/extra">
+    <div
+      ref={setNodeRef}
+      style={style}
+      {...attributes}
+      className="group/extra"
+      data-extra-element="true"
+      onClick={(e) => { e.stopPropagation(); onSelect?.(); }}
+    >
       <div
         className="absolute -left-6 top-1/2 -translate-y-1/2 opacity-0 group-hover/extra:opacity-100 transition-opacity cursor-grab active:cursor-grabbing z-10"
         {...listeners}

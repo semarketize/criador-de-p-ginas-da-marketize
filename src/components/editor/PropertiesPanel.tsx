@@ -74,6 +74,11 @@ export function PropertiesPanel({ section, onUpdateContent, onUpdateStyle, onClo
   const blankContent = isBlank ? (section.content as BlankContent) : null;
   const selectedElement = blankContent?.elements.find((el) => el.id === selectedElementId);
 
+  // Also search in extraElements for template sections
+  const selectedExtraElement = !isBlank && selectedElementId
+    ? ((section.content as any).extraElements || []).find((el: PageElement) => el.id === selectedElementId)
+    : null;
+
   // For template sections with extraElements
   const hasExtraElements = !isBlank && 'extraElements' in (section.content as any);
   const extraElements: PageElement[] = (!isBlank && (section.content as any).extraElements) || [];
@@ -139,7 +144,54 @@ export function PropertiesPanel({ section, onUpdateContent, onUpdateStyle, onClo
     onUpdateContent({ ...content, extraElements: (content.extraElements || []).filter((el: PageElement) => el.id !== elId) });
   };
 
+  const handleUpdateExtraElementStyle = (elementStyle: ElementStyle) => {
+    if (!selectedExtraElement) return;
+    const content = section.content as any;
+    const extras = content.extraElements || [];
+    onUpdateContent({
+      ...content,
+      extraElements: extras.map((el: PageElement) =>
+        el.id === selectedExtraElement.id ? { ...el, elementStyle } : el
+      ),
+    });
+  };
+
   const renderContentPanel = () => {
+    // Edit extra element in template section
+    if (!isBlank && selectedExtraElement) {
+      return (
+        <>
+          <button
+            onClick={() => onSelectElement?.(null)}
+            className="flex items-center gap-1 text-xs text-primary hover:underline mb-2"
+          >
+            ← Voltar à secção
+          </button>
+          <ElementProperties
+            element={selectedExtraElement}
+            onUpdate={(props) => {
+              const content = section.content as any;
+              onUpdateContent({
+                ...content,
+                extraElements: (content.extraElements || []).map((el: PageElement) =>
+                  el.id === selectedExtraElement.id ? { ...el, props } : el
+                ),
+              });
+            }}
+            onUpdateStyle={handleUpdateExtraElementStyle}
+            onDelete={() => {
+              const content = section.content as any;
+              onUpdateContent({
+                ...content,
+                extraElements: (content.extraElements || []).filter((el: PageElement) => el.id !== selectedExtraElement.id),
+              });
+              onSelectElement?.(null);
+            }}
+          />
+        </>
+      );
+    }
+
     if (isBlank && selectedElement) {
       return (
         <ElementProperties
@@ -243,7 +295,7 @@ export function PropertiesPanel({ section, onUpdateContent, onUpdateStyle, onClo
             {extraElements.length > 0 && (
               <div className="space-y-1">
                 {extraElements.map((el, idx) => (
-                  <div key={el.id} className="flex items-center justify-between px-2 py-1.5 rounded border border-border/50 text-xs">
+                  <div key={el.id} className={`flex items-center justify-between px-2 py-1.5 rounded border text-xs cursor-pointer transition-colors ${selectedElementId === el.id ? 'border-primary bg-primary/5' : 'border-border/50 hover:bg-muted'}`} onClick={() => onSelectElement?.(el.id)}>
                     <span className="text-muted-foreground">{el.type}</span>
                     <div className="flex items-center gap-0.5">
                       <button
@@ -302,9 +354,11 @@ export function PropertiesPanel({ section, onUpdateContent, onUpdateStyle, onClo
     }
   };
 
-  const panelTitle = isBlank && selectedElement
+  const panelTitle = (isBlank && selectedElement)
     ? `Elemento: ${selectedElement.type}`
-    : SECTION_LABELS[section.type];
+    : selectedExtraElement
+      ? `Elemento: ${selectedExtraElement.type}`
+      : SECTION_LABELS[section.type];
 
   return (
     <div className="w-[320px] border-l border-border bg-card flex flex-col shrink-0 h-full">
