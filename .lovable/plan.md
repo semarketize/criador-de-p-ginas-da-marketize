@@ -1,48 +1,81 @@
 
 
-# Briefing Estratégico para Geração de Copy com IA
+# Melhorar Responsividade, Flexibilidade e Controlo do Editor
 
-## Situação Atual
+## Problemas Identificados (das screenshots e feedback)
 
-O wizard de criação com IA já recolhe 5 campos (tipo de negócio, detalhes, público-alvo, tom, nº de secções). Isto é insuficiente para gerar copy estrategicamente alinhada com os objetivos do negócio.
+1. **Imagem do Hero cortada** — A imagem (logo) é forçada num container com `aspectRatio: '4/3'` e `object-cover`, cortando PNGs/logos. O `ImageUpload` também força aspect ratio.
+2. **Colunas de Features fixas** — Mínimo é 2 colunas, não há opção "1 coluna" (lista vertical).
+3. **Testimonials rígidos** — Variante "grid" força 3 colunas fixas, sem opção de personalizar.
+4. **Edições mobile afetam desktop** — Não há estilos condicionais por dispositivo nas secções template.
+5. **ImageUpload com container rígido** — Força aspect ratio fixo, imagens PNG com fundo aparecem "dentro de um bloco".
+6. **Sem reordenação visual de elementos nas secções template** — Só funciona na secção "blank".
 
-## O Que Vai Mudar
+## Plano (Priorizado por Impacto)
 
-Expandir o wizard de 6 para 9 passos, adicionando campos estratégicos que alimentam um prompt muito mais rico para a IA.
+### 1. Corrigir Imagem/Logo no Hero
 
-### Novos Passos do Wizard
+**Ficheiros:** `HeroSection.tsx`, `ImageUpload.tsx`, `HeroProperties.tsx`
 
-| Passo | Atual | Novo |
-|-------|-------|------|
-| 1 | Tipo de negócio | (mantém) |
-| 2 | Nome + detalhes | (mantém) |
-| 3 | Público-alvo | (mantém) |
-| 4 | — | **Proposta de valor** — O que torna o negócio único? Diferenciadores. |
-| 5 | — | **Objetivo da página** — Gerar leads, vender, marcar consultas, informar, etc. |
-| 6 | — | **Palavras-chave e concorrência** — Keywords principais, nome de 1-2 concorrentes (opcional). |
-| 7 | Tom de comunicação | (mantém) |
-| 8 | Estrutura/secções | (mantém) |
-| 9 | Resumo | (mantém, com novos campos) |
+- Na variante `split`/`centered`, a imagem usa `style={{ aspectRatio: '4/3' }}` com `object-cover` — remover aspect ratio forçado, usar `object-contain` para logos
+- Adicionar propriedade `imageMode` ao `HeroContent`: `'cover' | 'contain'` (default: `cover`)
+- No `ImageUpload`, quando `aspectRatio="auto"`, não forçar ratio — o container adapta-se à imagem
+- No painel de propriedades do Hero, adicionar select "Ajuste da imagem" (Preencher / Conter)
 
-### Ficheiros a Alterar
+### 2. Features: Adicionar Opção 1 Coluna
 
-1. **`src/components/editor/NewPageDialog.tsx`**
-   - Adicionar 3 novos passos ao wizard (proposta de valor, objetivo, keywords)
-   - Novos estados: `valueProposition`, `pageGoal`, `keywords`
-   - Atualizar `AIWizardStep` de 6 para 9
-   - Atualizar barra de progresso, navegação e resumo
+**Ficheiros:** `FeaturesProperties.tsx`, `FeaturesSection.tsx`
 
-2. **`supabase/functions/generate-page/index.ts`**
-   - Enriquecer o `SYSTEM_PROMPT` com instruções para usar a proposta de valor, objetivo e keywords na geração da copy
-   - O prompt do utilizador passa a incluir todos os campos estratégicos
+- Adicionar `<SelectItem value="1">1 Coluna</SelectItem>` no selector de colunas
+- No `FeaturesSection`, tratar `cols === 1` com `grid-cols-1` (sem breakpoint multi-coluna)
 
-### Novos Campos (UI)
+### 3. Testimonials: Colunas Personalizáveis
 
-- **Proposta de valor**: Textarea — "Qual é o principal benefício que oferece? O que o diferencia?"
-- **Objetivo da página**: Seleção múltipla com opções (Gerar leads, Vender produto/serviço, Marcar consultas, Aumentar notoriedade, Captar emails)
-- **Keywords/Concorrência**: Input para palavras-chave + input opcional para concorrentes
+**Ficheiros:** `TestimonialsSection.tsx`, `TestimonialsProperties.tsx`, `TestimonialsContent` em `types/editor.ts`
 
-### Impacto no Prompt da IA
+- Adicionar `columns?: number` (1-4) ao `TestimonialsContent`
+- No painel de propriedades, adicionar selector de colunas
+- No componente, usar `columns` para definir grid dinâmico em vez de fixo `md:grid-cols-2` / `md:grid-cols-3`
 
-O prompt enviado ao `generate-page` passará de ~5 linhas para ~10 linhas com contexto estratégico, resultando em copy mais direcionada e persuasiva.
+### 4. ImageUpload: Modo Flexível
+
+**Ficheiro:** `ImageUpload.tsx`
+
+- Quando `aspectRatio="auto"`, não definir `aspectRatio` no style — o container cresce com a imagem
+- Adicionar prop `objectFit?: 'cover' | 'contain'` (default: `cover`)
+- Imagens PNG/logos mostram-se inteiras sem corte
+
+### 5. Estilos Independentes Mobile vs Desktop (Fase 1)
+
+**Ficheiros:** `HeroSection.tsx`, `SectionRenderer.tsx`, `types/editor.ts`
+
+- Adicionar ao `SectionStyle`: `mobilePaddingY?: number`, `mobileFontScale?: number`
+- No `SectionRenderer`, detectar viewport e aplicar estilos mobile quando `viewMode === 'mobile'` ou via media query
+- Adicionar no painel "Estilo" uma secção "Mobile" com override de padding e escala de fonte
+- **Nota**: Isto é a fase 1 — controlo básico. Um sistema completo tipo Elementor requer refactor maior.
+
+### 6. Hero: Posição da Imagem Configurável
+
+**Ficheiro:** `HeroContent` em `types/editor.ts`, `HeroSection.tsx`, `HeroProperties.tsx`
+
+- Adicionar `imagePosition?: 'right' | 'left' | 'background' | 'below'` ao `HeroContent`
+- Na variante split, trocar a ordem do grid conforme posição
+- Adicionar selector "Posição da imagem" no painel
+
+---
+
+## Resumo de Ficheiros
+
+| Ficheiro | Alteração |
+|----------|-----------|
+| `src/types/editor.ts` | `imageMode`, `imagePosition` no HeroContent; `columns` no TestimonialsContent; `mobilePaddingY`/`mobileFontScale` no SectionStyle |
+| `src/components/editor/sections/HeroSection.tsx` | `object-contain` condicional, posição de imagem configurável |
+| `src/components/editor/sections/FeaturesSection.tsx` | Suporte a 1 coluna |
+| `src/components/editor/sections/TestimonialsSection.tsx` | Colunas dinâmicas |
+| `src/components/editor/properties/HeroProperties.tsx` | Select ajuste imagem + posição |
+| `src/components/editor/properties/FeaturesProperties.tsx` | Opção 1 coluna |
+| `src/components/editor/properties/TestimonialsProperties.tsx` | Selector colunas |
+| `src/components/editor/ImageUpload.tsx` | Modo auto sem aspect ratio forçado |
+| `src/components/editor/properties/StyleProperties.tsx` | Secção "Mobile" com overrides |
+| `src/components/editor/SectionRenderer.tsx` | Aplicar estilos mobile condicionais |
 
