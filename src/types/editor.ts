@@ -220,6 +220,8 @@ export interface HeroContent {
   subtitleStyle?: TextStyle;
   ctaStyle?: { bgColor?: string; textColor?: string; borderRadius?: number; fontSize?: number };
   extraElements?: PageElement[];
+  bgColor?: string;
+  textColor?: string;
 }
 
 export interface FeatureItem {
@@ -241,6 +243,8 @@ export interface FeaturesContent {
   iconColor?: string;
   iconBgColor?: string;
   extraElements?: PageElement[];
+  bgColor?: string;
+  textColor?: string;
 }
 
 export interface CtaContent {
@@ -253,6 +257,8 @@ export interface CtaContent {
   subtitleStyle?: TextStyle;
   buttonStyle?: { bgColor?: string; textColor?: string; borderRadius?: number; fontSize?: number };
   extraElements?: PageElement[];
+  bgColor?: string;
+  textColor?: string;
 }
 
 export interface TestimonialItem {
@@ -272,6 +278,8 @@ export interface TestimonialsContent {
   authorColor?: string;
   cardBgColor?: string;
   extraElements?: PageElement[];
+  bgColor?: string;
+  textColor?: string;
 }
 
 export interface FaqItem {
@@ -287,6 +295,8 @@ export interface FaqContent {
   titleStyle?: TextStyle;
   subtitleStyle?: TextStyle;
   extraElements?: PageElement[];
+  bgColor?: string;
+  textColor?: string;
 }
 
 export interface FooterLink {
@@ -303,6 +313,9 @@ export interface FooterContent {
   titleStyle?: TextStyle;
   descriptionStyle?: TextStyle;
   extraElements?: PageElement[];
+  bgColor?: string;
+  textColor?: string;
+  linkColor?: string;
 }
 
 export interface PricingPlan {
@@ -325,6 +338,8 @@ export interface PricingContent {
   subtitleStyle?: TextStyle;
   buttonStyle?: { bgColor?: string; textColor?: string; borderRadius?: number };
   extraElements?: PageElement[];
+  bgColor?: string;
+  textColor?: string;
 }
 
 export interface ContactContent {
@@ -337,6 +352,8 @@ export interface ContactContent {
   subtitleStyle?: TextStyle;
   buttonStyle?: { bgColor?: string; textColor?: string; borderRadius?: number };
   extraElements?: PageElement[];
+  bgColor?: string;
+  textColor?: string;
 }
 
 export interface StatItem {
@@ -356,6 +373,8 @@ export interface StatsContent {
   valueColor?: string;
   labelColor?: string;
   extraElements?: PageElement[];
+  bgColor?: string;
+  textColor?: string;
 }
 
 export interface LogoBarContent {

@@ -12,6 +12,11 @@ export function ContactSection({ content, onUpdate }: Props) {
   const set = <K extends keyof ContactContent>(key: K, value: ContactContent[K]) =>
     onUpdate?.({ ...content, [key]: value });
 
+  const sectionStyle: CSSProperties = {
+    ...(content.bgColor ? { backgroundColor: content.bgColor } : {}),
+    ...(content.textColor ? { color: content.textColor } : {}),
+  };
+
   const titleDynamic: CSSProperties = {
     fontFamily: 'var(--theme-font-display, inherit)',
     color: content.titleStyle?.color || undefined,
@@ -70,13 +75,13 @@ export function ContactSection({ content, onUpdate }: Props) {
   switch (content.variant) {
     case 'split':
       return (
-        <section className="py-20 px-6">
+        <section className="py-20 px-6" style={sectionStyle}>
           <div className="mx-auto max-w-6xl grid grid-cols-1 md:grid-cols-2 gap-16 items-start">
             <div>
               <div className="text-3xl md:text-4xl font-bold">{title}</div>
-              <div className="mt-4 text-muted-foreground text-lg">{subtitle}</div>
+              <div className="mt-4 opacity-70 text-lg">{subtitle}</div>
               <div className="mt-8 space-y-4">
-                <div className="flex items-center gap-3 text-sm text-muted-foreground">
+                <div className="flex items-center gap-3 text-sm opacity-60">
                   <Mail className="h-5 w-5" style={{ color: 'hsl(var(--theme-primary))' }} />
                   <span>info@exemplo.com</span>
                 </div>
@@ -89,7 +94,7 @@ export function ContactSection({ content, onUpdate }: Props) {
 
     case 'card':
       return (
-        <section className="py-20 px-6">
+        <section className="py-20 px-6" style={sectionStyle}>
           <div className="mx-auto max-w-lg">
             <div className="bg-card border border-border rounded-2xl p-10 shadow-lg">
               <div className="text-center mb-8">
@@ -97,7 +102,7 @@ export function ContactSection({ content, onUpdate }: Props) {
                   <Mail className="h-6 w-6" style={{ color: 'hsl(var(--theme-primary))' }} />
                 </div>
                 <div className="text-2xl font-bold">{title}</div>
-                <div className="mt-2 text-muted-foreground text-sm">{subtitle}</div>
+                <div className="mt-2 opacity-70 text-sm">{subtitle}</div>
               </div>
               {renderFields()}
             </div>
@@ -107,10 +112,10 @@ export function ContactSection({ content, onUpdate }: Props) {
 
     case 'minimal':
       return (
-        <section className="py-16 px-6">
+        <section className="py-16 px-6" style={sectionStyle}>
           <div className="mx-auto max-w-md">
             <div className="text-2xl font-bold text-center">{title}</div>
-            <div className="mt-2 text-muted-foreground text-center text-sm">{subtitle}</div>
+            <div className="mt-2 opacity-70 text-center text-sm">{subtitle}</div>
             <div className="mt-8">{renderFields()}</div>
           </div>
         </section>
@@ -119,11 +124,11 @@ export function ContactSection({ content, onUpdate }: Props) {
     case 'simple':
     default:
       return (
-        <section className="py-20 px-6">
+        <section className="py-20 px-6" style={sectionStyle}>
           <div className="mx-auto max-w-2xl">
             <div className="text-center mb-10">
               <div className="text-3xl md:text-4xl font-bold">{title}</div>
-              <div className="mt-4 text-muted-foreground text-lg">{subtitle}</div>
+              <div className="mt-4 opacity-70 text-lg">{subtitle}</div>
             </div>
             {renderFields()}
           </div>

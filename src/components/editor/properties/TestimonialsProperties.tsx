@@ -33,6 +33,13 @@ export function TestimonialsProperties({ content, onUpdate }: Props) {
     set('items', content.items.filter((_, i) => i !== index));
   };
 
+  const moveItem = (from: number, to: number) => {
+    const items = [...content.items];
+    const [moved] = items.splice(from, 1);
+    items.splice(to, 0, moved);
+    set('items', items);
+  };
+
   return (
     <div className="space-y-4">
       <div className="space-y-1.5">
@@ -78,6 +85,10 @@ export function TestimonialsProperties({ content, onUpdate }: Props) {
           <Collapsible key={i} open={openItems[i]} onOpenChange={(open) => setOpenItems(prev => ({ ...prev, [i]: open }))}>
             <div className="border border-border rounded-lg overflow-hidden">
               <CollapsibleTrigger className="w-full flex items-center gap-2 px-3 py-2 text-xs hover:bg-muted/50 transition-colors">
+                <div className="flex items-center gap-1">
+                  {i > 0 && <button onClick={(e) => { e.stopPropagation(); moveItem(i, i - 1); }} className="p-0.5 text-muted-foreground hover:text-foreground">▲</button>}
+                  {i < content.items.length - 1 && <button onClick={(e) => { e.stopPropagation(); moveItem(i, i + 1); }} className="p-0.5 text-muted-foreground hover:text-foreground">▼</button>}
+                </div>
                 <span className="flex-1 text-left truncate font-medium">{item.author}</span>
                 <button onClick={(e) => { e.stopPropagation(); removeItem(i); }} className="p-0.5 text-muted-foreground hover:text-destructive">
                   <Trash2 className="h-3 w-3" />

@@ -11,6 +11,10 @@ export function FooterSection({ content, onUpdate }: Props) {
   const set = <K extends keyof FooterContent>(key: K, value: FooterContent[K]) =>
     onUpdate?.({ ...content, [key]: value });
 
+  const bg = content.bgColor || 'hsl(var(--foreground))';
+  const fg = content.textColor || 'hsl(var(--background))';
+  const linkClr = content.linkColor || fg;
+
   const titleDynamic: CSSProperties = {
     color: content.titleStyle?.color || undefined,
     fontSize: content.titleStyle?.fontSize ? `${content.titleStyle.fontSize}px` : undefined,
@@ -34,15 +38,18 @@ export function FooterSection({ content, onUpdate }: Props) {
   ) : <span style={descDynamic}>{content.description}</span>;
 
   const copyright = (
-    <div className="mt-8 pt-8 border-t border-background/10 text-center text-xs opacity-50">
+    <div className="mt-8 pt-8 text-center text-xs opacity-50" style={{ borderTopColor: `${fg}20`, borderTopWidth: 1, borderTopStyle: 'solid' }}>
       © {new Date().getFullYear()} {content.companyName}. Todos os direitos reservados.
     </div>
   );
 
+  const sectionStyle: CSSProperties = { backgroundColor: bg, color: fg };
+  const linkStyle: CSSProperties = { color: linkClr };
+
   switch (content.variant) {
     case 'columns':
       return (
-        <footer className="py-12 px-6 bg-foreground text-background">
+        <footer className="py-12 px-6" style={sectionStyle}>
           <div className="mx-auto max-w-5xl grid grid-cols-1 md:grid-cols-3 gap-8">
             <div>
               <h3 className="font-display text-lg font-bold">{companyName}</h3>
@@ -52,7 +59,7 @@ export function FooterSection({ content, onUpdate }: Props) {
               <h4 className="font-semibold text-sm mb-3 opacity-80">Links</h4>
               <div className="flex flex-col gap-2">
                 {content.links.map((link, i) => (
-                  <a key={i} href={link.url} className="text-sm opacity-70 hover:opacity-100 transition-opacity">{link.label}</a>
+                  <a key={i} href={link.url} className="text-sm opacity-70 hover:opacity-100 transition-opacity" style={linkStyle}>{link.label}</a>
                 ))}
               </div>
             </div>
@@ -60,7 +67,7 @@ export function FooterSection({ content, onUpdate }: Props) {
               <h4 className="font-semibold text-sm mb-3 opacity-80">Redes Sociais</h4>
               <div className="flex flex-col gap-2">
                 {content.socialLinks.map((social, i) => (
-                  <a key={i} href={social.url} className="text-sm opacity-70 hover:opacity-100 transition-opacity">{social.platform}</a>
+                  <a key={i} href={social.url} className="text-sm opacity-70 hover:opacity-100 transition-opacity" style={linkStyle}>{social.platform}</a>
                 ))}
               </div>
             </div>
@@ -71,12 +78,12 @@ export function FooterSection({ content, onUpdate }: Props) {
 
     case 'minimal':
       return (
-        <footer className="py-8 px-6 bg-foreground text-background">
+        <footer className="py-8 px-6" style={sectionStyle}>
           <div className="mx-auto max-w-5xl flex flex-col md:flex-row items-center justify-between gap-4">
             <p className="text-sm opacity-70">© {new Date().getFullYear()} {companyName}</p>
             <div className="flex gap-6">
               {content.links.map((link, i) => (
-                <a key={i} href={link.url} className="text-sm opacity-70 hover:opacity-100 transition-opacity">{link.label}</a>
+                <a key={i} href={link.url} className="text-sm opacity-70 hover:opacity-100 transition-opacity" style={linkStyle}>{link.label}</a>
               ))}
             </div>
           </div>
@@ -85,13 +92,13 @@ export function FooterSection({ content, onUpdate }: Props) {
 
     case 'centered':
       return (
-        <footer className="py-12 px-6 bg-foreground text-background text-center">
+        <footer className="py-12 px-6 text-center" style={sectionStyle}>
           <div className="mx-auto max-w-3xl">
             <h3 className="font-display text-xl font-bold">{companyName}</h3>
             <p className="mt-2 text-sm opacity-70">{description}</p>
             <div className="mt-6 flex flex-wrap items-center justify-center gap-6">
               {content.links.map((link, i) => (
-                <a key={i} href={link.url} className="text-sm opacity-70 hover:opacity-100 transition-opacity">{link.label}</a>
+                <a key={i} href={link.url} className="text-sm opacity-70 hover:opacity-100 transition-opacity" style={linkStyle}>{link.label}</a>
               ))}
             </div>
             {copyright}
@@ -99,9 +106,14 @@ export function FooterSection({ content, onUpdate }: Props) {
         </footer>
       );
 
-    case 'dark-gradient':
+    case 'dark-gradient': {
+      const dgBg = content.bgColor || 'linear-gradient(135deg, #111 0%, #1a1a2e 100%)';
+      const dgStyle: CSSProperties = {
+        background: content.bgColor ? content.bgColor : dgBg,
+        color: content.textColor || '#ffffff',
+      };
       return (
-        <footer className="py-12 px-6 text-white" style={{ background: 'linear-gradient(135deg, #111 0%, #1a1a2e 100%)' }}>
+        <footer className="py-12 px-6" style={dgStyle}>
           <div className="mx-auto max-w-5xl">
             <div className="flex flex-col md:flex-row items-start justify-between gap-8">
               <div>
@@ -110,21 +122,22 @@ export function FooterSection({ content, onUpdate }: Props) {
               </div>
               <div className="flex gap-6">
                 {content.links.map((link, i) => (
-                  <a key={i} href={link.url} className="text-sm opacity-60 hover:opacity-100 transition-opacity">{link.label}</a>
+                  <a key={i} href={link.url} className="text-sm opacity-60 hover:opacity-100 transition-opacity" style={linkStyle}>{link.label}</a>
                 ))}
               </div>
             </div>
-            <div className="mt-8 pt-8 border-t border-white/10 text-center text-xs opacity-40">
+            <div className="mt-8 pt-8 text-center text-xs opacity-40" style={{ borderTopColor: 'rgba(255,255,255,0.1)', borderTopWidth: 1, borderTopStyle: 'solid' }}>
               © {new Date().getFullYear()} {content.companyName}. Todos os direitos reservados.
             </div>
           </div>
         </footer>
       );
+    }
 
     case 'simple':
     default:
       return (
-        <footer className="py-12 px-6 bg-foreground text-background">
+        <footer className="py-12 px-6" style={sectionStyle}>
           <div className="mx-auto max-w-5xl">
             <div className="flex flex-col md:flex-row items-start justify-between gap-8">
               <div>
@@ -133,7 +146,7 @@ export function FooterSection({ content, onUpdate }: Props) {
               </div>
               <div className="flex gap-6">
                 {content.links.map((link, i) => (
-                  <a key={i} href={link.url} className="text-sm opacity-70 hover:opacity-100 transition-opacity">{link.label}</a>
+                  <a key={i} href={link.url} className="text-sm opacity-70 hover:opacity-100 transition-opacity" style={linkStyle}>{link.label}</a>
                 ))}
               </div>
             </div>

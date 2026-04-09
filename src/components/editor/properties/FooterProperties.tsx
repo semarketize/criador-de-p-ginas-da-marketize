@@ -23,6 +23,13 @@ export function FooterProperties({ content, onUpdate }: Props) {
   const addLink = () => set('links', [...content.links, { label: 'Novo Link', url: '#' }]);
   const removeLink = (index: number) => set('links', content.links.filter((_, i) => i !== index));
 
+  const moveLink = (from: number, to: number) => {
+    const links = [...content.links];
+    const [moved] = links.splice(from, 1);
+    links.splice(to, 0, moved);
+    set('links', links);
+  };
+
   const updateSocial = (index: number, updates: Partial<{ platform: string; url: string }>) => {
     const socialLinks = content.socialLinks.map((s, i) => i === index ? { ...s, ...updates } : s);
     set('socialLinks', socialLinks);
@@ -30,6 +37,13 @@ export function FooterProperties({ content, onUpdate }: Props) {
 
   const addSocial = () => set('socialLinks', [...content.socialLinks, { platform: 'Facebook', url: '#' }]);
   const removeSocial = (index: number) => set('socialLinks', content.socialLinks.filter((_, i) => i !== index));
+
+  const moveSocial = (from: number, to: number) => {
+    const socialLinks = [...content.socialLinks];
+    const [moved] = socialLinks.splice(from, 1);
+    socialLinks.splice(to, 0, moved);
+    set('socialLinks', socialLinks);
+  };
 
   return (
     <div className="space-y-4">
@@ -62,6 +76,10 @@ export function FooterProperties({ content, onUpdate }: Props) {
         </div>
         {content.links.map((link, i) => (
           <div key={i} className="flex items-center gap-1.5">
+            <div className="flex items-center gap-0.5 shrink-0">
+              {i > 0 && <button onClick={() => moveLink(i, i - 1)} className="p-0.5 text-muted-foreground hover:text-foreground text-xs">▲</button>}
+              {i < content.links.length - 1 && <button onClick={() => moveLink(i, i + 1)} className="p-0.5 text-muted-foreground hover:text-foreground text-xs">▼</button>}
+            </div>
             <Input className="h-8 text-xs flex-1" value={link.label} onChange={(e) => updateLink(i, { label: e.target.value })} placeholder="Label" />
             <Input className="h-8 text-xs flex-1" value={link.url} onChange={(e) => updateLink(i, { url: e.target.value })} placeholder="URL" />
             <button onClick={() => removeLink(i)} className="p-1 text-muted-foreground hover:text-destructive shrink-0"><Trash2 className="h-3 w-3" /></button>
@@ -76,6 +94,10 @@ export function FooterProperties({ content, onUpdate }: Props) {
         </div>
         {content.socialLinks.map((social, i) => (
           <div key={i} className="flex items-center gap-1.5">
+            <div className="flex items-center gap-0.5 shrink-0">
+              {i > 0 && <button onClick={() => moveSocial(i, i - 1)} className="p-0.5 text-muted-foreground hover:text-foreground text-xs">▲</button>}
+              {i < content.socialLinks.length - 1 && <button onClick={() => moveSocial(i, i + 1)} className="p-0.5 text-muted-foreground hover:text-foreground text-xs">▼</button>}
+            </div>
             <Input className="h-8 text-xs w-24 shrink-0" value={social.platform} onChange={(e) => updateSocial(i, { platform: e.target.value })} placeholder="Plataforma" />
             <Input className="h-8 text-xs flex-1" value={social.url} onChange={(e) => updateSocial(i, { url: e.target.value })} placeholder="URL" />
             <button onClick={() => removeSocial(i)} className="p-1 text-muted-foreground hover:text-destructive shrink-0"><Trash2 className="h-3 w-3" /></button>
