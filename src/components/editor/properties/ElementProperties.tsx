@@ -616,6 +616,17 @@ export function ElementProperties({ element, onUpdate, onUpdateStyle, onDelete }
         </Collapsible>
       )}
 
+      {/* Z-Index Control */}
+      {onUpdateStyle && (
+        <div className="space-y-1.5">
+          <Label className="text-[10px] text-muted-foreground">Camada (z-index): {elStyle.zIndex ?? 'auto'}</Label>
+          <div className="flex gap-1">
+            <Slider value={[elStyle.zIndex ?? 0]} onValueChange={([v]) => setStyle('zIndex', v)} min={0} max={50} step={1} />
+            <button onClick={() => setStyle('zIndex', undefined)} className="h-7 px-1.5 text-[10px] rounded border border-border text-muted-foreground hover:bg-muted shrink-0">Auto</button>
+          </div>
+        </div>
+      )}
+
       {/* Mobile Responsive Controls */}
       {onUpdateStyle && (
         <Collapsible open={showMobile} onOpenChange={setShowMobile}>

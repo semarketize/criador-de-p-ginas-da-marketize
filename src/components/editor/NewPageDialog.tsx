@@ -539,13 +539,6 @@ Número de secções desejado: ${sectionCount}.`;
           </ScrollArea>
         );
       }
-                  Editar
-                </button>
-              </div>
-            ))}
-          </div>
-        );
-      }
     }
   };
 
