@@ -73,7 +73,7 @@ export function StatsSection({ content, onUpdate, staggerDisabled }: Props) {
             )}
             <div className={`grid gap-6 grid-cols-2 md:grid-cols-${Math.min(content.items.length, 4)}`}>
               {content.items.map((item, i) => (
-                <StaggerItem key={i} index={i} disabled={staggerDisabled} className="bg-card border border-border rounded-xl p-8 text-center shadow-sm">
+                <StaggerItem key={i} index={i} disabled={staggerDisabled} className="bg-card border border-border rounded-xl p-8 text-center shadow-sm card-hover">
                   <div className="text-3xl md:text-4xl font-bold" style={{ color: 'hsl(var(--theme-primary))', fontFamily: 'var(--theme-font-display, inherit)' }}>
                     {item.prefix}{renderValue(item, i)}{item.suffix}
                   </div>
