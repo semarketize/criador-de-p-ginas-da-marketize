@@ -7,18 +7,21 @@ interface Props {
   className?: string;
   style?: React.CSSProperties;
   disabled?: boolean;
+  duration?: number;
+  staggerDelay?: number;
 }
 
-const itemVariants = {
+const makeVariants = (duration: number, staggerDelay: number) => ({
   hidden: { opacity: 0, y: 24 },
   visible: (i: number) => ({
     opacity: 1,
     y: 0,
-    transition: { delay: i * 0.1, duration: 0.45, ease: [0.25, 0.1, 0.25, 1] as const },
+    transition: { delay: i * staggerDelay, duration, ease: [0.25, 0.1, 0.25, 1] as const },
   }),
-};
+});
 
-export function StaggerItem({ children, index, className, style, disabled }: Props) {
+export function StaggerItem({ children, index, className, style, disabled, duration = 0.45, staggerDelay = 0.1 }: Props) {
+  const variants = makeVariants(duration, staggerDelay);
   if (disabled) {
     return <div className={className} style={style}>{children}</div>;
   }
@@ -31,7 +34,7 @@ export function StaggerItem({ children, index, className, style, disabled }: Pro
       whileInView="visible"
       viewport={{ once: true, amount: 0.15 }}
       custom={index}
-      variants={itemVariants}
+      variants={variants}
     >
       {children}
     </motion.div>

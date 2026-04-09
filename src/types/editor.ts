@@ -11,6 +11,8 @@ export interface SectionStyle {
   animationDuration?: number;
   animationDelay?: number;
   staggerDisabled?: boolean;
+  staggerDuration?: number;
+  staggerDelay?: number;
   visibleDesktop?: boolean;
   visibleMobile?: boolean;
   borderRadius?: number;
