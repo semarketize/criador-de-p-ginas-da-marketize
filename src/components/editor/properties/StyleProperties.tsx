@@ -53,8 +53,39 @@ interface Props {
 }
 
 export function StyleProperties({ style, onUpdate }: Props) {
+  const [aiPrompt, setAiPrompt] = useState('');
+  const [generating, setGenerating] = useState(false);
+
   const set = <K extends keyof SectionStyle>(key: K, value: SectionStyle[K]) =>
     onUpdate({ ...style, [key]: value });
+
+  const handleGenerateBgImage = async () => {
+    if (!aiPrompt.trim()) {
+      toast.error('Descreva a imagem que deseja gerar.');
+      return;
+    }
+    setGenerating(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('generate-bg-image', {
+        body: { prompt: aiPrompt.trim() },
+      });
+      if (error) throw error;
+      if (data?.error) {
+        toast.error(data.error);
+        return;
+      }
+      if (data?.url) {
+        set('backgroundImage', data.url);
+        setAiPrompt('');
+        toast.success('Imagem de fundo gerada com sucesso!');
+      }
+    } catch (e) {
+      console.error(e);
+      toast.error('Erro ao gerar imagem. Tente novamente.');
+    } finally {
+      setGenerating(false);
+    }
+  };
 
   return (
     <div className="space-y-5">
