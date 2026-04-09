@@ -51,15 +51,15 @@ export function FeaturesSection({ content, onUpdate }: Props) {
   };
 
   const editableTitle = onUpdate ? (
-    <InlineEditable value={content.title} onChange={(v) => set('title', v)} as="h2" className="text-3xl md:text-4xl font-bold text-foreground" style={applyTextStyle({ fontFamily: 'var(--theme-font-display, inherit)' }, content.titleStyle)} />
+    <InlineEditable value={content.title} onChange={(v) => set('title', v)} as="h2" className="text-2xl md:text-3xl font-bold text-foreground" style={applyTextStyle({ fontFamily: 'var(--theme-font-display, inherit)' }, content.titleStyle)} />
   ) : (
-    <h2 className="text-3xl md:text-4xl font-bold text-foreground" style={applyTextStyle({ fontFamily: 'var(--theme-font-display, inherit)' }, content.titleStyle)}>{content.title}</h2>
+    <h2 className="text-2xl md:text-3xl font-bold text-foreground" style={applyTextStyle({ fontFamily: 'var(--theme-font-display, inherit)' }, content.titleStyle)}>{content.title}</h2>
   );
 
   const editableSubtitle = onUpdate ? (
-    <InlineEditable value={content.subtitle} onChange={(v) => set('subtitle', v)} as="p" className="mt-4 text-lg text-muted-foreground max-w-2xl mx-auto" style={applyTextStyle({ fontFamily: 'var(--theme-font-body, inherit)' }, content.subtitleStyle)} multiline />
+    <InlineEditable value={content.subtitle} onChange={(v) => set('subtitle', v)} as="p" className="mt-3 text-sm md:text-base text-muted-foreground max-w-2xl mx-auto" style={applyTextStyle({ fontFamily: 'var(--theme-font-body, inherit)' }, content.subtitleStyle)} multiline />
   ) : (
-    <p className="mt-4 text-lg text-muted-foreground max-w-2xl mx-auto" style={applyTextStyle({ fontFamily: 'var(--theme-font-body, inherit)' }, content.subtitleStyle)}>{content.subtitle}</p>
+    <p className="mt-3 text-sm md:text-base text-muted-foreground max-w-2xl mx-auto" style={applyTextStyle({ fontFamily: 'var(--theme-font-body, inherit)' }, content.subtitleStyle)}>{content.subtitle}</p>
   );
 
   const header = (

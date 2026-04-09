@@ -4,6 +4,7 @@ import { Label } from '@/components/ui/label';
 import { Textarea } from '@/components/ui/textarea';
 import { ImageUpload } from '@/components/editor/ImageUpload';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
+import { Slider } from '@/components/ui/slider';
 
 interface Props {
   content: HeroContent;
@@ -48,6 +49,19 @@ export function HeroProperties({ content, onUpdate }: Props) {
           </SelectContent>
         </Select>
       </div>
+
+      {/* Logo */}
+      <div className="space-y-1.5">
+        <Label className="text-xs">Logo (acima do título)</Label>
+        <ImageUpload value={content.logoUrl} onChange={(url) => set('logoUrl', url)} placeholder="Logo do Hero" aspectRatio="auto" />
+      </div>
+      {content.logoUrl && (
+        <div className="space-y-1.5">
+          <Label className="text-xs">Tamanho do logo: {content.logoSize || 48}px</Label>
+          <Slider value={[content.logoSize || 48]} onValueChange={([v]) => set('logoSize', v)} min={20} max={120} step={4} />
+        </div>
+      )}
+
       <div className="space-y-1.5">
         <Label className="text-xs">Imagem</Label>
         <ImageUpload value={content.imageUrl} onChange={(url) => set('imageUrl', url)} placeholder="Imagem do Hero" aspectRatio="4/3" />
