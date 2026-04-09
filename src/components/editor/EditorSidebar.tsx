@@ -44,12 +44,14 @@ function SortableElementLayerItem({
   onSelect,
   onUpdateZIndex,
   onToggleLock,
+  onDelete,
 }: {
   element: PageElement;
   isSelected: boolean;
   onSelect: () => void;
   onUpdateZIndex: (z: number) => void;
   onToggleLock: () => void;
+  onDelete: () => void;
 }) {
   const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id: element.id });
   const [showZ, setShowZ] = useState(false);
