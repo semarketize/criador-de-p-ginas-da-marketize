@@ -9,7 +9,7 @@ import * as Icons from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { nanoid } from 'nanoid';
-import { useState } from 'react';
+import { useState, useId } from 'react';
 import { Slider } from '@/components/ui/slider';
 
 const ELEMENT_ICON_MAP: Record<string, any> = {
@@ -38,7 +38,7 @@ function getElementsForSection(section: Section): PageElement[] {
   return ((section.content as any).extraElements || []) as PageElement[];
 }
 
-function ElementLayerItem({
+function SortableElementLayerItem({
   element,
   isSelected,
   onSelect,
@@ -49,6 +49,7 @@ function ElementLayerItem({
   onSelect: () => void;
   onUpdateZIndex: (z: number) => void;
 }) {
+  const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id: element.id });
   const [showZ, setShowZ] = useState(false);
   const Icon = ELEMENT_ICON_MAP[element.type] || Type;
   const zIndex = element.elementStyle?.zIndex ?? 0;
@@ -60,14 +61,19 @@ function ElementLayerItem({
         ? (element.props?.text?.substring(0, 18) || 'Botão')
         : element.type;
 
+  const style = { transform: CSS.Transform.toString(transform), transition };
+
   return (
-    <div className="ml-4">
+    <div ref={setNodeRef} style={style} className="ml-4">
       <div
         className={`flex items-center gap-1 px-1.5 py-1 rounded text-[11px] cursor-pointer transition-colors group/el ${
           isSelected ? 'bg-primary/15 text-primary' : 'text-muted-foreground hover:bg-muted hover:text-foreground'
         }`}
         onClick={onSelect}
       >
+        <button {...attributes} {...listeners} className="cursor-grab active:cursor-grabbing p-0.5 text-muted-foreground">
+          <GripVertical className="h-2.5 w-2.5" />
+        </button>
         <Icon className="h-3 w-3 shrink-0" />
         <span className="flex-1 truncate">{label}</span>
         <button
@@ -108,6 +114,7 @@ interface SortableItemProps {
   onDuplicate: () => void;
   onSelectElement: (id: string | null) => void;
   onUpdateElementZIndex: (sectionId: string, elementId: string, z: number) => void;
+  onReorderElements: (sectionId: string, elements: PageElement[]) => void;
 }
 
 function SortableItem({
@@ -120,11 +127,26 @@ function SortableItem({
   onDuplicate,
   onSelectElement,
   onUpdateElementZIndex,
+  onReorderElements,
 }: SortableItemProps) {
   const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id: section.id });
   const [expanded, setExpanded] = useState(false);
   const elements = getElementsForSection(section);
   const hasChildren = elements.length > 0;
+  const elDndId = useId();
+  const elSensors = useSensors(
+    useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
+    useSensor(KeyboardSensor, { coordinateGetter: sortableKeyboardCoordinates }),
+  );
+
+  const handleElementDragEnd = (event: DragEndEvent) => {
+    const { active, over } = event;
+    if (!over || active.id === over.id) return;
+    const oldIdx = elements.findIndex((e) => e.id === active.id);
+    const newIdx = elements.findIndex((e) => e.id === over.id);
+    if (oldIdx === -1 || newIdx === -1) return;
+    onReorderElements(section.id, arrayMove(elements, oldIdx, newIdx));
+  };
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -179,15 +201,19 @@ function SortableItem({
       {/* Children layers */}
       {expanded && hasChildren && (
         <div className="py-0.5 border-l border-border/40 ml-4 mb-1">
-          {elements.map((el) => (
-            <ElementLayerItem
-              key={el.id}
-              element={el}
-              isSelected={selectedElementId === el.id}
-              onSelect={() => { onClick(); onSelectElement(el.id); }}
-              onUpdateZIndex={(z) => onUpdateElementZIndex(section.id, el.id, z)}
-            />
-          ))}
+          <DndContext id={elDndId} sensors={elSensors} collisionDetection={closestCenter} onDragEnd={handleElementDragEnd}>
+            <SortableContext items={elements.map((e) => e.id)} strategy={verticalListSortingStrategy}>
+              {elements.map((el) => (
+                <SortableElementLayerItem
+                  key={el.id}
+                  element={el}
+                  isSelected={selectedElementId === el.id}
+                  onSelect={() => { onClick(); onSelectElement(el.id); }}
+                  onUpdateZIndex={(z) => onUpdateElementZIndex(section.id, el.id, z)}
+                />
+              ))}
+            </SortableContext>
+          </DndContext>
         </div>
       )}
     </div>
@@ -206,6 +232,7 @@ interface Props {
   onAdd: (section: Section) => void;
   onDuplicate: (id: string) => void;
   onUpdateSection: (sectionId: string, content: any) => void;
+  onReorderElements: (sectionId: string, elements: PageElement[]) => void;
 }
 
 const SECTION_TYPES: SectionType[] = ['navbar', 'hero', 'features', 'cta', 'testimonials', 'faq', 'footer', 'pricing', 'contact', 'stats', 'logobar', 'blank'];
@@ -222,6 +249,7 @@ export function EditorSidebar({
   onAdd,
   onDuplicate,
   onUpdateSection,
+  onReorderElements,
 }: Props) {
   const [addOpen, setAddOpen] = useState(false);
   const sensors = useSensors(
@@ -301,6 +329,7 @@ export function EditorSidebar({
                 onDuplicate={() => onDuplicate(section.id)}
                 onSelectElement={onSelectElement}
                 onUpdateElementZIndex={handleUpdateElementZIndex}
+                onReorderElements={onReorderElements}
               />
             ))}
           </SortableContext>
