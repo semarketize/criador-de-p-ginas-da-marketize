@@ -2,6 +2,7 @@ import { PricingContent } from '@/types/editor';
 import { CheckCircle } from 'lucide-react';
 import { InlineEditable } from '../InlineEditable';
 import { CSSProperties } from 'react';
+import { StaggerItem } from './StaggerItem';
 
 interface Props {
   content: PricingContent;
@@ -115,11 +116,11 @@ export function PricingSection({ content, onUpdate }: Props) {
             {editableSubtitle}
             <div className="mt-10 flex flex-wrap justify-center gap-6">
               {content.plans.map((plan, i) => (
-                <div key={i} className={`px-8 py-6 rounded-lg border ${plan.highlighted ? 'border-2' : 'border-border'}`} style={plan.highlighted ? { borderColor: 'hsl(var(--theme-primary))' } : {}}>
+                <StaggerItem key={i} index={i} className={`px-8 py-6 rounded-lg border ${plan.highlighted ? 'border-2' : 'border-border'}`} style={plan.highlighted ? { borderColor: 'hsl(var(--theme-primary))' } : {}}>
                   <div className="font-semibold text-lg">{renderPlanName(plan, i)}</div>
                   <div className="mt-2"><span className="text-3xl font-bold">€{renderPlanPrice(plan, i)}</span><span className="text-muted-foreground text-sm">{plan.period}</span></div>
                   <a href={plan.ctaLink} className="mt-4 inline-block text-sm font-medium hover:opacity-80" style={{ color: 'hsl(var(--theme-primary))' }}>{plan.ctaText} →</a>
-                </div>
+                </StaggerItem>
               ))}
             </div>
           </div>
@@ -134,7 +135,7 @@ export function PricingSection({ content, onUpdate }: Props) {
             <div className="text-center mb-14">{editableTitle}{editableSubtitle}</div>
             <div className={`grid gap-8 ${content.plans.length <= 3 ? `grid-cols-1 md:grid-cols-${content.plans.length}` : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-4'}`}>
               {content.plans.map((plan, i) => (
-                <div key={i} className={`rounded-2xl p-8 ${plan.highlighted ? 'text-white shadow-xl scale-105' : 'bg-card border border-border shadow-sm'}`} style={plan.highlighted ? { background: 'hsl(var(--theme-primary))' } : {}}>
+                <StaggerItem key={i} index={i} className={`rounded-2xl p-8 ${plan.highlighted ? 'text-white shadow-xl scale-105' : 'bg-card border border-border shadow-sm'}`} style={plan.highlighted ? { background: 'hsl(var(--theme-primary))' } : {}}>
                   <h3 className="text-xl font-bold">{renderPlanName(plan, i)}</h3>
                   <p className={`mt-1 text-sm ${plan.highlighted ? 'opacity-80' : 'text-muted-foreground'}`}>{renderPlanDesc(plan, i)}</p>
                   <div className="mt-4"><span className="text-4xl font-bold">€{renderPlanPrice(plan, i)}</span><span className={`text-sm ${plan.highlighted ? 'opacity-70' : 'text-muted-foreground'}`}>{plan.period}</span></div>
@@ -144,7 +145,7 @@ export function PricingSection({ content, onUpdate }: Props) {
                   <a href={plan.ctaLink} className={`mt-6 block text-center h-10 leading-10 rounded-lg font-medium text-sm transition-colors ${plan.highlighted ? 'bg-white text-foreground hover:bg-white/90' : 'hover:opacity-90'}`} style={!plan.highlighted ? { background: 'hsl(var(--theme-primary))', color: 'hsl(var(--theme-primary-fg))' } : {}}>
                     {plan.ctaText}
                   </a>
-                </div>
+                </StaggerItem>
               ))}
             </div>
           </div>
@@ -159,7 +160,7 @@ export function PricingSection({ content, onUpdate }: Props) {
             <div className="text-center mb-14">{editableTitle}{editableSubtitle}</div>
             <div className={`grid gap-8 ${content.plans.length <= 3 ? `grid-cols-1 md:grid-cols-${content.plans.length}` : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-4'}`}>
               {content.plans.map((plan, i) => (
-                <div key={i} className={`rounded-xl p-8 border ${plan.highlighted ? 'border-2 shadow-lg relative' : 'border-border shadow-sm'}`} style={plan.highlighted ? { borderColor: 'hsl(var(--theme-primary))' } : {}}>
+                <StaggerItem key={i} index={i} className={`rounded-xl p-8 border ${plan.highlighted ? 'border-2 shadow-lg relative' : 'border-border shadow-sm'}`} style={plan.highlighted ? { borderColor: 'hsl(var(--theme-primary))' } : {}}>
                   {plan.highlighted && (
                     <div className="absolute -top-3 left-1/2 -translate-x-1/2 px-3 py-0.5 rounded-full text-xs font-semibold text-white" style={{ background: 'hsl(var(--theme-primary))' }}>Popular</div>
                   )}
@@ -172,7 +173,7 @@ export function PricingSection({ content, onUpdate }: Props) {
                   <a href={plan.ctaLink} className="mt-8 block text-center h-10 leading-10 rounded-lg font-medium text-sm transition-colors hover:opacity-90" style={{ background: plan.highlighted ? 'hsl(var(--theme-primary))' : 'transparent', color: plan.highlighted ? 'hsl(var(--theme-primary-fg))' : 'hsl(var(--theme-primary))', border: plan.highlighted ? 'none' : '1px solid hsl(var(--theme-primary))' }}>
                     {plan.ctaText}
                   </a>
-                </div>
+                </StaggerItem>
               ))}
             </div>
           </div>
