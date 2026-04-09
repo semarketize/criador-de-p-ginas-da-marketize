@@ -1,6 +1,6 @@
 import { Section, SectionContent, SectionStyle, BlankContent, ElementStyle, PageElement, SECTION_LABELS } from '@/types/editor';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { X, Sparkles, Loader2, Type, Heading, ImageIcon, MousePointer, Minus, MoveVertical, Video, Columns, MessageCircle, Timer, List, Tag, Share2, MapPin, Code, Plus } from 'lucide-react';
+import { X, Sparkles, Loader2, Type, Heading, ImageIcon, MousePointer, Minus, MoveVertical, Video, Columns, MessageCircle, Timer, List, Tag, Share2, MapPin, Code, Plus, ChevronUp, ChevronDown } from 'lucide-react';
 import * as Icons from 'lucide-react';
 import { NavbarProperties } from './properties/NavbarProperties';
 import { HeroProperties } from './properties/HeroProperties';
@@ -242,10 +242,36 @@ export function PropertiesPanel({ section, onUpdateContent, onUpdateStyle, onClo
 
             {extraElements.length > 0 && (
               <div className="space-y-1">
-                {extraElements.map((el) => (
+                {extraElements.map((el, idx) => (
                   <div key={el.id} className="flex items-center justify-between px-2 py-1.5 rounded border border-border/50 text-xs">
                     <span className="text-muted-foreground">{el.type}</span>
-                    <button onClick={() => removeExtraElement(el.id)} className="text-destructive hover:text-destructive/80 text-[10px]">✕</button>
+                    <div className="flex items-center gap-0.5">
+                      <button
+                        onClick={() => {
+                          if (idx === 0) return;
+                          const newExtras = [...extraElements];
+                          [newExtras[idx - 1], newExtras[idx]] = [newExtras[idx], newExtras[idx - 1]];
+                          onUpdateContent({ ...(section.content as any), extraElements: newExtras });
+                        }}
+                        disabled={idx === 0}
+                        className="p-0.5 text-muted-foreground hover:text-foreground disabled:opacity-30"
+                      >
+                        <ChevronUp className="h-3 w-3" />
+                      </button>
+                      <button
+                        onClick={() => {
+                          if (idx === extraElements.length - 1) return;
+                          const newExtras = [...extraElements];
+                          [newExtras[idx], newExtras[idx + 1]] = [newExtras[idx + 1], newExtras[idx]];
+                          onUpdateContent({ ...(section.content as any), extraElements: newExtras });
+                        }}
+                        disabled={idx === extraElements.length - 1}
+                        className="p-0.5 text-muted-foreground hover:text-foreground disabled:opacity-30"
+                      >
+                        <ChevronDown className="h-3 w-3" />
+                      </button>
+                      <button onClick={() => removeExtraElement(el.id)} className="text-destructive hover:text-destructive/80 text-[10px] ml-1">✕</button>
+                    </div>
                   </div>
                 ))}
               </div>

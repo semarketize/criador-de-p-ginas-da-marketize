@@ -421,6 +421,33 @@ Número de secções desejado: ${sectionCount}.`;
 
       case 7:
         return (
+          <div className="space-y-3">
+            <div>
+              <label className="text-xs font-medium text-foreground mb-1.5 block">URLs de sites de referência</label>
+              <Textarea
+                placeholder="Cole até 3 URLs de sites que admira visualmente, um por linha..."
+                value={referenceUrls}
+                onChange={(e) => setReferenceUrls(e.target.value)}
+                rows={3}
+              />
+            </div>
+            <div>
+              <label className="text-xs font-medium text-foreground mb-1.5 block">Descreva o estilo visual desejado</label>
+              <Textarea
+                placeholder="Ex: minimalista com muito espaço branco, dark mode premium, colorido e moderno, corporate elegante..."
+                value={visualStyle}
+                onChange={(e) => setVisualStyle(e.target.value)}
+                rows={3}
+              />
+            </div>
+            <p className="text-[11px] text-muted-foreground">
+              👁️ Estas referências ajudam a IA a criar layouts mais criativos e alinhados com a sua visão. <span className="text-muted-foreground/70">(opcional)</span>
+            </p>
+          </div>
+        );
+
+      case 8:
+        return (
           <div className="grid grid-cols-2 gap-2">
             {TONES.map((t) => (
               <button
@@ -439,7 +466,7 @@ Número de secções desejado: ${sectionCount}.`;
           </div>
         );
 
-      case 8:
+      case 9:
         return (
           <div className="space-y-2">
             {SECTION_COUNTS.map((s) => (
@@ -464,7 +491,7 @@ Número de secções desejado: ${sectionCount}.`;
           </div>
         );
 
-      case 9: {
+      case 10: {
         const goalsLabels = pageGoals.map(g => PAGE_GOALS.find(pg => pg.value === g)?.label || g).join(', ');
         const summaryItems: { step: AIWizardStep; label: string; value: string }[] = [
           { step: 1, label: 'Tipo de negócio', value: getLabel(BUSINESS_TYPES, businessType) },
@@ -479,26 +506,39 @@ Número de secções desejado: ${sectionCount}.`;
           const kw = [keywords.trim() && `Keywords: ${keywords.slice(0, 40)}`, competitors.trim() && `Concorrentes: ${competitors.slice(0, 30)}`].filter(Boolean).join(' · ');
           summaryItems.push({ step: 6, label: 'SEO & Concorrência', value: kw });
         }
+        if (referenceUrls.trim() || visualStyle.trim()) {
+          const ref = [referenceUrls.trim() && `URLs`, visualStyle.trim() && visualStyle.slice(0, 40)].filter(Boolean).join(' · ');
+          summaryItems.push({ step: 7, label: 'Referências visuais', value: ref });
+        }
         summaryItems.push(
-          { step: 7, label: 'Tom', value: `${TONES.find(t => t.value === tone)?.emoji || ''} ${getLabel(TONES, tone)}` },
-          { step: 8, label: 'Secções', value: `${sectionCount} secções` },
+          { step: 8, label: 'Tom', value: `${TONES.find(t => t.value === tone)?.emoji || ''} ${getLabel(TONES, tone)}` },
+          { step: 9, label: 'Secções', value: `${sectionCount} secções` },
         );
 
         return (
-          <div className="space-y-2">
-            {summaryItems.map((item) => (
-              <div
-                key={item.step}
-                className="flex items-center justify-between p-3 rounded-lg border border-border bg-muted/20"
-              >
-                <div className="min-w-0 flex-1">
-                  <p className="text-[11px] font-medium text-muted-foreground uppercase tracking-wide">{item.label}</p>
-                  <p className="text-sm text-foreground truncate">{item.value}</p>
-                </div>
-                <button
-                  onClick={() => setWizardStep(item.step)}
-                  className="ml-3 shrink-0 text-xs text-primary hover:underline font-medium"
+          <ScrollArea className="max-h-[350px]">
+            <div className="space-y-2 pr-3">
+              {summaryItems.map((item) => (
+                <div
+                  key={item.step}
+                  className="flex items-center justify-between p-3 rounded-lg border border-border bg-muted/20"
                 >
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[11px] font-medium text-muted-foreground uppercase tracking-wide">{item.label}</p>
+                    <p className="text-sm text-foreground truncate">{item.value}</p>
+                  </div>
+                  <button
+                    onClick={() => setWizardStep(item.step)}
+                    className="ml-3 shrink-0 text-xs text-primary hover:underline font-medium"
+                  >
+                    Editar
+                  </button>
+                </div>
+              ))}
+            </div>
+          </ScrollArea>
+        );
+      }
                   Editar
                 </button>
               </div>
