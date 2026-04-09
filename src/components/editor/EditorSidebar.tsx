@@ -44,12 +44,14 @@ function SortableElementLayerItem({
   onSelect,
   onUpdateZIndex,
   onToggleLock,
+  onDelete,
 }: {
   element: PageElement;
   isSelected: boolean;
   onSelect: () => void;
   onUpdateZIndex: (z: number) => void;
   onToggleLock: () => void;
+  onDelete: () => void;
 }) {
   const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id: element.id });
   const [showZ, setShowZ] = useState(false);
@@ -87,6 +89,14 @@ function SortableElementLayerItem({
           title={isLocked ? 'Desbloquear' : 'Bloquear'}
         >
           {isLocked ? <Lock className="h-2.5 w-2.5" /> : <Unlock className="h-2.5 w-2.5" />}
+        </button>
+        <button
+          onClick={(e) => { e.stopPropagation(); if (!isLocked) onDelete(); }}
+          className={`p-0.5 opacity-0 group-hover/el:opacity-100 text-muted-foreground hover:text-destructive transition-opacity ${isLocked ? 'pointer-events-none' : ''}`}
+          title="Eliminar"
+          disabled={isLocked}
+        >
+          <Trash2 className="h-2.5 w-2.5" />
         </button>
         <button
           onClick={(e) => { e.stopPropagation(); setShowZ(!showZ); }}
@@ -128,6 +138,7 @@ interface SortableItemProps {
   onUpdateElementZIndex: (sectionId: string, elementId: string, z: number) => void;
   onReorderElements: (sectionId: string, elements: PageElement[]) => void;
   onToggleElementLock: (sectionId: string, elementId: string) => void;
+  onDeleteElement: (sectionId: string, elementId: string) => void;
 }
 
 function SortableItem({
@@ -142,6 +153,7 @@ function SortableItem({
   onUpdateElementZIndex,
   onReorderElements,
   onToggleElementLock,
+  onDeleteElement,
 }: SortableItemProps) {
   const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id: section.id });
   const [expanded, setExpanded] = useState(false);
@@ -225,6 +237,7 @@ function SortableItem({
                   onSelect={() => { onClick(); onSelectElement(el.id); }}
                   onUpdateZIndex={(z) => onUpdateElementZIndex(section.id, el.id, z)}
                   onToggleLock={() => onToggleElementLock(section.id, el.id)}
+                  onDelete={() => onDeleteElement(section.id, el.id)}
                 />
               ))}
             </SortableContext>
@@ -326,6 +339,19 @@ export function EditorSidebar({
     }
   };
 
+  const handleDeleteElement = (sectionId: string, elementId: string) => {
+    const section = sections.find((s) => s.id === sectionId);
+    if (!section) return;
+
+    if (section.type === 'blank') {
+      const content = section.content as BlankContent;
+      onUpdateSection(sectionId, { ...content, elements: content.elements.filter((el) => el.id !== elementId) });
+    } else {
+      const content = section.content as any;
+      onUpdateSection(sectionId, { ...content, extraElements: (content.extraElements || []).filter((el: PageElement) => el.id !== elementId) });
+    }
+  };
+
   return (
     <div className="w-[220px] border-r border-border bg-card flex flex-col shrink-0">
       <div className="p-3 border-b border-border flex items-center justify-between">
@@ -362,6 +388,7 @@ export function EditorSidebar({
                 onUpdateElementZIndex={handleUpdateElementZIndex}
                 onReorderElements={onReorderElements}
                 onToggleElementLock={handleToggleElementLock}
+                onDeleteElement={handleDeleteElement}
               />
             ))}
           </SortableContext>
