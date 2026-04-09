@@ -2,6 +2,7 @@ import { FaqContent } from '@/types/editor';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { InlineEditable } from '../InlineEditable';
 import { CSSProperties } from 'react';
+import { StaggerItem } from './StaggerItem';
 
 interface Props {
   content: FaqContent;
@@ -67,10 +68,10 @@ export function FaqSection({ content, onUpdate }: Props) {
             {header}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {content.items.map((item, i) => (
-                <div key={i}>
+                <StaggerItem key={i} index={i}>
                   <h3 className="font-semibold text-foreground">{renderQ(item, i)}</h3>
                   <p className="mt-2 text-sm text-muted-foreground">{renderA(item, i)}</p>
-                </div>
+                </StaggerItem>
               ))}
             </div>
           </div>
@@ -84,10 +85,10 @@ export function FaqSection({ content, onUpdate }: Props) {
             {header}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               {content.items.map((item, i) => (
-                <div key={i} className="bg-card rounded-xl p-6 border border-border/50 shadow-sm">
+                <StaggerItem key={i} index={i} className="bg-card rounded-xl p-6 border border-border/50 shadow-sm">
                   <h3 className="font-semibold text-foreground">{renderQ(item, i)}</h3>
                   <p className="mt-3 text-sm text-muted-foreground">{renderA(item, i)}</p>
-                </div>
+                </StaggerItem>
               ))}
             </div>
           </div>
@@ -101,10 +102,10 @@ export function FaqSection({ content, onUpdate }: Props) {
             {header}
             <div className="space-y-8">
               {content.items.map((item, i) => (
-                <div key={i}>
+                <StaggerItem key={i} index={i}>
                   <h3 className="text-lg font-semibold text-foreground">{renderQ(item, i)}</h3>
                   <p className="mt-2 text-muted-foreground">{renderA(item, i)}</p>
-                </div>
+                </StaggerItem>
               ))}
             </div>
           </div>
