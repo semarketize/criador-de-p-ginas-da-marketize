@@ -275,6 +275,34 @@ export function StyleProperties({ style, onUpdate }: Props) {
           <Switch checked={style.visibleMobile !== false} onCheckedChange={(v) => set('visibleMobile', v)} />
         </div>
       </div>
+
+      {/* Mobile Overrides */}
+      <div className="space-y-3 border-t border-border pt-4">
+        <Label className="text-xs font-semibold flex items-center gap-1.5">
+          <Smartphone className="h-3.5 w-3.5" />
+          Ajustes Mobile
+        </Label>
+        <div className="space-y-2">
+          <Label className="text-xs">Espaçamento Vertical Mobile: {style.mobilePaddingY ?? style.paddingY ?? 80}px</Label>
+          <Slider
+            value={[style.mobilePaddingY ?? style.paddingY ?? 80]}
+            onValueChange={([v]) => set('mobilePaddingY', v)}
+            min={0}
+            max={200}
+            step={4}
+          />
+        </div>
+        <div className="space-y-2">
+          <Label className="text-xs">Escala de Fonte Mobile: {style.mobileFontScale ?? 100}%</Label>
+          <Slider
+            value={[style.mobileFontScale ?? 100]}
+            onValueChange={([v]) => set('mobileFontScale', v)}
+            min={60}
+            max={120}
+            step={5}
+          />
+        </div>
+      </div>
     </div>
   );
 }

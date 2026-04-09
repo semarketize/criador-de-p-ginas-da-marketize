@@ -135,12 +135,14 @@ export function TestimonialsSection({ content, onUpdate }: Props) {
         </section>
       );
 
-    case 'grid':
+    case 'grid': {
+      const cols = content.columns || 3;
+      const gridCls = cols === 1 ? 'grid-cols-1' : cols === 2 ? 'md:grid-cols-2' : cols === 4 ? 'md:grid-cols-4' : 'md:grid-cols-3';
       return (
         <section className="py-20 px-6 bg-muted/30">
           <div className="mx-auto max-w-5xl">
             {header}
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <div className={`grid grid-cols-1 ${gridCls} gap-5`}>
               {content.items.map((item, i) => (
                 <div key={i} className="bg-card rounded-xl p-5 shadow-sm border border-border/50">
                   <Quote className="h-4 w-4 mb-2" style={{ color: 'hsl(var(--theme-primary) / 0.4)' }} />
@@ -158,7 +160,7 @@ export function TestimonialsSection({ content, onUpdate }: Props) {
           </div>
         </section>
       );
-
+    }
     case 'carousel':
       return (
         <section className="py-20 px-6 bg-muted/30">
@@ -186,12 +188,14 @@ export function TestimonialsSection({ content, onUpdate }: Props) {
       );
 
     case 'cards':
-    default:
+    default: {
+      const cardCols = content.columns || 2;
+      const cardGridCls = cardCols === 1 ? 'grid-cols-1' : cardCols === 3 ? 'md:grid-cols-3' : cardCols === 4 ? 'md:grid-cols-4' : 'md:grid-cols-2';
       return (
         <section className="py-20 px-6 bg-muted/30">
           <div className="mx-auto max-w-5xl">
             {header}
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div className={`grid grid-cols-1 ${cardGridCls} gap-6`}>
               {content.items.map((item, i) => (
                 <div key={i} className="bg-card rounded-xl p-6 shadow-sm border border-border/50">
                   <Quote className="h-5 w-5 mb-3" style={{ color: 'hsl(var(--theme-primary) / 0.4)' }} />
@@ -209,5 +213,6 @@ export function TestimonialsSection({ content, onUpdate }: Props) {
           </div>
         </section>
       );
+    }
   }
 }

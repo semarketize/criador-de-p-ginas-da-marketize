@@ -12,7 +12,7 @@ import { StatsSection } from './sections/StatsSection';
 import { LogoBarSection } from './sections/LogoBarSection';
 import { BlankSection } from './sections/BlankSection';
 import { motion } from 'framer-motion';
-import { useRef, useEffect, useState } from 'react';
+import { useRef, useEffect, useState, useMemo } from 'react';
 import { RenderElement } from './sections/BlankSection';
 
 interface Props {
@@ -54,11 +54,15 @@ export function SectionRenderer({ section, onUpdateContent, selectedElementId, o
 
 
   const s = section.style || {};
+  const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
+
   const sectionStyle: React.CSSProperties = {};
   if (s.backgroundColor) sectionStyle.backgroundColor = s.backgroundColor;
-  if (s.paddingY !== undefined) {
-    sectionStyle.paddingTop = `${s.paddingY}px`;
-    sectionStyle.paddingBottom = `${s.paddingY}px`;
+
+  const effectivePaddingY = isMobile && s.mobilePaddingY !== undefined ? s.mobilePaddingY : s.paddingY;
+  if (effectivePaddingY !== undefined) {
+    sectionStyle.paddingTop = `${effectivePaddingY}px`;
+    sectionStyle.paddingBottom = `${effectivePaddingY}px`;
   }
   if (s.opacity !== undefined && s.opacity < 100) sectionStyle.opacity = s.opacity / 100;
   if (s.shadow && s.shadow !== 'none') sectionStyle.boxShadow = SHADOW_MAP[s.shadow];
@@ -68,6 +72,11 @@ export function SectionRenderer({ section, onUpdateContent, selectedElementId, o
     sectionStyle.backgroundSize = 'cover';
     sectionStyle.backgroundPosition = 'center';
     sectionStyle.position = 'relative';
+  }
+
+  const mobileFontScale = isMobile && s.mobileFontScale && s.mobileFontScale !== 100 ? s.mobileFontScale / 100 : undefined;
+  if (mobileFontScale) {
+    sectionStyle.fontSize = `${mobileFontScale}em`;
   }
 
   const renderSection = () => {

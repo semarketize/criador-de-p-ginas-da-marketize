@@ -75,6 +75,7 @@ export function FeaturesProperties({ content, onUpdate }: Props) {
         <Select value={String(content.columns || 3)} onValueChange={(v) => set('columns', Number(v))}>
           <SelectTrigger><SelectValue /></SelectTrigger>
           <SelectContent>
+            <SelectItem value="1">1 Coluna</SelectItem>
             <SelectItem value="2">2 Colunas</SelectItem>
             <SelectItem value="3">3 Colunas</SelectItem>
             <SelectItem value="4">4 Colunas</SelectItem>

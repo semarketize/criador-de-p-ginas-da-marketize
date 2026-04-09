@@ -24,7 +24,7 @@ function FeatureIcon({ name, color, bgColor }: { name: string; color?: string; b
 
 export function FeaturesSection({ content, onUpdate }: Props) {
   const cols = content.columns || 3;
-  const gridClass = cols === 2 ? 'md:grid-cols-2' : cols === 4 ? 'md:grid-cols-4' : 'md:grid-cols-3';
+  const gridClass = cols === 1 ? 'grid-cols-1' : cols === 2 ? 'md:grid-cols-2' : cols === 4 ? 'md:grid-cols-4' : 'md:grid-cols-3';
 
   const set = <K extends keyof FeaturesContent>(key: K, value: FeaturesContent[K]) =>
     onUpdate?.({ ...content, [key]: value });

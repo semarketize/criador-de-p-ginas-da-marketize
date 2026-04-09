@@ -13,6 +13,8 @@ export interface SectionStyle {
   borderRadius?: number;
   backgroundImage?: string;
   backgroundOverlay?: string;
+  mobilePaddingY?: number;
+  mobileFontScale?: number;
 }
 
 // ── Common text styling for template sections ──
@@ -206,6 +208,8 @@ export interface HeroContent {
   logoSize?: number;
   heroStats?: { value: string; label: string }[];
   variant: 'centered' | 'split' | 'minimal' | 'gradient' | 'full-image' | 'video-bg' | 'hero-video' | 'hero-stats';
+  imageMode?: 'cover' | 'contain';
+  imagePosition?: 'right' | 'left' | 'background' | 'below';
   titleStyle?: TextStyle;
   subtitleStyle?: TextStyle;
   ctaStyle?: { bgColor?: string; textColor?: string; borderRadius?: number; fontSize?: number };
@@ -256,6 +260,7 @@ export interface TestimonialsContent {
   title: string;
   items: TestimonialItem[];
   variant: 'cards' | 'carousel' | 'simple' | 'large-quote' | 'minimal' | 'grid';
+  columns?: number;
   titleStyle?: TextStyle;
   quoteColor?: string;
   authorColor?: string;
