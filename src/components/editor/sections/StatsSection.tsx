@@ -1,6 +1,7 @@
 import { StatsContent } from '@/types/editor';
 import { InlineEditable } from '../InlineEditable';
 import { CSSProperties } from 'react';
+import { StaggerItem } from './StaggerItem';
 
 interface Props {
   content: StatsContent;
@@ -51,14 +52,14 @@ export function StatsSection({ content, onUpdate }: Props) {
     onUpdate ? <InlineEditable value={item.label} onChange={(v) => updateItem(i, 'label', v)} as="span" /> : <>{item.label}</>;
 
   const renderItem = (item: typeof content.items[0], i: number) => (
-    <div key={i} className="text-center">
+    <StaggerItem key={i} index={i} className="text-center">
       <div className="text-3xl md:text-4xl font-bold" style={{ fontFamily: 'var(--theme-font-display, inherit)' }}>
         {item.prefix}{renderValue(item, i)}{item.suffix}
       </div>
       <div className="mt-2 text-sm text-muted-foreground" style={{ fontFamily: 'var(--theme-font-body, inherit)' }}>
         {renderLabel(item, i)}
       </div>
-    </div>
+    </StaggerItem>
   );
 
   switch (content.variant) {
@@ -71,12 +72,12 @@ export function StatsSection({ content, onUpdate }: Props) {
             )}
             <div className={`grid gap-6 grid-cols-2 md:grid-cols-${Math.min(content.items.length, 4)}`}>
               {content.items.map((item, i) => (
-                <div key={i} className="bg-card border border-border rounded-xl p-8 text-center shadow-sm">
+                <StaggerItem key={i} index={i} className="bg-card border border-border rounded-xl p-8 text-center shadow-sm">
                   <div className="text-3xl md:text-4xl font-bold" style={{ color: 'hsl(var(--theme-primary))', fontFamily: 'var(--theme-font-display, inherit)' }}>
                     {item.prefix}{renderValue(item, i)}{item.suffix}
                   </div>
                   <div className="mt-2 text-sm text-muted-foreground">{renderLabel(item, i)}</div>
-                </div>
+                </StaggerItem>
               ))}
             </div>
           </div>
@@ -105,12 +106,12 @@ export function StatsSection({ content, onUpdate }: Props) {
             {content.subtitle && <p className="mt-3 text-lg" style={{ ...subtitleDynamic, color: content.subtitleStyle?.color || 'hsl(var(--theme-primary-fg) / 0.8)' }}>{onUpdate ? <InlineEditable value={content.subtitle} onChange={(v) => set('subtitle', v)} as="span" multiline /> : content.subtitle}</p>}
             <div className={`mt-12 grid gap-8 grid-cols-2 md:grid-cols-${Math.min(content.items.length, 4)}`}>
               {content.items.map((item, i) => (
-                <div key={i} className="text-center">
+                <StaggerItem key={i} index={i} className="text-center">
                   <div className="text-3xl md:text-5xl font-bold" style={{ color: 'hsl(var(--theme-primary-fg))' }}>
                     {item.prefix}{renderValue(item, i)}{item.suffix}
                   </div>
                   <div className="mt-2 text-sm" style={{ color: 'hsl(var(--theme-primary-fg) / 0.7)' }}>{renderLabel(item, i)}</div>
-                </div>
+                </StaggerItem>
               ))}
             </div>
           </div>
