@@ -1,26 +1,130 @@
-import { Section, SECTION_LABELS, SectionType, createDefaultSection } from '@/types/editor';
+import { Section, SECTION_LABELS, SectionType, createDefaultSection, BlankContent, PageElement } from '@/types/editor';
 import { SectionGallery } from './SectionGallery';
 import { useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
 import { DndContext, closestCenter, KeyboardSensor, PointerSensor, useSensor, useSensors, DragEndEvent } from '@dnd-kit/core';
 import { SortableContext, sortableKeyboardCoordinates, verticalListSortingStrategy, arrayMove } from '@dnd-kit/sortable';
-import { GripVertical, Eye, EyeOff, Trash2, Plus, Copy } from 'lucide-react';
+import { GripVertical, Eye, EyeOff, Trash2, Plus, Copy, ChevronRight, ChevronDown, Layers, Type, Heading, ImageIcon, MousePointer, Minus, MoveVertical, Video, Columns, MessageCircle, Timer, List, Tag, Share2, MapPin, Code } from 'lucide-react';
+import * as Icons from 'lucide-react';
 import { Button } from '@/components/ui/button';
 import { Popover, PopoverContent, PopoverTrigger } from '@/components/ui/popover';
 import { nanoid } from 'nanoid';
 import { useState } from 'react';
+import { Slider } from '@/components/ui/slider';
+
+const ELEMENT_ICON_MAP: Record<string, any> = {
+  heading: Heading,
+  text: Type,
+  image: ImageIcon,
+  button: MousePointer,
+  divider: Minus,
+  spacer: MoveVertical,
+  icon: (Icons as any).Star,
+  video: Video,
+  columns: Columns,
+  whatsapp: MessageCircle,
+  countdown: Timer,
+  list: List,
+  badge: Tag,
+  'social-icons': Share2,
+  map: MapPin,
+  'html-embed': Code,
+};
+
+function getElementsForSection(section: Section): PageElement[] {
+  if (section.type === 'blank') {
+    return (section.content as BlankContent).elements || [];
+  }
+  return ((section.content as any).extraElements || []) as PageElement[];
+}
+
+function ElementLayerItem({
+  element,
+  isSelected,
+  onSelect,
+  onUpdateZIndex,
+}: {
+  element: PageElement;
+  isSelected: boolean;
+  onSelect: () => void;
+  onUpdateZIndex: (z: number) => void;
+}) {
+  const [showZ, setShowZ] = useState(false);
+  const Icon = ELEMENT_ICON_MAP[element.type] || Type;
+  const zIndex = element.elementStyle?.zIndex ?? 0;
+  const label = element.type === 'heading'
+    ? (element.props?.text?.substring(0, 18) || 'Título')
+    : element.type === 'text'
+      ? (element.props?.text?.substring(0, 18) || 'Texto')
+      : element.type === 'button'
+        ? (element.props?.text?.substring(0, 18) || 'Botão')
+        : element.type;
+
+  return (
+    <div className="ml-4">
+      <div
+        className={`flex items-center gap-1 px-1.5 py-1 rounded text-[11px] cursor-pointer transition-colors group/el ${
+          isSelected ? 'bg-primary/15 text-primary' : 'text-muted-foreground hover:bg-muted hover:text-foreground'
+        }`}
+        onClick={onSelect}
+      >
+        <Icon className="h-3 w-3 shrink-0" />
+        <span className="flex-1 truncate">{label}</span>
+        <button
+          onClick={(e) => { e.stopPropagation(); setShowZ(!showZ); }}
+          className={`px-1 py-0.5 rounded text-[9px] font-mono transition-colors ${
+            zIndex !== 0 ? 'bg-primary/10 text-primary' : 'opacity-0 group-hover/el:opacity-100 text-muted-foreground hover:text-foreground'
+          }`}
+          title="z-index"
+        >
+          z:{zIndex}
+        </button>
+      </div>
+      {showZ && (
+        <div className="ml-4 mr-1 py-1 flex items-center gap-2">
+          <span className="text-[9px] text-muted-foreground w-6">z-idx</span>
+          <Slider
+            value={[zIndex]}
+            onValueChange={([v]) => onUpdateZIndex(v)}
+            min={-10}
+            max={50}
+            step={1}
+            className="flex-1"
+          />
+          <span className="text-[9px] font-mono text-muted-foreground w-5 text-right">{zIndex}</span>
+        </div>
+      )}
+    </div>
+  );
+}
 
 interface SortableItemProps {
   section: Section;
   isActive: boolean;
+  selectedElementId: string | null;
   onClick: () => void;
   onToggleVisibility: () => void;
   onDelete: () => void;
   onDuplicate: () => void;
+  onSelectElement: (id: string | null) => void;
+  onUpdateElementZIndex: (sectionId: string, elementId: string, z: number) => void;
 }
 
-function SortableItem({ section, isActive, onClick, onToggleVisibility, onDelete, onDuplicate }: SortableItemProps) {
+function SortableItem({
+  section,
+  isActive,
+  selectedElementId,
+  onClick,
+  onToggleVisibility,
+  onDelete,
+  onDuplicate,
+  onSelectElement,
+  onUpdateElementZIndex,
+}: SortableItemProps) {
   const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id: section.id });
+  const [expanded, setExpanded] = useState(false);
+  const elements = getElementsForSection(section);
+  const hasChildren = elements.length > 0;
 
   const style = {
     transform: CSS.Transform.toString(transform),
@@ -28,37 +132,64 @@ function SortableItem({ section, isActive, onClick, onToggleVisibility, onDelete
   };
 
   return (
-    <div
-      ref={setNodeRef}
-      style={style}
-      className={`flex items-center gap-1.5 px-2 py-1.5 rounded-md text-sm cursor-pointer transition-colors group ${
-        isActive ? 'bg-primary/10 text-primary' : 'text-foreground hover:bg-muted'
-      } ${!section.visible ? 'opacity-40' : ''}`}
-      onClick={onClick}
-    >
-      <button {...attributes} {...listeners} className="cursor-grab active:cursor-grabbing p-0.5 text-muted-foreground">
-        <GripVertical className="h-3.5 w-3.5" />
-      </button>
-      <span className="flex-1 truncate text-xs font-medium">{SECTION_LABELS[section.type]}</span>
-      <button
-        onClick={(e) => { e.stopPropagation(); onDuplicate(); }}
-        className="opacity-0 group-hover:opacity-100 p-0.5 text-muted-foreground hover:text-foreground transition-opacity"
-        title="Duplicar"
+    <div ref={setNodeRef} style={style}>
+      <div
+        className={`flex items-center gap-1 px-2 py-1.5 rounded-md text-sm cursor-pointer transition-colors group ${
+          isActive ? 'bg-primary/10 text-primary' : 'text-foreground hover:bg-muted'
+        } ${!section.visible ? 'opacity-40' : ''}`}
+        onClick={() => { onClick(); if (!expanded && hasChildren) setExpanded(true); }}
       >
-        <Copy className="h-3 w-3" />
-      </button>
-      <button
-        onClick={(e) => { e.stopPropagation(); onToggleVisibility(); }}
-        className="opacity-0 group-hover:opacity-100 p-0.5 text-muted-foreground hover:text-foreground transition-opacity"
-      >
-        {section.visible ? <Eye className="h-3 w-3" /> : <EyeOff className="h-3 w-3" />}
-      </button>
-      <button
-        onClick={(e) => { e.stopPropagation(); onDelete(); }}
-        className="opacity-0 group-hover:opacity-100 p-0.5 text-muted-foreground hover:text-destructive transition-opacity"
-      >
-        <Trash2 className="h-3 w-3" />
-      </button>
+        <button {...attributes} {...listeners} className="cursor-grab active:cursor-grabbing p-0.5 text-muted-foreground">
+          <GripVertical className="h-3.5 w-3.5" />
+        </button>
+        {hasChildren && (
+          <button
+            onClick={(e) => { e.stopPropagation(); setExpanded(!expanded); }}
+            className="p-0.5 text-muted-foreground hover:text-foreground"
+          >
+            {expanded ? <ChevronDown className="h-3 w-3" /> : <ChevronRight className="h-3 w-3" />}
+          </button>
+        )}
+        {!hasChildren && <div className="w-4" />}
+        <span className="flex-1 truncate text-xs font-medium">{SECTION_LABELS[section.type]}</span>
+        {hasChildren && (
+          <span className="text-[9px] text-muted-foreground tabular-nums">{elements.length}</span>
+        )}
+        <button
+          onClick={(e) => { e.stopPropagation(); onDuplicate(); }}
+          className="opacity-0 group-hover:opacity-100 p-0.5 text-muted-foreground hover:text-foreground transition-opacity"
+          title="Duplicar"
+        >
+          <Copy className="h-3 w-3" />
+        </button>
+        <button
+          onClick={(e) => { e.stopPropagation(); onToggleVisibility(); }}
+          className="opacity-0 group-hover:opacity-100 p-0.5 text-muted-foreground hover:text-foreground transition-opacity"
+        >
+          {section.visible ? <Eye className="h-3 w-3" /> : <EyeOff className="h-3 w-3" />}
+        </button>
+        <button
+          onClick={(e) => { e.stopPropagation(); onDelete(); }}
+          className="opacity-0 group-hover:opacity-100 p-0.5 text-muted-foreground hover:text-destructive transition-opacity"
+        >
+          <Trash2 className="h-3 w-3" />
+        </button>
+      </div>
+
+      {/* Children layers */}
+      {expanded && hasChildren && (
+        <div className="py-0.5 border-l border-border/40 ml-4 mb-1">
+          {elements.map((el) => (
+            <ElementLayerItem
+              key={el.id}
+              element={el}
+              isSelected={selectedElementId === el.id}
+              onSelect={() => { onClick(); onSelectElement(el.id); }}
+              onUpdateZIndex={(z) => onUpdateElementZIndex(section.id, el.id, z)}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
@@ -66,17 +197,32 @@ function SortableItem({ section, isActive, onClick, onToggleVisibility, onDelete
 interface Props {
   sections: Section[];
   activeId: string | null;
+  selectedElementId: string | null;
   onSelectSection: (id: string) => void;
+  onSelectElement: (id: string | null) => void;
   onReorder: (sections: Section[]) => void;
   onToggleVisibility: (id: string) => void;
   onDelete: (id: string) => void;
   onAdd: (section: Section) => void;
   onDuplicate: (id: string) => void;
+  onUpdateSection: (sectionId: string, content: any) => void;
 }
 
 const SECTION_TYPES: SectionType[] = ['navbar', 'hero', 'features', 'cta', 'testimonials', 'faq', 'footer', 'pricing', 'contact', 'stats', 'logobar', 'blank'];
 
-export function EditorSidebar({ sections, activeId, onSelectSection, onReorder, onToggleVisibility, onDelete, onAdd, onDuplicate }: Props) {
+export function EditorSidebar({
+  sections,
+  activeId,
+  selectedElementId,
+  onSelectSection,
+  onSelectElement,
+  onReorder,
+  onToggleVisibility,
+  onDelete,
+  onAdd,
+  onDuplicate,
+  onUpdateSection,
+}: Props) {
   const [addOpen, setAddOpen] = useState(false);
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 5 } }),
@@ -97,10 +243,37 @@ export function EditorSidebar({ sections, activeId, onSelectSection, onReorder, 
     setAddOpen(false);
   };
 
+  const handleUpdateElementZIndex = (sectionId: string, elementId: string, z: number) => {
+    const section = sections.find((s) => s.id === sectionId);
+    if (!section) return;
+
+    if (section.type === 'blank') {
+      const content = section.content as BlankContent;
+      onUpdateSection(sectionId, {
+        ...content,
+        elements: content.elements.map((el) =>
+          el.id === elementId ? { ...el, elementStyle: { ...el.elementStyle, zIndex: z } } : el
+        ),
+      });
+    } else {
+      const content = section.content as any;
+      const extras = content.extraElements || [];
+      onUpdateSection(sectionId, {
+        ...content,
+        extraElements: extras.map((el: PageElement) =>
+          el.id === elementId ? { ...el, elementStyle: { ...el.elementStyle, zIndex: z } } : el
+        ),
+      });
+    }
+  };
+
   return (
     <div className="w-[220px] border-r border-border bg-card flex flex-col shrink-0">
       <div className="p-3 border-b border-border flex items-center justify-between">
-        <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Secções</span>
+        <div className="flex items-center gap-1.5">
+          <Layers className="h-3.5 w-3.5 text-muted-foreground" />
+          <span className="text-xs font-semibold text-muted-foreground uppercase tracking-wider">Camadas</span>
+        </div>
         <Popover open={addOpen} onOpenChange={setAddOpen}>
           <PopoverTrigger asChild>
             <Button variant="ghost" size="icon" className="h-6 w-6">
@@ -121,10 +294,13 @@ export function EditorSidebar({ sections, activeId, onSelectSection, onReorder, 
                 key={section.id}
                 section={section}
                 isActive={section.id === activeId}
+                selectedElementId={activeId === section.id ? selectedElementId : null}
                 onClick={() => onSelectSection(section.id)}
                 onToggleVisibility={() => onToggleVisibility(section.id)}
                 onDelete={() => onDelete(section.id)}
                 onDuplicate={() => onDuplicate(section.id)}
+                onSelectElement={onSelectElement}
+                onUpdateElementZIndex={handleUpdateElementZIndex}
               />
             ))}
           </SortableContext>
