@@ -24,7 +24,7 @@ function FeatureIcon({ name, color, bgColor }: { name: string; color?: string; b
   return Icon ? <Icon className="h-6 w-6" style={color ? { color } : undefined} /> : <span className="text-xs">{name}</span>;
 }
 
-export function FeaturesSection({ content, onUpdate }: Props) {
+export function FeaturesSection({ content, onUpdate, staggerDisabled }: Props) {
   const cols = content.columns || 3;
   const gridClass = cols === 1 ? 'grid-cols-1' : cols === 2 ? 'md:grid-cols-2' : cols === 4 ? 'md:grid-cols-4' : 'md:grid-cols-3';
 
