@@ -354,9 +354,11 @@ export function PropertiesPanel({ section, onUpdateContent, onUpdateStyle, onClo
     }
   };
 
-  const panelTitle = isBlank && selectedElement
+  const panelTitle = (isBlank && selectedElement)
     ? `Elemento: ${selectedElement.type}`
-    : SECTION_LABELS[section.type];
+    : selectedExtraElement
+      ? `Elemento: ${selectedExtraElement.type}`
+      : SECTION_LABELS[section.type];
 
   return (
     <div className="w-[320px] border-l border-border bg-card flex flex-col shrink-0 h-full">
