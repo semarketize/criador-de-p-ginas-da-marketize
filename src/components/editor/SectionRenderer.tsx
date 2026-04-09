@@ -199,3 +199,4 @@ export function SectionRenderer({ section, onUpdateContent, selectedElementId, o
     </div>
   );
 }
+
