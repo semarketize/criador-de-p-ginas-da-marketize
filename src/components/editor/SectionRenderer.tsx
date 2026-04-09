@@ -12,7 +12,7 @@ import { StatsSection } from './sections/StatsSection';
 import { LogoBarSection } from './sections/LogoBarSection';
 import { BlankSection } from './sections/BlankSection';
 import { motion } from 'framer-motion';
-import { useRef, useEffect, useState, useMemo } from 'react';
+import { useRef, useEffect, useState } from 'react';
 import { RenderElement } from './sections/BlankSection';
 import { SortableContext, verticalListSortingStrategy, useSortable } from '@dnd-kit/sortable';
 import { CSS } from '@dnd-kit/utilities';
@@ -41,6 +41,7 @@ const ANIMATION_VARIANTS: Record<string, any> = {
   zoom: { hidden: { opacity: 0, scale: 0.9 }, visible: { opacity: 1, scale: 1 } },
   shake: { hidden: { opacity: 0, x: -10 }, visible: { opacity: 1, x: 0, transition: { type: 'spring', stiffness: 500 } } },
 };
+
 function SortableExtraElement({ element, isEditing, isSelected, onSelect }: {
   element: PageElement;
   isEditing: boolean;
@@ -66,6 +67,7 @@ function SortableExtraElement({ element, isEditing, isSelected, onSelect }: {
       <RenderElement element={element} isEditing={isEditing} isSelected={isSelected} onSelect={onSelect} />
     </div>
   );
+}
 
 export function SectionRenderer({ section, onUpdateContent, selectedElementId, onSelectElement }: Props) {
   const [isInView, setIsInView] = useState(false);
@@ -79,7 +81,6 @@ export function SectionRenderer({ section, onUpdateContent, selectedElementId, o
   }, []);
 
   if (!section.visible) return null;
-}
 
   const s = section.style || {};
   const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
