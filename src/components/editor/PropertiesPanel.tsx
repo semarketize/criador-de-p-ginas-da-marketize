@@ -1,6 +1,6 @@
 import { Section, SectionContent, SectionStyle, BlankContent, ElementStyle, PageElement, SECTION_LABELS } from '@/types/editor';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { X, Sparkles, Loader2, Type, Heading, ImageIcon, MousePointer, Minus, MoveVertical, Video, Columns, MessageCircle, Timer, List, Tag, Share2, MapPin, Code, Plus, ChevronUp, ChevronDown } from 'lucide-react';
+import { X, Sparkles, Loader2, Type, Heading, ImageIcon, MousePointer, Minus, MoveVertical, Video, Columns, MessageCircle, Timer, List, Tag, Share2, MapPin, Code, Plus, ChevronUp, ChevronDown, Lock } from 'lucide-react';
 import * as Icons from 'lucide-react';
 import { NavbarProperties } from './properties/NavbarProperties';
 import { HeroProperties } from './properties/HeroProperties';
