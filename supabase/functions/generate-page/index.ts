@@ -6,13 +6,13 @@ const corsHeaders = {
     "authorization, x-client-info, apikey, content-type, x-supabase-client-platform, x-supabase-client-platform-version, x-supabase-client-runtime, x-supabase-client-runtime-version",
 };
 
-const SYSTEM_PROMPT = `You are a landing page generator for small and medium businesses (PMEs).
+const SYSTEM_PROMPT = `You are a creative landing page generator for small and medium businesses (PMEs).
 Given a strategic briefing about a business, generate a complete landing page structure as JSON.
 
 You MUST return ONLY valid JSON (no markdown, no explanation) with this exact structure:
 {
   "title": "Page title",
-  "theme": { "palette": "slate|blue|emerald|violet|rose", "fonts": "modern|classic|bold" },
+  "theme": { "palette": "slate|blue|emerald|violet|rose|amber|cyan|indigo|coral|teal|crimson|luxury", "fonts": "modern|classic|bold" },
   "sections": [
     {
       "type": "hero",
@@ -21,7 +21,10 @@ You MUST return ONLY valid JSON (no markdown, no explanation) with this exact st
         "subtitle": "...",
         "ctaText": "...",
         "ctaLink": "#contact",
-        "variant": "centered"
+        "variant": "centered|split|minimal|gradient|full-image|video-bg|hero-stats",
+        "titleStyle": { "color": "#hex", "fontSize": 48, "fontWeight": "800" },
+        "subtitleStyle": { "color": "#hex", "fontSize": 18 },
+        "ctaStyle": { "bgColor": "#hex", "textColor": "#hex", "borderRadius": 8 }
       }
     },
     {
@@ -30,9 +33,19 @@ You MUST return ONLY valid JSON (no markdown, no explanation) with this exact st
         "title": "...",
         "subtitle": "...",
         "items": [
-          { "icon": "Zap|Shield|TrendingUp|Star|Heart|Globe", "title": "...", "description": "..." }
+          { "icon": "Zap|Shield|TrendingUp|Star|Heart|Globe|Rocket|Target|Award|CheckCircle|Clock|Users|BarChart|Lock|Lightbulb|Layers", "title": "...", "description": "..." }
         ],
-        "variant": "grid"
+        "variant": "grid|list|cards|icon-left|bordered|alternating",
+        "columns": 3
+      }
+    },
+    {
+      "type": "stats",
+      "content": {
+        "title": "...",
+        "subtitle": "...",
+        "items": [{ "value": "500", "label": "...", "suffix": "+" }],
+        "variant": "inline|cards|centered|gradient"
       }
     },
     {
@@ -42,7 +55,7 @@ You MUST return ONLY valid JSON (no markdown, no explanation) with this exact st
         "subtitle": "...",
         "buttonText": "...",
         "buttonLink": "#",
-        "variant": "banner"
+        "variant": "banner|card|minimal|split-image|gradient|floating"
       }
     },
     {
@@ -52,7 +65,7 @@ You MUST return ONLY valid JSON (no markdown, no explanation) with this exact st
         "items": [
           { "quote": "...", "author": "...", "role": "...", "avatarUrl": "" }
         ],
-        "variant": "cards"
+        "variant": "cards|carousel|simple|large-quote|minimal|grid"
       }
     },
     {
@@ -63,7 +76,28 @@ You MUST return ONLY valid JSON (no markdown, no explanation) with this exact st
         "items": [
           { "question": "...", "answer": "..." }
         ],
-        "variant": "accordion"
+        "variant": "accordion|two-column|cards|minimal"
+      }
+    },
+    {
+      "type": "pricing",
+      "content": {
+        "title": "...",
+        "subtitle": "...",
+        "plans": [
+          { "name": "...", "price": "29", "period": "/mês", "description": "...", "features": ["..."], "ctaText": "...", "ctaLink": "#", "highlighted": false }
+        ],
+        "variant": "cards|comparison|minimal|gradient"
+      }
+    },
+    {
+      "type": "contact",
+      "content": {
+        "title": "...",
+        "subtitle": "...",
+        "fields": [{ "label": "Nome", "type": "text", "required": true }],
+        "buttonText": "Enviar",
+        "variant": "simple|split|card|minimal"
       }
     },
     {
@@ -73,18 +107,25 @@ You MUST return ONLY valid JSON (no markdown, no explanation) with this exact st
         "description": "...",
         "links": [{ "label": "...", "url": "#" }],
         "socialLinks": [],
-        "variant": "simple"
+        "variant": "simple|columns|minimal|centered|dark-gradient"
       }
     }
   ]
 }
 
-Rules:
+CREATIVE LAYOUT RULES:
+- DO NOT use the same variant for consecutive sections. Mix different visual styles.
+- Use bold variants like "gradient", "split-image", "floating", "large-quote", "dark-gradient", "alternating" — not just "grid" and "cards" everywhere.
+- Choose a color palette that matches the business personality. Use vibrant palettes (amber, coral, indigo, crimson, cyan) for creative/modern businesses, and professional palettes (slate, blue, teal) for corporate ones.
+- For the hero, consider using "gradient" or "hero-stats" for impact, not just "centered" every time.
+- Vary the section order — don't always follow hero→features→cta→testimonials. Consider stats, pricing, or contact sections earlier.
+- When visual references or style descriptions are provided, adapt the layout choices, palette, and variant selections to match that aesthetic direction.
+
+COPY RULES:
 - Write ALL copy in Portuguese (Portugal).
-- Choose 4-6 sections that make sense for the business. Always include hero and footer.
+- Choose 4-8 sections that make sense for the business. Always include hero and footer.
 - Generate 3-4 features, 2-3 testimonials (realistic fictional), 3-5 FAQ items.
-- Choose an appropriate color palette and font pair for the business type.
-- Available icons: Zap, Shield, TrendingUp, Star, Heart, Globe.
+- Available icons: Zap, Shield, TrendingUp, Star, Heart, Globe, Rocket, Target, Award, CheckCircle, Clock, Users, BarChart, Lock, Lightbulb, Layers.
 - Do NOT wrap in markdown code blocks. Return raw JSON only.
 
 STRATEGIC COPY RULES:
@@ -98,6 +139,7 @@ STRATEGIC COPY RULES:
   - "Informar / Educar" → educational tone, expertise demonstration
 - If "Palavras-chave SEO" are provided, naturally incorporate them into headings, subheadings, and body copy without keyword stuffing.
 - If "Concorrentes de referência" are mentioned, position the copy to implicitly differentiate from them without naming them.
+- If "Referências visuais" or "Estilo visual" are provided, use them to guide your choice of palette, variants, and section layout to match that aesthetic.
 - Make the copy compelling, specific to the business, and professionally persuasive.
 - Every CTA should be action-oriented and aligned with the page objectives.`;
 
@@ -134,7 +176,7 @@ serve(async (req) => {
             { role: "system", content: SYSTEM_PROMPT },
             {
               role: "user",
-              content: `Generate a landing page based on this strategic briefing:\n\n${prompt}`,
+              content: `Generate a creative, visually distinctive landing page based on this strategic briefing:\n\n${prompt}`,
             },
           ],
         }),

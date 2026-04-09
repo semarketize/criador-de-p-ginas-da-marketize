@@ -45,15 +45,16 @@ export interface ElementStyle {
   borderRadiusBR?: number;
   shadow?: 'none' | 'sm' | 'md' | 'lg' | 'xl';
   shadowColor?: string;
-  gradient?: string; // e.g. "from #color1 to #color2"
+  gradient?: string;
   gradientFrom?: string;
   gradientTo?: string;
-  gradientDirection?: number; // degrees
+  gradientDirection?: number;
   rotation?: number;
   scale?: number;
   animation?: 'none' | 'fade' | 'slide-up' | 'zoom' | 'bounce';
   hoverBgColor?: string;
   hoverScale?: number;
+  zIndex?: number;
 }
 
 // ── Element types for blank sections ──
@@ -201,6 +202,8 @@ export interface HeroContent {
   ctaLink: string;
   imageUrl?: string;
   videoUrl?: string;
+  logoUrl?: string;
+  logoSize?: number;
   heroStats?: { value: string; label: string }[];
   variant: 'centered' | 'split' | 'minimal' | 'gradient' | 'full-image' | 'video-bg' | 'hero-video' | 'hero-stats';
   titleStyle?: TextStyle;
@@ -409,8 +412,10 @@ export interface Section {
 }
 
 export interface PageTheme {
-  palette: 'slate' | 'blue' | 'emerald' | 'violet' | 'rose';
+  palette: 'slate' | 'blue' | 'emerald' | 'violet' | 'rose' | 'amber' | 'cyan' | 'indigo' | 'coral' | 'teal' | 'crimson' | 'luxury' | 'custom';
   fonts: 'modern' | 'classic' | 'bold';
+  customPrimary?: string;
+  customAccent?: string;
   seo?: PageSeo;
 }
 
@@ -463,6 +468,14 @@ export const PALETTE_COLORS: Record<PageTheme['palette'], { primary: string; acc
   emerald: { primary: 'hsl(160 70% 40%)', accent: 'hsl(140 60% 45%)', name: 'Verde Natural' },
   violet: { primary: 'hsl(270 70% 55%)', accent: 'hsl(290 60% 50%)', name: 'Violeta Criativo' },
   rose: { primary: 'hsl(350 70% 55%)', accent: 'hsl(330 60% 50%)', name: 'Rosa Moderno' },
+  amber: { primary: 'hsl(38 92% 50%)', accent: 'hsl(25 95% 53%)', name: 'Âmbar Dourado' },
+  cyan: { primary: 'hsl(185 80% 42%)', accent: 'hsl(170 70% 45%)', name: 'Turquesa' },
+  indigo: { primary: 'hsl(240 70% 50%)', accent: 'hsl(220 80% 60%)', name: 'Índigo Profundo' },
+  coral: { primary: 'hsl(16 85% 60%)', accent: 'hsl(350 80% 55%)', name: 'Coral Vibrante' },
+  teal: { primary: 'hsl(175 70% 35%)', accent: 'hsl(160 65% 40%)', name: 'Teal Sofisticado' },
+  crimson: { primary: 'hsl(0 80% 45%)', accent: 'hsl(15 90% 50%)', name: 'Vermelho Intenso' },
+  luxury: { primary: 'hsl(45 90% 48%)', accent: 'hsl(0 0% 10%)', name: 'Preto & Dourado' },
+  custom: { primary: 'hsl(220 90% 50%)', accent: 'hsl(200 90% 55%)', name: 'Personalizado' },
 };
 
 export const AVAILABLE_ICONS = [

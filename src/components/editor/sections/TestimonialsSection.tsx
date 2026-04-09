@@ -38,9 +38,9 @@ export function TestimonialsSection({ content, onUpdate }: Props) {
   };
 
   const editableTitle = onUpdate ? (
-    <InlineEditable value={content.title} onChange={(v) => set('title', v)} as="h2" className="text-3xl md:text-4xl font-bold text-foreground" style={titleDynamic} />
+    <InlineEditable value={content.title} onChange={(v) => set('title', v)} as="h2" className="text-2xl md:text-3xl font-bold text-foreground" style={titleDynamic} />
   ) : (
-    <h2 className="text-3xl md:text-4xl font-bold text-foreground" style={titleDynamic}>{content.title}</h2>
+    <h2 className="text-2xl md:text-3xl font-bold text-foreground" style={titleDynamic}>{content.title}</h2>
   );
 
   const header = <div className="text-center mb-14">{editableTitle}</div>;

@@ -8,7 +8,7 @@ import { useCreatePage } from '@/hooks/usePages';
 import { createDefaultSection, Section, PageTheme } from '@/types/editor';
 import { supabase } from '@/integrations/supabase/client';
 import { nanoid } from 'nanoid';
-import { Bot, LayoutTemplate, Hammer, ArrowLeft, Loader2, Sparkles, ChevronRight, Building2, Users, MessageSquare, LayoutGrid, Target, Search, Diamond } from 'lucide-react';
+import { Bot, LayoutTemplate, Hammer, ArrowLeft, Loader2, Sparkles, ChevronRight, Building2, Users, MessageSquare, LayoutGrid, Target, Search, Diamond, Eye } from 'lucide-react';
 import { toast } from 'sonner';
 import { PAGE_TEMPLATES, TEMPLATE_CATEGORIES, TemplateCategory, PageTemplate } from '@/data/pageTemplates';
 import { PageTemplatePreview } from './PageTemplatePreview';
@@ -69,9 +69,9 @@ const PAGE_GOALS = [
 ];
 
 type Step = 'choose' | 'ai' | 'template' | 'blank';
-type AIWizardStep = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
+type AIWizardStep = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9 | 10;
 
-const TOTAL_WIZARD_STEPS = 9;
+const TOTAL_WIZARD_STEPS = 10;
 
 export function NewPageDialog({ open, onOpenChange }: Props) {
   const [step, setStep] = useState<Step>('choose');
@@ -87,6 +87,8 @@ export function NewPageDialog({ open, onOpenChange }: Props) {
   const [pageGoals, setPageGoals] = useState<string[]>([]);
   const [keywords, setKeywords] = useState('');
   const [competitors, setCompetitors] = useState('');
+  const [referenceUrls, setReferenceUrls] = useState('');
+  const [visualStyle, setVisualStyle] = useState('');
   const [tone, setTone] = useState('');
   const [sectionCount, setSectionCount] = useState('6');
   
@@ -107,6 +109,8 @@ export function NewPageDialog({ open, onOpenChange }: Props) {
     setPageGoals([]);
     setKeywords('');
     setCompetitors('');
+    setReferenceUrls('');
+    setVisualStyle('');
     setTone('');
     setSectionCount('6');
     setAiGenerating(false);
@@ -173,6 +177,13 @@ Público-alvo: ${audienceLabel}.`;
     }
     if (competitors.trim()) {
       prompt += `\nConcorrentes de referência: ${competitors}.`;
+    }
+
+    if (referenceUrls.trim()) {
+      prompt += `\nReferências visuais (URLs): ${referenceUrls}.`;
+    }
+    if (visualStyle.trim()) {
+      prompt += `\nEstilo visual desejado: ${visualStyle}.`;
     }
 
     prompt += `\nTom de comunicação: ${toneLabel}.
@@ -243,9 +254,10 @@ Número de secções desejado: ${sectionCount}.`;
       case 4: return true; // value proposition is optional
       case 5: return pageGoals.length > 0;
       case 6: return true; // keywords/competitors optional
-      case 7: return !!tone;
-      case 8: return true;
+      case 7: return true; // references optional
+      case 8: return !!tone;
       case 9: return true;
+      case 10: return true;
       default: return false;
     }
   };
@@ -270,9 +282,10 @@ Número de secções desejado: ${sectionCount}.`;
     4: { title: 'Proposta de valor', desc: 'O que torna o seu negócio único?', icon: <Diamond className="h-4 w-4" /> },
     5: { title: 'Objetivo da página', desc: 'Qual é o objetivo principal desta página?', icon: <Target className="h-4 w-4" /> },
     6: { title: 'Palavras-chave', desc: 'Keywords e concorrência (opcional)', icon: <Search className="h-4 w-4" /> },
-    7: { title: 'Tom de comunicação', desc: 'Como quer comunicar?', icon: <MessageSquare className="h-4 w-4" /> },
-    8: { title: 'Estrutura da página', desc: 'Quantas secções deseja?', icon: <LayoutGrid className="h-4 w-4" /> },
-    9: { title: 'Resumo', desc: 'Reveja as suas escolhas antes de gerar', icon: <Sparkles className="h-4 w-4" /> },
+    7: { title: 'Referências visuais', desc: 'Sites ou estilos de inspiração (opcional)', icon: <Eye className="h-4 w-4" /> },
+    8: { title: 'Tom de comunicação', desc: 'Como quer comunicar?', icon: <MessageSquare className="h-4 w-4" /> },
+    9: { title: 'Estrutura da página', desc: 'Quantas secções deseja?', icon: <LayoutGrid className="h-4 w-4" /> },
+    10: { title: 'Resumo', desc: 'Reveja as suas escolhas antes de gerar', icon: <Sparkles className="h-4 w-4" /> },
   };
 
   const filteredTemplates = selectedCategory === 'todos'
@@ -408,6 +421,33 @@ Número de secções desejado: ${sectionCount}.`;
 
       case 7:
         return (
+          <div className="space-y-3">
+            <div>
+              <label className="text-xs font-medium text-foreground mb-1.5 block">URLs de sites de referência</label>
+              <Textarea
+                placeholder="Cole até 3 URLs de sites que admira visualmente, um por linha..."
+                value={referenceUrls}
+                onChange={(e) => setReferenceUrls(e.target.value)}
+                rows={3}
+              />
+            </div>
+            <div>
+              <label className="text-xs font-medium text-foreground mb-1.5 block">Descreva o estilo visual desejado</label>
+              <Textarea
+                placeholder="Ex: minimalista com muito espaço branco, dark mode premium, colorido e moderno, corporate elegante..."
+                value={visualStyle}
+                onChange={(e) => setVisualStyle(e.target.value)}
+                rows={3}
+              />
+            </div>
+            <p className="text-[11px] text-muted-foreground">
+              👁️ Estas referências ajudam a IA a criar layouts mais criativos e alinhados com a sua visão. <span className="text-muted-foreground/70">(opcional)</span>
+            </p>
+          </div>
+        );
+
+      case 8:
+        return (
           <div className="grid grid-cols-2 gap-2">
             {TONES.map((t) => (
               <button
@@ -426,7 +466,7 @@ Número de secções desejado: ${sectionCount}.`;
           </div>
         );
 
-      case 8:
+      case 9:
         return (
           <div className="space-y-2">
             {SECTION_COUNTS.map((s) => (
@@ -451,7 +491,7 @@ Número de secções desejado: ${sectionCount}.`;
           </div>
         );
 
-      case 9: {
+      case 10: {
         const goalsLabels = pageGoals.map(g => PAGE_GOALS.find(pg => pg.value === g)?.label || g).join(', ');
         const summaryItems: { step: AIWizardStep; label: string; value: string }[] = [
           { step: 1, label: 'Tipo de negócio', value: getLabel(BUSINESS_TYPES, businessType) },
@@ -466,9 +506,13 @@ Número de secções desejado: ${sectionCount}.`;
           const kw = [keywords.trim() && `Keywords: ${keywords.slice(0, 40)}`, competitors.trim() && `Concorrentes: ${competitors.slice(0, 30)}`].filter(Boolean).join(' · ');
           summaryItems.push({ step: 6, label: 'SEO & Concorrência', value: kw });
         }
+        if (referenceUrls.trim() || visualStyle.trim()) {
+          const ref = [referenceUrls.trim() && `URLs`, visualStyle.trim() && visualStyle.slice(0, 40)].filter(Boolean).join(' · ');
+          summaryItems.push({ step: 7, label: 'Referências visuais', value: ref });
+        }
         summaryItems.push(
-          { step: 7, label: 'Tom', value: `${TONES.find(t => t.value === tone)?.emoji || ''} ${getLabel(TONES, tone)}` },
-          { step: 8, label: 'Secções', value: `${sectionCount} secções` },
+          { step: 8, label: 'Tom', value: `${TONES.find(t => t.value === tone)?.emoji || ''} ${getLabel(TONES, tone)}` },
+          { step: 9, label: 'Secções', value: `${sectionCount} secções` },
         );
 
         return (
@@ -477,7 +521,7 @@ Número de secções desejado: ${sectionCount}.`;
               {summaryItems.map((item) => (
                 <div
                   key={item.step}
-                  className="flex items-center justify-between p-3 rounded-lg border border-border bg-muted/20 gap-2"
+                  className="flex items-center justify-between p-3 rounded-lg border border-border bg-muted/20"
                 >
                   <div className="min-w-0 flex-1">
                     <p className="text-[11px] font-medium text-muted-foreground uppercase tracking-wide">{item.label}</p>
@@ -485,7 +529,7 @@ Número de secções desejado: ${sectionCount}.`;
                   </div>
                   <button
                     onClick={() => setWizardStep(item.step)}
-                    className="shrink-0 text-xs text-primary hover:underline font-medium"
+                    className="ml-3 shrink-0 text-xs text-primary hover:underline font-medium"
                   >
                     Editar
                   </button>
