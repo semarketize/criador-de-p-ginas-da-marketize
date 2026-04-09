@@ -69,7 +69,7 @@ export function FaqSection({ content, onUpdate, staggerDisabled }: Props) {
             {header}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               {content.items.map((item, i) => (
-                <StaggerItem key={i} index={i}>
+                <StaggerItem key={i} index={i} disabled={staggerDisabled}>
                   <h3 className="font-semibold text-foreground">{renderQ(item, i)}</h3>
                   <p className="mt-2 text-sm text-muted-foreground">{renderA(item, i)}</p>
                 </StaggerItem>
@@ -86,7 +86,7 @@ export function FaqSection({ content, onUpdate, staggerDisabled }: Props) {
             {header}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
               {content.items.map((item, i) => (
-                <StaggerItem key={i} index={i} className="bg-card rounded-xl p-6 border border-border/50 shadow-sm">
+                <StaggerItem key={i} index={i} disabled={staggerDisabled} className="bg-card rounded-xl p-6 border border-border/50 shadow-sm">
                   <h3 className="font-semibold text-foreground">{renderQ(item, i)}</h3>
                   <p className="mt-3 text-sm text-muted-foreground">{renderA(item, i)}</p>
                 </StaggerItem>
@@ -103,7 +103,7 @@ export function FaqSection({ content, onUpdate, staggerDisabled }: Props) {
             {header}
             <div className="space-y-8">
               {content.items.map((item, i) => (
-                <StaggerItem key={i} index={i}>
+                <StaggerItem key={i} index={i} disabled={staggerDisabled}>
                   <h3 className="text-lg font-semibold text-foreground">{renderQ(item, i)}</h3>
                   <p className="mt-2 text-muted-foreground">{renderA(item, i)}</p>
                 </StaggerItem>
