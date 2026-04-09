@@ -3,8 +3,12 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Slider } from '@/components/ui/slider';
 import { Switch } from '@/components/ui/switch';
-import { Monitor, Smartphone } from 'lucide-react';
+import { Button } from '@/components/ui/button';
+import { Monitor, Smartphone, Sparkles, Loader2 } from 'lucide-react';
 import { ImageUpload } from '@/components/editor/ImageUpload';
+import { useState } from 'react';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
 
 const BG_PRESETS = [
   { label: 'Padrão', value: '' },
@@ -49,8 +53,39 @@ interface Props {
 }
 
 export function StyleProperties({ style, onUpdate }: Props) {
+  const [aiPrompt, setAiPrompt] = useState('');
+  const [generating, setGenerating] = useState(false);
+
   const set = <K extends keyof SectionStyle>(key: K, value: SectionStyle[K]) =>
     onUpdate({ ...style, [key]: value });
+
+  const handleGenerateBgImage = async () => {
+    if (!aiPrompt.trim()) {
+      toast.error('Descreva a imagem que deseja gerar.');
+      return;
+    }
+    setGenerating(true);
+    try {
+      const { data, error } = await supabase.functions.invoke('generate-bg-image', {
+        body: { prompt: aiPrompt.trim() },
+      });
+      if (error) throw error;
+      if (data?.error) {
+        toast.error(data.error);
+        return;
+      }
+      if (data?.url) {
+        set('backgroundImage', data.url);
+        setAiPrompt('');
+        toast.success('Imagem de fundo gerada com sucesso!');
+      }
+    } catch (e) {
+      console.error(e);
+      toast.error('Erro ao gerar imagem. Tente novamente.');
+    } finally {
+      setGenerating(false);
+    }
+  };
 
   return (
     <div className="space-y-5">
@@ -80,7 +115,7 @@ export function StyleProperties({ style, onUpdate }: Props) {
         />
       </div>
 
-      {/* Background Image - now with upload */}
+      {/* Background Image - upload or AI generation */}
       <div className="space-y-2">
         <Label className="text-xs font-semibold">Imagem de Fundo</Label>
         <ImageUpload
@@ -89,6 +124,34 @@ export function StyleProperties({ style, onUpdate }: Props) {
           placeholder="Carregar imagem de fundo"
           aspectRatio="16/9"
         />
+        <div className="space-y-1.5">
+          <Label className="text-xs flex items-center gap-1">
+            <Sparkles className="h-3 w-3 text-primary" />
+            Gerar com IA
+          </Label>
+          <div className="flex gap-1.5">
+            <Input
+              value={aiPrompt}
+              onChange={(e) => setAiPrompt(e.target.value)}
+              placeholder="Ex: paisagem abstrata azul e roxa"
+              className="h-8 text-xs flex-1"
+              disabled={generating}
+              onKeyDown={(e) => e.key === 'Enter' && handleGenerateBgImage()}
+            />
+            <Button
+              size="sm"
+              variant="outline"
+              className="h-8 px-2.5 text-xs shrink-0"
+              onClick={handleGenerateBgImage}
+              disabled={generating}
+            >
+              {generating ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Sparkles className="h-3.5 w-3.5" />}
+            </Button>
+          </div>
+          {generating && (
+            <p className="text-[10px] text-muted-foreground animate-pulse">A gerar imagem com IA…</p>
+          )}
+        </div>
         {style.backgroundImage && (
           <div className="space-y-1.5">
             <Label className="text-xs">Sobreposição</Label>
