@@ -82,6 +82,7 @@ export interface ElementBase {
   type: ElementType;
   props: Record<string, any>;
   elementStyle?: ElementStyle;
+  locked?: boolean;
 }
 
 export interface TextElementProps {
