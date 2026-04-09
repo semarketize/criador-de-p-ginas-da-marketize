@@ -12,8 +12,11 @@ import { StatsSection } from './sections/StatsSection';
 import { LogoBarSection } from './sections/LogoBarSection';
 import { BlankSection } from './sections/BlankSection';
 import { motion } from 'framer-motion';
-import { useRef, useEffect, useState, useMemo } from 'react';
+import { useRef, useEffect, useState } from 'react';
 import { RenderElement } from './sections/BlankSection';
+import { SortableContext, verticalListSortingStrategy, useSortable } from '@dnd-kit/sortable';
+import { CSS } from '@dnd-kit/utilities';
+import { GripVertical } from 'lucide-react';
 
 interface Props {
   section: Section;
@@ -39,6 +42,33 @@ const ANIMATION_VARIANTS: Record<string, any> = {
   shake: { hidden: { opacity: 0, x: -10 }, visible: { opacity: 1, x: 0, transition: { type: 'spring', stiffness: 500 } } },
 };
 
+function SortableExtraElement({ element, isEditing, isSelected, onSelect }: {
+  element: PageElement;
+  isEditing: boolean;
+  isSelected: boolean;
+  onSelect?: () => void;
+}) {
+  const { attributes, listeners, setNodeRef, transform, transition, isDragging } = useSortable({ id: element.id });
+  const style: React.CSSProperties = {
+    transform: CSS.Transform.toString(transform),
+    transition,
+    opacity: isDragging ? 0.5 : 1,
+    position: 'relative',
+  };
+
+  return (
+    <div ref={setNodeRef} style={style} {...attributes} className="group/extra">
+      <div
+        className="absolute -left-6 top-1/2 -translate-y-1/2 opacity-0 group-hover/extra:opacity-100 transition-opacity cursor-grab active:cursor-grabbing z-10"
+        {...listeners}
+      >
+        <GripVertical className="h-4 w-4 text-muted-foreground" />
+      </div>
+      <RenderElement element={element} isEditing={isEditing} isSelected={isSelected} onSelect={onSelect} />
+    </div>
+  );
+}
+
 export function SectionRenderer({ section, onUpdateContent, selectedElementId, onSelectElement }: Props) {
   const [isInView, setIsInView] = useState(false);
   const ref = useRef<HTMLDivElement>(null);
@@ -51,7 +81,6 @@ export function SectionRenderer({ section, onUpdateContent, selectedElementId, o
   }, []);
 
   if (!section.visible) return null;
-
 
   const s = section.style || {};
   const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
@@ -112,14 +141,20 @@ export function SectionRenderer({ section, onUpdateContent, selectedElementId, o
       )}
       <div style={{ position: s.backgroundImage ? 'relative' : undefined, zIndex: s.backgroundImage ? 1 : undefined }}>
         {renderSection()}
-        {/* Render extra elements for template sections */}
+        {/* Render extra elements for template sections with drag-and-drop */}
         {extraElements.length > 0 && (
           <div className="mx-auto max-w-4xl px-6 py-4 space-y-4">
-            {extraElements.map((el: PageElement) => (
-              <div key={el.id}>
-                <RenderElement element={el} isEditing={!!onUpdateContent} isSelected={false} />
-              </div>
-            ))}
+            <SortableContext items={extraElements.map(el => el.id)} strategy={verticalListSortingStrategy}>
+              {extraElements.map((el: PageElement) => (
+                <SortableExtraElement
+                  key={el.id}
+                  element={el}
+                  isEditing={!!onUpdateContent}
+                  isSelected={selectedElementId === el.id}
+                  onSelect={() => onSelectElement?.(el.id)}
+                />
+              ))}
+            </SortableContext>
           </div>
         )}
       </div>

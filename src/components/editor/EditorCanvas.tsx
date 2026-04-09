@@ -48,19 +48,25 @@ export function EditorCanvas({
     useSensor(KeyboardSensor)
   );
 
-  // Find which blank section contains a given element ID
+  // Find which section (blank or template with extraElements) contains a given element ID
   const findSectionForElement = useCallback((elementId: string): Section | undefined => {
-    return sections.find(
-      (s) => s.type === 'blank' && (s.content as BlankContent).elements.some((el) => el.id === elementId)
-    );
+    return sections.find((s) => {
+      if (s.type === 'blank') {
+        return (s.content as BlankContent).elements.some((el) => el.id === elementId);
+      }
+      const extras = (s.content as any).extraElements as any[] | undefined;
+      return extras?.some((el: any) => el.id === elementId);
+    });
   }, [sections]);
 
   // Find the active dragged element for overlay
   const activeDragElement = activeDragId
     ? sections
-        .filter((s) => s.type === 'blank')
-        .flatMap((s) => (s.content as BlankContent).elements)
-        .find((el) => el.id === activeDragId)
+        .flatMap((s) => {
+          if (s.type === 'blank') return (s.content as BlankContent).elements;
+          return ((s.content as any).extraElements || []) as any[];
+        })
+        .find((el: any) => el.id === activeDragId)
     : null;
 
   const handleDragStart = useCallback((event: any) => {
@@ -135,25 +141,37 @@ export function EditorCanvas({
     const activeId = active.id as string;
     const overId = over.id as string;
 
-    // Within same section reorder
     const sourceSection = findSectionForElement(activeId);
     if (!sourceSection) return;
 
-    const sourceContent = sourceSection.content as BlankContent;
-
-    // Check if both elements are in the same section
-    const overInSameSection = sourceContent.elements.some((el) => el.id === overId);
-    if (overInSameSection) {
-      const oldIndex = sourceContent.elements.findIndex((el) => el.id === activeId);
-      const newIndex = sourceContent.elements.findIndex((el) => el.id === overId);
-      if (oldIndex !== -1 && newIndex !== -1) {
-        onUpdateSection(sourceSection.id, {
-          ...sourceContent,
-          elements: arrayMove(sourceContent.elements, oldIndex, newIndex),
-        });
+    if (sourceSection.type === 'blank') {
+      const sourceContent = sourceSection.content as BlankContent;
+      const overInSameSection = sourceContent.elements.some((el) => el.id === overId);
+      if (overInSameSection) {
+        const oldIndex = sourceContent.elements.findIndex((el) => el.id === activeId);
+        const newIndex = sourceContent.elements.findIndex((el) => el.id === overId);
+        if (oldIndex !== -1 && newIndex !== -1) {
+          onUpdateSection(sourceSection.id, {
+            ...sourceContent,
+            elements: arrayMove(sourceContent.elements, oldIndex, newIndex),
+          });
+        }
+      }
+    } else {
+      // Template section with extraElements
+      const extras = ((sourceSection.content as any).extraElements || []) as any[];
+      const overInSameSection = extras.some((el: any) => el.id === overId);
+      if (overInSameSection) {
+        const oldIndex = extras.findIndex((el: any) => el.id === activeId);
+        const newIndex = extras.findIndex((el: any) => el.id === overId);
+        if (oldIndex !== -1 && newIndex !== -1) {
+          onUpdateSection(sourceSection.id, {
+            ...(sourceSection.content as any),
+            extraElements: arrayMove(extras, oldIndex, newIndex),
+          });
+        }
       }
     }
-    // Cross-section moves are already handled in onDragOver
   }, [findSectionForElement, onUpdateSection]);
 
   return (
