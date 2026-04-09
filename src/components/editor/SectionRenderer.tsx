@@ -79,7 +79,7 @@ export function SectionRenderer({ section, onUpdateContent, selectedElementId, o
   }, []);
 
   if (!section.visible) return null;
-
+}
 
   const s = section.style || {};
   const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
