@@ -472,25 +472,27 @@ Número de secções desejado: ${sectionCount}.`;
         );
 
         return (
-          <div className="space-y-2">
-            {summaryItems.map((item) => (
-              <div
-                key={item.step}
-                className="flex items-center justify-between p-3 rounded-lg border border-border bg-muted/20"
-              >
-                <div className="min-w-0 flex-1">
-                  <p className="text-[11px] font-medium text-muted-foreground uppercase tracking-wide">{item.label}</p>
-                  <p className="text-sm text-foreground truncate">{item.value}</p>
-                </div>
-                <button
-                  onClick={() => setWizardStep(item.step)}
-                  className="ml-3 shrink-0 text-xs text-primary hover:underline font-medium"
+          <ScrollArea className="max-h-[350px]">
+            <div className="space-y-2 pr-3">
+              {summaryItems.map((item) => (
+                <div
+                  key={item.step}
+                  className="flex items-center justify-between p-3 rounded-lg border border-border bg-muted/20 gap-2"
                 >
-                  Editar
-                </button>
-              </div>
-            ))}
-          </div>
+                  <div className="min-w-0 flex-1">
+                    <p className="text-[11px] font-medium text-muted-foreground uppercase tracking-wide">{item.label}</p>
+                    <p className="text-sm text-foreground truncate">{item.value}</p>
+                  </div>
+                  <button
+                    onClick={() => setWizardStep(item.step)}
+                    className="shrink-0 text-xs text-primary hover:underline font-medium"
+                  >
+                    Editar
+                  </button>
+                </div>
+              ))}
+            </div>
+          </ScrollArea>
         );
       }
     }
