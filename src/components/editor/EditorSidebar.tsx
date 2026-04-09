@@ -91,7 +91,7 @@ function SortableElementLayerItem({
           {isLocked ? <Lock className="h-2.5 w-2.5" /> : <Unlock className="h-2.5 w-2.5" />}
         </button>
         <button
-          onClick={(e) => { e.stopPropagation(); if (!isLocked) onDelete(); }}
+          onClick={(e) => { e.stopPropagation(); if (!isLocked && window.confirm('Eliminar este elemento?')) onDelete(); }}
           className={`p-0.5 opacity-0 group-hover/el:opacity-100 text-muted-foreground hover:text-destructive transition-opacity ${isLocked ? 'pointer-events-none' : ''}`}
           title="Eliminar"
           disabled={isLocked}
@@ -217,7 +217,7 @@ function SortableItem({
           {section.visible ? <Eye className="h-3 w-3" /> : <EyeOff className="h-3 w-3" />}
         </button>
         <button
-          onClick={(e) => { e.stopPropagation(); onDelete(); }}
+          onClick={(e) => { e.stopPropagation(); if (window.confirm('Eliminar esta secção?')) onDelete(); }}
           className="opacity-0 group-hover:opacity-100 p-0.5 text-muted-foreground hover:text-destructive transition-opacity"
         >
           <Trash2 className="h-3 w-3" />
