@@ -138,6 +138,7 @@ interface SortableItemProps {
   onUpdateElementZIndex: (sectionId: string, elementId: string, z: number) => void;
   onReorderElements: (sectionId: string, elements: PageElement[]) => void;
   onToggleElementLock: (sectionId: string, elementId: string) => void;
+  onDeleteElement: (sectionId: string, elementId: string) => void;
 }
 
 function SortableItem({
