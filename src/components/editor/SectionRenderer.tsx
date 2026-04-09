@@ -184,7 +184,7 @@ export function SectionRenderer({ section, onUpdateContent, selectedElementId, o
         initial="hidden"
         animate={isInView ? 'visible' : 'hidden'}
         variants={variants}
-        transition={{ duration: 0.6, ease: 'easeOut' }}
+        transition={{ duration: s.animationDuration ?? 0.6, delay: s.animationDelay ?? 0, ease: 'easeOut' }}
       >
         {inner}
       </motion.div>

@@ -8,6 +8,8 @@ export interface SectionStyle {
   opacity?: number;
   shadow?: 'none' | 'sm' | 'md' | 'lg' | 'xl';
   animation?: 'none' | 'fade' | 'slide-up' | 'slide-left' | 'bounce' | 'zoom' | 'shake' | 'blur-in' | 'flip' | 'rotate-in' | 'parallax';
+  animationDuration?: number;
+  animationDelay?: number;
   staggerDisabled?: boolean;
   visibleDesktop?: boolean;
   visibleMobile?: boolean;

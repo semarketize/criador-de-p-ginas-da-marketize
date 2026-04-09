@@ -261,6 +261,32 @@ export function StyleProperties({ style, onUpdate }: Props) {
         </div>
       </div>
 
+      {/* Animation Duration & Delay */}
+      {style.animation && style.animation !== 'none' && (
+        <div className="space-y-3 pl-1 border-l-2 border-primary/20 ml-1">
+          <div className="space-y-2">
+            <Label className="text-xs font-semibold">Duração: {(style.animationDuration ?? 0.6).toFixed(1)}s</Label>
+            <Slider
+              value={[style.animationDuration ?? 0.6]}
+              onValueChange={([v]) => set('animationDuration', parseFloat(v.toFixed(1)))}
+              min={0.1}
+              max={3}
+              step={0.1}
+            />
+          </div>
+          <div className="space-y-2">
+            <Label className="text-xs font-semibold">Atraso: {(style.animationDelay ?? 0).toFixed(1)}s</Label>
+            <Slider
+              value={[style.animationDelay ?? 0]}
+              onValueChange={([v]) => set('animationDelay', parseFloat(v.toFixed(1)))}
+              min={0}
+              max={2}
+              step={0.1}
+            />
+          </div>
+        </div>
+      )}
+
       {/* Stagger Animation */}
       <div className="flex items-center justify-between">
         <Label className="text-xs font-semibold">Animação Staggered (itens)</Label>
