@@ -91,6 +91,14 @@ function SortableElementLayerItem({
           {isLocked ? <Lock className="h-2.5 w-2.5" /> : <Unlock className="h-2.5 w-2.5" />}
         </button>
         <button
+          onClick={(e) => { e.stopPropagation(); if (!isLocked) onDelete(); }}
+          className={`p-0.5 opacity-0 group-hover/el:opacity-100 text-muted-foreground hover:text-destructive transition-opacity ${isLocked ? 'pointer-events-none' : ''}`}
+          title="Eliminar"
+          disabled={isLocked}
+        >
+          <Trash2 className="h-2.5 w-2.5" />
+        </button>
+        <button
           onClick={(e) => { e.stopPropagation(); setShowZ(!showZ); }}
           className={`px-1 py-0.5 rounded text-[9px] font-mono transition-colors ${
             zIndex !== 0 ? 'bg-primary/10 text-primary' : 'opacity-0 group-hover/el:opacity-100 text-muted-foreground hover:text-foreground'
