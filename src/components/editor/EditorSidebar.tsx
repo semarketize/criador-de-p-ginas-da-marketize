@@ -127,6 +127,7 @@ interface SortableItemProps {
   onSelectElement: (id: string | null) => void;
   onUpdateElementZIndex: (sectionId: string, elementId: string, z: number) => void;
   onReorderElements: (sectionId: string, elements: PageElement[]) => void;
+  onToggleElementLock: (sectionId: string, elementId: string) => void;
 }
 
 function SortableItem({
@@ -140,6 +141,7 @@ function SortableItem({
   onSelectElement,
   onUpdateElementZIndex,
   onReorderElements,
+  onToggleElementLock,
 }: SortableItemProps) {
   const { attributes, listeners, setNodeRef, transform, transition } = useSortable({ id: section.id });
   const [expanded, setExpanded] = useState(false);
@@ -222,6 +224,7 @@ function SortableItem({
                   isSelected={selectedElementId === el.id}
                   onSelect={() => { onClick(); onSelectElement(el.id); }}
                   onUpdateZIndex={(z) => onUpdateElementZIndex(section.id, el.id, z)}
+                  onToggleLock={() => onToggleElementLock(section.id, el.id)}
                 />
               ))}
             </SortableContext>
