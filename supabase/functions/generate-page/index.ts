@@ -7,7 +7,7 @@ const corsHeaders = {
 };
 
 const SYSTEM_PROMPT = `You are a landing page generator for small and medium businesses (PMEs).
-Given a description of a business, generate a complete landing page structure as JSON.
+Given a strategic briefing about a business, generate a complete landing page structure as JSON.
 
 You MUST return ONLY valid JSON (no markdown, no explanation) with this exact structure:
 {
@@ -85,8 +85,21 @@ Rules:
 - Generate 3-4 features, 2-3 testimonials (realistic fictional), 3-5 FAQ items.
 - Choose an appropriate color palette and font pair for the business type.
 - Available icons: Zap, Shield, TrendingUp, Star, Heart, Globe.
-- Make the copy compelling, specific to the business, and professional.
-- Do NOT wrap in markdown code blocks. Return raw JSON only.`;
+- Do NOT wrap in markdown code blocks. Return raw JSON only.
+
+STRATEGIC COPY RULES:
+- If a "Proposta de valor / diferenciadores" is provided, weave those unique selling points into the hero title/subtitle, features, and CTA. Make them the central message.
+- If "Objetivo(s) da página" are provided, optimize the copy and CTAs accordingly:
+  - "Gerar leads" → strong lead capture CTA, form-oriented language
+  - "Vender produto/serviço" → benefit-driven copy, urgency, social proof emphasis
+  - "Marcar consultas" → availability, ease of booking, trust signals
+  - "Aumentar notoriedade" → brand storytelling, mission, values
+  - "Captar emails" → value exchange, free resource offers
+  - "Informar / Educar" → educational tone, expertise demonstration
+- If "Palavras-chave SEO" are provided, naturally incorporate them into headings, subheadings, and body copy without keyword stuffing.
+- If "Concorrentes de referência" are mentioned, position the copy to implicitly differentiate from them without naming them.
+- Make the copy compelling, specific to the business, and professionally persuasive.
+- Every CTA should be action-oriented and aligned with the page objectives.`;
 
 serve(async (req) => {
   if (req.method === "OPTIONS") {
@@ -121,7 +134,7 @@ serve(async (req) => {
             { role: "system", content: SYSTEM_PROMPT },
             {
               role: "user",
-              content: `Generate a landing page for: ${prompt}`,
+              content: `Generate a landing page based on this strategic briefing:\n\n${prompt}`,
             },
           ],
         }),

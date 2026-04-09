@@ -8,7 +8,7 @@ import { useCreatePage } from '@/hooks/usePages';
 import { createDefaultSection, Section, PageTheme } from '@/types/editor';
 import { supabase } from '@/integrations/supabase/client';
 import { nanoid } from 'nanoid';
-import { Bot, LayoutTemplate, Hammer, ArrowLeft, Loader2, Sparkles, ChevronRight, Building2, Users, MessageSquare, LayoutGrid } from 'lucide-react';
+import { Bot, LayoutTemplate, Hammer, ArrowLeft, Loader2, Sparkles, ChevronRight, Building2, Users, MessageSquare, LayoutGrid, Target, Search, Diamond } from 'lucide-react';
 import { toast } from 'sonner';
 import { PAGE_TEMPLATES, TEMPLATE_CATEGORIES, TemplateCategory, PageTemplate } from '@/data/pageTemplates';
 import { PageTemplatePreview } from './PageTemplatePreview';
@@ -21,6 +21,7 @@ interface Props {
 
 const AI_STEPS = [
   'A analisar o seu negócio...',
+  'A construir a estratégia de comunicação...',
   'A gerar copy persuasiva...',
   'A escolher as melhores secções...',
   'A montar a sua página...',
@@ -58,8 +59,19 @@ const SECTION_COUNTS = [
   { value: '8', label: '8 secções', desc: 'Página detalhada e extensa' },
 ];
 
+const PAGE_GOALS = [
+  { value: 'leads', label: 'Gerar leads', emoji: '📋' },
+  { value: 'vendas', label: 'Vender produto/serviço', emoji: '💰' },
+  { value: 'consultas', label: 'Marcar consultas', emoji: '📅' },
+  { value: 'notoriedade', label: 'Aumentar notoriedade', emoji: '📢' },
+  { value: 'emails', label: 'Captar emails', emoji: '✉️' },
+  { value: 'informar', label: 'Informar / Educar', emoji: '📖' },
+];
+
 type Step = 'choose' | 'ai' | 'template' | 'blank';
-type AIWizardStep = 1 | 2 | 3 | 4 | 5 | 6;
+type AIWizardStep = 1 | 2 | 3 | 4 | 5 | 6 | 7 | 8 | 9;
+
+const TOTAL_WIZARD_STEPS = 9;
 
 export function NewPageDialog({ open, onOpenChange }: Props) {
   const [step, setStep] = useState<Step>('choose');
@@ -71,6 +83,10 @@ export function NewPageDialog({ open, onOpenChange }: Props) {
   const [businessType, setBusinessType] = useState('');
   const [businessDetails, setBusinessDetails] = useState('');
   const [audience, setAudience] = useState('');
+  const [valueProposition, setValueProposition] = useState('');
+  const [pageGoals, setPageGoals] = useState<string[]>([]);
+  const [keywords, setKeywords] = useState('');
+  const [competitors, setCompetitors] = useState('');
   const [tone, setTone] = useState('');
   const [sectionCount, setSectionCount] = useState('6');
   
@@ -87,6 +103,10 @@ export function NewPageDialog({ open, onOpenChange }: Props) {
     setBusinessType('');
     setBusinessDetails('');
     setAudience('');
+    setValueProposition('');
+    setPageGoals([]);
+    setKeywords('');
+    setCompetitors('');
     setTone('');
     setSectionCount('6');
     setAiGenerating(false);
@@ -126,17 +146,43 @@ export function NewPageDialog({ open, onOpenChange }: Props) {
     navigate(`/editor/${result.id}`);
   };
 
+  const togglePageGoal = (goal: string) => {
+    setPageGoals(prev =>
+      prev.includes(goal) ? prev.filter(g => g !== goal) : [...prev, goal]
+    );
+  };
+
   const buildPrompt = () => {
     const typeLabel = BUSINESS_TYPES.find(t => t.value === businessType)?.label || businessType;
     const audienceLabel = AUDIENCES.find(a => a.value === audience)?.label || audience;
     const toneLabel = TONES.find(t => t.value === tone)?.label || tone;
+    const goalsLabels = pageGoals.map(g => PAGE_GOALS.find(pg => pg.value === g)?.label || g).join(', ');
 
-    return `Tipo de negócio: ${typeLabel}.
+    let prompt = `Tipo de negócio: ${typeLabel}.
 Detalhes: ${businessDetails}.
-Público-alvo: ${audienceLabel}.
-Tom de comunicação: ${toneLabel}.
-Número de secções desejado: ${sectionCount}.
-${title ? `Nome da página/empresa: ${title}.` : ''}`;
+Público-alvo: ${audienceLabel}.`;
+
+    if (valueProposition.trim()) {
+      prompt += `\nProposta de valor / diferenciadores: ${valueProposition}.`;
+    }
+    if (pageGoals.length > 0) {
+      prompt += `\nObjetivo(s) da página: ${goalsLabels}.`;
+    }
+    if (keywords.trim()) {
+      prompt += `\nPalavras-chave SEO: ${keywords}.`;
+    }
+    if (competitors.trim()) {
+      prompt += `\nConcorrentes de referência: ${competitors}.`;
+    }
+
+    prompt += `\nTom de comunicação: ${toneLabel}.
+Número de secções desejado: ${sectionCount}.`;
+
+    if (title) {
+      prompt += `\nNome da página/empresa: ${title}.`;
+    }
+
+    return prompt;
   };
 
   const handleCreateWithAI = async () => {
@@ -194,15 +240,18 @@ ${title ? `Nome da página/empresa: ${title}.` : ''}`;
       case 1: return !!businessType;
       case 2: return businessDetails.trim().length >= 10;
       case 3: return !!audience;
-      case 4: return !!tone;
-      case 5: return true;
-      case 6: return true;
+      case 4: return true; // value proposition is optional
+      case 5: return pageGoals.length > 0;
+      case 6: return true; // keywords/competitors optional
+      case 7: return !!tone;
+      case 8: return true;
+      case 9: return true;
       default: return false;
     }
   };
 
   const wizardNext = () => {
-    if (wizardStep < 6) setWizardStep((s) => (s + 1) as AIWizardStep);
+    if (wizardStep < TOTAL_WIZARD_STEPS) setWizardStep((s) => (s + 1) as AIWizardStep);
     else handleCreateWithAI();
   };
 
@@ -218,9 +267,12 @@ ${title ? `Nome da página/empresa: ${title}.` : ''}`;
     1: { title: 'Tipo de negócio', desc: 'Que tipo de negócio é o seu?', icon: <Building2 className="h-4 w-4" /> },
     2: { title: 'Sobre o negócio', desc: 'Conte-nos mais sobre o que faz', icon: <MessageSquare className="h-4 w-4" /> },
     3: { title: 'Público-alvo', desc: 'Quem são os seus clientes?', icon: <Users className="h-4 w-4" /> },
-    4: { title: 'Tom de comunicação', desc: 'Como quer comunicar?', icon: <MessageSquare className="h-4 w-4" /> },
-    5: { title: 'Estrutura da página', desc: 'Quantas secções deseja?', icon: <LayoutGrid className="h-4 w-4" /> },
-    6: { title: 'Resumo', desc: 'Reveja as suas escolhas antes de gerar', icon: <Sparkles className="h-4 w-4" /> },
+    4: { title: 'Proposta de valor', desc: 'O que torna o seu negócio único?', icon: <Diamond className="h-4 w-4" /> },
+    5: { title: 'Objetivo da página', desc: 'Qual é o objetivo principal desta página?', icon: <Target className="h-4 w-4" /> },
+    6: { title: 'Palavras-chave', desc: 'Keywords e concorrência (opcional)', icon: <Search className="h-4 w-4" /> },
+    7: { title: 'Tom de comunicação', desc: 'Como quer comunicar?', icon: <MessageSquare className="h-4 w-4" /> },
+    8: { title: 'Estrutura da página', desc: 'Quantas secções deseja?', icon: <LayoutGrid className="h-4 w-4" /> },
+    9: { title: 'Resumo', desc: 'Reveja as suas escolhas antes de gerar', icon: <Sparkles className="h-4 w-4" /> },
   };
 
   const filteredTemplates = selectedCategory === 'todos'
@@ -293,6 +345,69 @@ ${title ? `Nome da página/empresa: ${title}.` : ''}`;
 
       case 4:
         return (
+          <div className="space-y-3">
+            <Textarea
+              placeholder="Ex: Somos a única clínica na região com tecnologia laser de última geração. Oferecemos consultas em 24h e temos uma equipa com 15 anos de experiência..."
+              value={valueProposition}
+              onChange={(e) => setValueProposition(e.target.value)}
+              rows={4}
+            />
+            <p className="text-[11px] text-muted-foreground">
+              💎 Descreva os seus diferenciadores, benefícios únicos e razões para o cliente escolher o seu negócio. <span className="text-muted-foreground/70">(opcional mas recomendado)</span>
+            </p>
+          </div>
+        );
+
+      case 5:
+        return (
+          <div className="grid grid-cols-2 gap-2">
+            {PAGE_GOALS.map((g) => (
+              <button
+                key={g.value}
+                onClick={() => togglePageGoal(g.value)}
+                className={`flex items-center gap-2 p-3 rounded-lg border text-left transition-all text-sm ${
+                  pageGoals.includes(g.value)
+                    ? 'border-primary bg-primary/5 ring-1 ring-primary/30'
+                    : 'border-border hover:bg-muted/50'
+                }`}
+              >
+                <span className="text-lg">{g.emoji}</span>
+                <span className="font-medium text-foreground">{g.label}</span>
+              </button>
+            ))}
+            <p className="col-span-2 text-[11px] text-muted-foreground">
+              🎯 Selecione um ou mais objetivos. A IA vai otimizar a copy para estes objetivos.
+            </p>
+          </div>
+        );
+
+      case 6:
+        return (
+          <div className="space-y-3">
+            <div>
+              <label className="text-xs font-medium text-foreground mb-1.5 block">Palavras-chave SEO</label>
+              <Input
+                placeholder="Ex: dentista Lisboa, clínica dentária, implantes dentários..."
+                value={keywords}
+                onChange={(e) => setKeywords(e.target.value)}
+              />
+            </div>
+            <div>
+              <label className="text-xs font-medium text-foreground mb-1.5 block">Concorrentes de referência</label>
+              <Input
+                placeholder="Ex: Clínica X, Empresa Y (opcional)"
+                value={competitors}
+                onChange={(e) => setCompetitors(e.target.value)}
+              />
+            </div>
+            <p className="text-[11px] text-muted-foreground">
+              🔍 Estas informações ajudam a IA a posicionar melhor a sua página. <span className="text-muted-foreground/70">(opcional)</span>
+            </p>
+          </div>
+        );
+
+      case 7:
+        return (
           <div className="grid grid-cols-2 gap-2">
             {TONES.map((t) => (
               <button
@@ -311,7 +426,7 @@ ${title ? `Nome da página/empresa: ${title}.` : ''}`;
           </div>
         );
 
-      case 5:
+      case 8:
         return (
           <div className="space-y-2">
             {SECTION_COUNTS.map((s) => (
@@ -336,14 +451,26 @@ ${title ? `Nome da página/empresa: ${title}.` : ''}`;
           </div>
         );
 
-      case 6: {
-        const summaryItems = [
-          { step: 1 as AIWizardStep, label: 'Tipo de negócio', value: getLabel(BUSINESS_TYPES, businessType) },
-          { step: 2 as AIWizardStep, label: 'Detalhes', value: title ? `${title} — ${businessDetails.slice(0, 60)}${businessDetails.length > 60 ? '...' : ''}` : businessDetails.slice(0, 80) + (businessDetails.length > 80 ? '...' : '') },
-          { step: 3 as AIWizardStep, label: 'Público-alvo', value: getLabel(AUDIENCES, audience) },
-          { step: 4 as AIWizardStep, label: 'Tom', value: `${TONES.find(t => t.value === tone)?.emoji || ''} ${getLabel(TONES, tone)}` },
-          { step: 5 as AIWizardStep, label: 'Secções', value: `${sectionCount} secções` },
+      case 9: {
+        const goalsLabels = pageGoals.map(g => PAGE_GOALS.find(pg => pg.value === g)?.label || g).join(', ');
+        const summaryItems: { step: AIWizardStep; label: string; value: string }[] = [
+          { step: 1, label: 'Tipo de negócio', value: getLabel(BUSINESS_TYPES, businessType) },
+          { step: 2, label: 'Detalhes', value: title ? `${title} — ${businessDetails.slice(0, 60)}${businessDetails.length > 60 ? '...' : ''}` : businessDetails.slice(0, 80) + (businessDetails.length > 80 ? '...' : '') },
+          { step: 3, label: 'Público-alvo', value: getLabel(AUDIENCES, audience) },
         ];
+        if (valueProposition.trim()) {
+          summaryItems.push({ step: 4, label: 'Proposta de valor', value: valueProposition.slice(0, 80) + (valueProposition.length > 80 ? '...' : '') });
+        }
+        summaryItems.push({ step: 5, label: 'Objetivos', value: goalsLabels || '—' });
+        if (keywords.trim() || competitors.trim()) {
+          const kw = [keywords.trim() && `Keywords: ${keywords.slice(0, 40)}`, competitors.trim() && `Concorrentes: ${competitors.slice(0, 30)}`].filter(Boolean).join(' · ');
+          summaryItems.push({ step: 6, label: 'SEO & Concorrência', value: kw });
+        }
+        summaryItems.push(
+          { step: 7, label: 'Tom', value: `${TONES.find(t => t.value === tone)?.emoji || ''} ${getLabel(TONES, tone)}` },
+          { step: 8, label: 'Secções', value: `${sectionCount} secções` },
+        );
+
         return (
           <div className="space-y-2">
             {summaryItems.map((item) => (
@@ -466,7 +593,7 @@ ${title ? `Nome da página/empresa: ${title}.` : ''}`;
             ) : (
               <>
                 <div className="flex items-center gap-1">
-                  {[1, 2, 3, 4, 5, 6].map((s) => (
+                  {Array.from({ length: TOTAL_WIZARD_STEPS }, (_, i) => i + 1).map((s) => (
                     <div
                       key={s}
                       className={`h-1 flex-1 rounded-full transition-all duration-300 ${
@@ -480,7 +607,7 @@ ${title ? `Nome da página/empresa: ${title}.` : ''}`;
                   <Button variant="ghost" size="sm" onClick={wizardBack} className="gap-1 -ml-2">
                     <ArrowLeft className="h-3.5 w-3.5" /> Voltar
                   </Button>
-                  <span className="text-xs text-muted-foreground">{wizardStep} de 6</span>
+                  <span className="text-xs text-muted-foreground">{wizardStep} de {TOTAL_WIZARD_STEPS}</span>
                 </div>
 
                 {renderWizardContent()}
@@ -490,7 +617,7 @@ ${title ? `Nome da página/empresa: ${title}.` : ''}`;
                   disabled={!canAdvanceWizard()}
                   className="w-full gap-2"
                 >
-                  {wizardStep === 6 ? (
+                  {wizardStep === TOTAL_WIZARD_STEPS ? (
                     <>
                       <Sparkles className="h-4 w-4" />
                       Gerar Página com IA
@@ -515,7 +642,6 @@ ${title ? `Nome da página/empresa: ${title}.` : ''}`;
               </Button>
             </div>
 
-            {/* Category filter chips */}
             <ScrollArea className="w-full">
               <div className="flex gap-1.5 pb-1">
                 {TEMPLATE_CATEGORIES.map((cat) => (
@@ -534,7 +660,6 @@ ${title ? `Nome da página/empresa: ${title}.` : ''}`;
               </div>
             </ScrollArea>
 
-            {/* Template grid */}
             <ScrollArea className="h-[400px]">
               <div className="grid grid-cols-2 sm:grid-cols-3 gap-3 pr-2">
                 {filteredTemplates.map((tpl) => (
@@ -544,11 +669,9 @@ ${title ? `Nome da página/empresa: ${title}.` : ''}`;
                     disabled={createPage.isPending}
                     className="group flex flex-col rounded-xl border border-border hover:border-primary/50 hover:shadow-md transition-all overflow-hidden text-left disabled:opacity-50 bg-card"
                   >
-                    {/* Mini page preview */}
                     <div className="p-2 bg-muted/30 group-hover:bg-primary/5 transition-colors">
                       <PageTemplatePreview sections={tpl.sections} />
                     </div>
-                    {/* Info */}
                     <div className="p-3 space-y-1 flex-1">
                       <p className="text-sm font-semibold text-foreground leading-tight">{tpl.name}</p>
                       <p className="text-[11px] text-muted-foreground leading-snug line-clamp-2">{tpl.description}</p>
