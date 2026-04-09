@@ -8,6 +8,8 @@ interface Props {
   content: TestimonialsContent;
   onUpdate?: (content: TestimonialsContent) => void;
   staggerDisabled?: boolean;
+  staggerDuration?: number;
+  staggerDelay?: number;
 }
 
 function Avatar({ item }: { item: { author: string; avatarUrl?: string } }) {
@@ -21,7 +23,7 @@ function Avatar({ item }: { item: { author: string; avatarUrl?: string } }) {
   );
 }
 
-export function TestimonialsSection({ content, onUpdate, staggerDisabled }: Props) {
+export function TestimonialsSection({ content, onUpdate, staggerDisabled, staggerDuration, staggerDelay }: Props) {
   const set = <K extends keyof TestimonialsContent>(key: K, value: TestimonialsContent[K]) =>
     onUpdate?.({ ...content, [key]: value });
 
@@ -64,7 +66,7 @@ export function TestimonialsSection({ content, onUpdate, staggerDisabled }: Prop
             {header}
             <div className="space-y-8">
               {content.items.map((item, i) => (
-                <StaggerItem key={i} index={i} disabled={staggerDisabled} className="text-center">
+                <StaggerItem key={i} index={i} disabled={staggerDisabled} duration={staggerDuration} staggerDelay={staggerDelay} className="text-center">
                   <p className="text-lg italic text-foreground" style={{ fontFamily: 'var(--theme-font-body, inherit)' }}>"{renderQuote(item, i)}"</p>
                   <div className="mt-4 flex items-center justify-center gap-3">
                     <Avatar item={item} />
@@ -103,7 +105,7 @@ export function TestimonialsSection({ content, onUpdate, staggerDisabled }: Prop
             {content.items.length > 1 && (
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mt-8">
                 {content.items.slice(1).map((item, i) => (
-                  <StaggerItem key={i} index={i} disabled={staggerDisabled} className="bg-card rounded-xl p-5 border border-border/50 card-hover">
+                  <StaggerItem key={i} index={i} disabled={staggerDisabled} duration={staggerDuration} staggerDelay={staggerDelay} className="bg-card rounded-xl p-5 border border-border/50 card-hover">
                     <p className="text-sm italic text-foreground" style={{ fontFamily: 'var(--theme-font-body, inherit)' }}>"{renderQuote(item, i + 1)}"</p>
                     <div className="mt-3 flex items-center gap-3">
                       <Avatar item={item} />
@@ -127,7 +129,7 @@ export function TestimonialsSection({ content, onUpdate, staggerDisabled }: Prop
             {header}
             <div className="space-y-6">
               {content.items.map((item, i) => (
-                <StaggerItem key={i} index={i} className="border-l-2 pl-6" style={{ borderColor: 'hsl(var(--theme-primary) / 0.3)' }} disabled={staggerDisabled}>
+                <StaggerItem key={i} index={i} className="border-l-2 pl-6" style={{ borderColor: 'hsl(var(--theme-primary) / 0.3)' }} disabled={staggerDisabled} duration={staggerDuration} staggerDelay={staggerDelay}>
                   <p className="text-foreground italic" style={{ fontFamily: 'var(--theme-font-body, inherit)' }}>"{renderQuote(item, i)}"</p>
                   <p className="mt-2 text-sm text-muted-foreground">— {renderAuthor(item, i)}, {renderRole(item, i)}</p>
                 </StaggerItem>
@@ -146,7 +148,7 @@ export function TestimonialsSection({ content, onUpdate, staggerDisabled }: Prop
             {header}
             <div className={`grid grid-cols-1 ${gridCls} gap-5`}>
               {content.items.map((item, i) => (
-                <StaggerItem key={i} index={i} disabled={staggerDisabled} className="bg-card rounded-xl p-5 shadow-sm border border-border/50 card-hover">
+                <StaggerItem key={i} index={i} disabled={staggerDisabled} duration={staggerDuration} staggerDelay={staggerDelay} className="bg-card rounded-xl p-5 shadow-sm border border-border/50 card-hover">
                   <Quote className="h-4 w-4 mb-2" style={{ color: 'hsl(var(--theme-primary) / 0.4)' }} />
                   <p className="text-sm text-foreground italic" style={{ fontFamily: 'var(--theme-font-body, inherit)' }}>"{renderQuote(item, i)}"</p>
                   <div className="mt-3 flex items-center gap-2">
@@ -199,7 +201,7 @@ export function TestimonialsSection({ content, onUpdate, staggerDisabled }: Prop
             {header}
             <div className={`grid grid-cols-1 ${cardGridCls} gap-6`}>
               {content.items.map((item, i) => (
-                <StaggerItem key={i} index={i} disabled={staggerDisabled} className="bg-card rounded-xl p-6 shadow-sm border border-border/50 card-hover">
+                <StaggerItem key={i} index={i} disabled={staggerDisabled} duration={staggerDuration} staggerDelay={staggerDelay} className="bg-card rounded-xl p-6 shadow-sm border border-border/50 card-hover">
                   <Quote className="h-5 w-5 mb-3" style={{ color: 'hsl(var(--theme-primary) / 0.4)' }} />
                   <p className="text-foreground italic" style={{ fontFamily: 'var(--theme-font-body, inherit)' }}>"{renderQuote(item, i)}"</p>
                   <div className="mt-4 flex items-center gap-3">
