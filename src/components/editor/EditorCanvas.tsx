@@ -206,7 +206,13 @@ export function EditorCanvas({
                 <div key={section.id}>
                   <div
                     className={`relative group cursor-pointer transition-all ${activeSection === section.id ? 'ring-2 ring-primary/30 ring-inset' : ''}`}
-                    onClick={() => { onSetActiveSection(section.id); onSetSelectedElementId(null); }}
+                    onClick={(e) => {
+                      onSetActiveSection(section.id);
+                      // Don't clear element selection if clicking on an extra element
+                      if (!(e.target as HTMLElement).closest('[data-extra-element]')) {
+                        onSetSelectedElementId(null);
+                      }
+                    }}
                   >
                     <SectionRenderer
                       section={section}
