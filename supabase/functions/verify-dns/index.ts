@@ -27,6 +27,7 @@ async function checkReachable(domain: string): Promise<{ ok: boolean; statusCode
 }
 
 Deno.serve(async (req) => {
+  const corsHeaders = getRestrictedCorsHeaders(req);
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders })
   }

@@ -139,6 +139,7 @@ STRATEGIC COPY RULES:
 - Every CTA should be action-oriented and aligned with the page objectives.`;
 
 serve(async (req) => {
+  const corsHeaders = getRestrictedCorsHeaders(req);
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }

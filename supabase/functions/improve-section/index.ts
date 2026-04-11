@@ -31,6 +31,7 @@ Rules:
 - Return ONLY valid JSON with "content" and/or "style" keys, no markdown, no explanation.`;
 
 serve(async (req) => {
+  const corsHeaders = getRestrictedCorsHeaders(req);
   if (req.method === "OPTIONS") {
     return new Response(null, { headers: corsHeaders });
   }
