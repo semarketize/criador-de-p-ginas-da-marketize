@@ -1,104 +1,57 @@
 
 
-## Current RLS Status
+## CORS — O que significa e o que vamos fazer
 
-All 8 public tables already have RLS enabled. The issues found are about **policy quality**, not missing RLS.
+### O que é CORS
+CORS controla quais sites podem chamar as suas Edge Functions a partir do navegador. Hoje todas têm `Access-Control-Allow-Origin: '*'` — qualquer site pode chamá-las.
 
-## Issues Found and Fixes
+### Classificação das funções
 
-### 1. CRITICAL: `custom_domains` — Anonymous SELECT exposes all records
-
-**Problem**: Policy "Public can read domains by domain name" uses `USING (true)` for `anon` role, exposing all domain records (including `user_id`) to unauthenticated users.
-
-**Impact**: Anyone can list all custom domains and their owners.
-
-**Fix**: Replace with a scoped policy. The `serve-page` edge function uses `SUPABASE_SERVICE_ROLE_KEY` so it bypasses RLS — the anon SELECT is not needed at all. Drop it.
-
-```sql
-DROP POLICY "Public can read domains by domain name" ON custom_domains;
-```
-
-### 2. CRITICAL: Storage — Duplicate INSERT policy allows cross-user uploads
-
-**Problem**: Two INSERT policies on `storage.objects`:
-- "Authenticated users can upload to page-assets" → `WITH CHECK (bucket_id = 'page-assets')` — **no path restriction**
-- "Authenticated users can upload page assets" → `WITH CHECK (bucket_id = 'page-assets' AND auth.uid() IS NOT NULL)` — also **no folder scoping**
-
-Neither enforces folder ownership. Any user can upload to any other user's folder.
-
-**Fix**: Drop both permissive policies, create one that enforces folder ownership:
-
-```sql
-DROP POLICY "Authenticated users can upload to page-assets" ON storage.objects;
-DROP POLICY "Authenticated users can upload page assets" ON storage.objects;
-CREATE POLICY "Users can upload to own folder in page-assets"
-  ON storage.objects FOR INSERT
-  WITH CHECK (bucket_id = 'page-assets' AND (storage.foldername(name))[1] = auth.uid()::text);
-```
-
-### 3. Storage — Duplicate SELECT and DELETE policies (cleanup)
-
-There are duplicate SELECT and DELETE policies. Drop the redundant ones:
-
-```sql
-DROP POLICY "Anyone can view page-assets" ON storage.objects;        -- keep "Anyone can view page assets"
-DROP POLICY "Users can delete their own uploads in page-assets" ON storage.objects; -- keep "Users can delete their own page assets"
-DROP POLICY "Authenticated users can update their uploads in page-assets" ON storage.objects; -- keep "Users can update their own page assets"
-```
-
-### 4. WARN: `form_submissions` — INSERT `WITH CHECK (true)`
-
-**Problem**: Anyone (anon/authenticated) can insert form submissions with no validation.
-
-**Assessment**: This is **intentional** — public visitors submit contact forms on published pages. The `submit-form` edge function validates `page_id` exists and is published, and uses the service role key. However, direct anon access via the client could bypass that validation.
-
-**Fix**: Restrict INSERT to only allow submissions for published pages:
-
-```sql
-DROP POLICY "Anyone can submit forms" ON form_submissions;
-CREATE POLICY "Anyone can submit forms for published pages"
-  ON form_submissions FOR INSERT TO anon, authenticated
-  WITH CHECK (
-    EXISTS (SELECT 1 FROM pages WHERE pages.id = form_submissions.page_id AND pages.status = 'published')
-  );
-```
-
-### 5. WARN: `page_views` — INSERT `WITH CHECK (true)`
-
-**Same pattern**: Public tracking. Apply the same published-page restriction:
-
-```sql
-DROP POLICY "Anyone can track page views" ON page_views;
-CREATE POLICY "Anyone can track views for published pages"
-  ON page_views FOR INSERT TO anon, authenticated
-  WITH CHECK (
-    EXISTS (SELECT 1 FROM pages WHERE pages.id = page_views.page_id AND pages.status = 'published')
-  );
-```
-
-### 6. Enable Leaked Password Protection
-
-Turn on HIBP password checking to prevent users from signing up with compromised passwords.
-
-### 7. No code changes needed
-
-All application code already works through these policies. The fixes only tighten security without breaking any existing functionality:
-- Edge functions use `SERVICE_ROLE_KEY` (bypasses RLS)
-- Client-side queries already scope by `user_id` or `page owner`
-- Admin panel uses `has_role()` checks which remain untouched
-
-## Summary of Changes
-
-| Table/Resource | Issue | Action |
+| Função | Quem chama | CORS |
 |---|---|---|
-| `custom_domains` | Anon can read all rows | Drop anon SELECT policy |
-| `storage.objects` | Duplicate INSERT, no folder scoping | Consolidate to 1 policy with folder ownership |
-| `storage.objects` | Duplicate SELECT/DELETE/UPDATE | Remove duplicates |
-| `form_submissions` | INSERT allows any page_id | Restrict to published pages |
-| `page_views` | INSERT allows any page_id | Restrict to published pages |
-| Auth config | Leaked password protection off | Enable HIBP check |
+| `admin-users` | Só o painel | **Restringir** |
+| `generate-bg-image` | Só o editor | **Restringir** |
+| `generate-page` | Só o editor | **Restringir** |
+| `generate-static-html` | Só o editor | **Restringir** |
+| `improve-section` | Só o editor | **Restringir** |
+| `verify-dns` | Só o painel | **Restringir** |
+| `submit-form` | Visitantes de páginas publicadas | Manter `*` |
+| `track-view` | Visitantes de páginas publicadas | Manter `*` |
+| `serve-page` | Visitantes / navegador direto | Manter `*` |
 
-## Files to modify
-- **1 migration file** with all SQL changes above
-- **No application code changes** — everything continues working as-is
+### Implementação
+
+Para as 6 funções privadas, substituir o `'*'` por uma lista de origens permitidas:
+
+```typescript
+const ALLOWED_ORIGINS = [
+  'https://page-pal-ai-25.lovable.app',
+  'https://id-preview--f2c8d985-f78b-46cd-9702-b6f78ed087a1.lovable.app',
+  'http://localhost:8080',
+];
+
+function getCorsHeaders(req: Request) {
+  const origin = req.headers.get('Origin') || '';
+  const allowedOrigin = ALLOWED_ORIGINS.includes(origin) ? origin : '';
+  return {
+    'Access-Control-Allow-Origin': allowedOrigin,
+    'Access-Control-Allow-Headers': 'authorization, x-client-info, apikey, content-type, ...',
+  };
+}
+```
+
+Se a origem não estiver na lista, o navegador bloqueia a resposta automaticamente.
+
+### Ficheiros a modificar
+- `supabase/functions/admin-users/index.ts`
+- `supabase/functions/generate-bg-image/index.ts`
+- `supabase/functions/generate-page/index.ts`
+- `supabase/functions/generate-static-html/index.ts`
+- `supabase/functions/improve-section/index.ts`
+- `supabase/functions/verify-dns/index.ts`
+
+As 3 funções públicas (`submit-form`, `track-view`, `serve-page`) **não serão alteradas** — precisam aceitar pedidos de qualquer origem.
+
+### Nota importante
+Se no futuro conectar um domínio personalizado, basta adicionar esse domínio à lista `ALLOWED_ORIGINS` nas funções.
 
