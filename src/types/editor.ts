@@ -203,7 +203,17 @@ export type PageElement = ElementBase;
 
 // ── Section content types ──
 
-export interface HeroContent {
+export interface SectionBgStyle {
+  bgColor?: string;
+  textColor?: string;
+  bgOpacity?: number;
+  bgGradientEnabled?: boolean;
+  bgGradientFrom?: string;
+  bgGradientTo?: string;
+  bgGradientDirection?: number;
+}
+
+export interface HeroContent extends SectionBgStyle {
   title: string;
   subtitle: string;
   ctaText: string;
@@ -220,8 +230,6 @@ export interface HeroContent {
   subtitleStyle?: TextStyle;
   ctaStyle?: { bgColor?: string; textColor?: string; borderRadius?: number; fontSize?: number };
   extraElements?: PageElement[];
-  bgColor?: string;
-  textColor?: string;
 }
 
 export interface FeatureItem {
