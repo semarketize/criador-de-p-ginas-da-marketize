@@ -1,98 +1,104 @@
 
 
-## Problem
+## Current RLS Status
 
-Template sections (footer, hero, CTA, etc.) have hardcoded Tailwind classes for colors (e.g. `bg-foreground text-background` on footer) that cannot be overridden by the user. The `SectionStyle.backgroundColor` from the style panel is applied on the wrapper div but gets overridden by the inner component's own classes.
+All 8 public tables already have RLS enabled. The issues found are about **policy quality**, not missing RLS.
 
-The user wants **full customization freedom** on all sections, including:
-1. Background color, text color, link color on every template section
-2. The ability to rearrange built-in items (links, social links, feature items, etc.)
+## Issues Found and Fixes
 
-## Plan
+### 1. CRITICAL: `custom_domains` — Anonymous SELECT exposes all records
 
-### 1. Add `bgColor`, `textColor`, and `linkColor` to all template content types
+**Problem**: Policy "Public can read domains by domain name" uses `USING (true)` for `anon` role, exposing all domain records (including `user_id`) to unauthenticated users.
 
-Add optional color properties to `FooterContent`, `NavbarContent`, `HeroContent`, `FeaturesContent`, `CtaContent`, `TestimonialsContent`, `FaqContent`, `PricingContent`, `ContactContent`, `StatsContent`, and `LogoBarContent` in `src/types/editor.ts`:
+**Impact**: Anyone can list all custom domains and their owners.
 
-```ts
-bgColor?: string;
-textColor?: string;
-linkColor?: string;
+**Fix**: Replace with a scoped policy. The `serve-page` edge function uses `SUPABASE_SERVICE_ROLE_KEY` so it bypasses RLS — the anon SELECT is not needed at all. Drop it.
+
+```sql
+DROP POLICY "Public can read domains by domain name" ON custom_domains;
 ```
 
-(Some like Navbar already have `bgColor`/`linkColor` — skip those.)
+### 2. CRITICAL: Storage — Duplicate INSERT policy allows cross-user uploads
 
-### 2. Update each section component to use dynamic colors
+**Problem**: Two INSERT policies on `storage.objects`:
+- "Authenticated users can upload to page-assets" → `WITH CHECK (bucket_id = 'page-assets')` — **no path restriction**
+- "Authenticated users can upload page assets" → `WITH CHECK (bucket_id = 'page-assets' AND auth.uid() IS NOT NULL)` — also **no folder scoping**
 
-For each section in `src/components/editor/sections/`:
+Neither enforces folder ownership. Any user can upload to any other user's folder.
 
-- Replace hardcoded background classes (`bg-foreground`, `bg-muted/30`, etc.) with inline `style={{ backgroundColor: content.bgColor || <default> }}`
-- Replace hardcoded text color classes with `style={{ color: content.textColor || <default> }}`
-- Apply `linkColor` to link elements
+**Fix**: Drop both permissive policies, create one that enforces folder ownership:
 
-**FooterSection.tsx** example: instead of `className="bg-foreground text-background"`, use `style={{ backgroundColor: content.bgColor || 'hsl(var(--foreground))', color: content.textColor || 'hsl(var(--background))' }}`.
+```sql
+DROP POLICY "Authenticated users can upload to page-assets" ON storage.objects;
+DROP POLICY "Authenticated users can upload page assets" ON storage.objects;
+CREATE POLICY "Users can upload to own folder in page-assets"
+  ON storage.objects FOR INSERT
+  WITH CHECK (bucket_id = 'page-assets' AND (storage.foldername(name))[1] = auth.uid()::text);
+```
 
-Same pattern for all other template sections.
+### 3. Storage — Duplicate SELECT and DELETE policies (cleanup)
 
-### 3. Add color controls to each section's style panel
+There are duplicate SELECT and DELETE policies. Drop the redundant ones:
 
-Update the style panels to include `ColorControl` for `bgColor`, `textColor`, and `linkColor`:
+```sql
+DROP POLICY "Anyone can view page-assets" ON storage.objects;        -- keep "Anyone can view page assets"
+DROP POLICY "Users can delete their own uploads in page-assets" ON storage.objects; -- keep "Users can delete their own page assets"
+DROP POLICY "Authenticated users can update their uploads in page-assets" ON storage.objects; -- keep "Users can update their own page assets"
+```
 
-- **FooterStylePanel.tsx** — add bg, text, and link color controls
-- **HeroStylePanel.tsx** — add bg and text color controls
-- **FeaturesStylePanel.tsx** — already has some item colors; add section bg/text
-- **CtaStylePanel.tsx** — add bg and text color
-- **TestimonialsStylePanel.tsx** — add bg and text color
-- **FaqStylePanel.tsx** — add bg and text color
-- **PricingStylePanel.tsx** — add bg and text color
-- **ContactStylePanel.tsx** — add bg and text color
-- **StatsStylePanel.tsx** — add bg and text color
+### 4. WARN: `form_submissions` — INSERT `WITH CHECK (true)`
 
-### 4. Drag-and-drop reordering for built-in items
+**Problem**: Anyone (anon/authenticated) can insert form submissions with no validation.
 
-Add drag-and-drop reordering in the properties panel for list-based content:
+**Assessment**: This is **intentional** — public visitors submit contact forms on published pages. The `submit-form` edge function validates `page_id` exists and is published, and uses the service role key. However, direct anon access via the client could bypass that validation.
 
-- **FooterProperties.tsx**: links and socialLinks reorderable
-- **FeaturesProperties.tsx**: items reorderable
-- **FaqProperties.tsx**: items reorderable
-- **PricingProperties.tsx**: plans reorderable
-- **TestimonialsProperties.tsx**: items reorderable
-- **StatsProperties.tsx**: items reorderable
-- **NavbarProperties.tsx**: links reorderable
+**Fix**: Restrict INSERT to only allow submissions for published pages:
 
-This will use `@dnd-kit/sortable` (already in the project) for drag handles on each item row.
+```sql
+DROP POLICY "Anyone can submit forms" ON form_submissions;
+CREATE POLICY "Anyone can submit forms for published pages"
+  ON form_submissions FOR INSERT TO anon, authenticated
+  WITH CHECK (
+    EXISTS (SELECT 1 FROM pages WHERE pages.id = form_submissions.page_id AND pages.status = 'published')
+  );
+```
 
-### Technical Details
+### 5. WARN: `page_views` — INSERT `WITH CHECK (true)`
 
-- Sections that currently hardcode colors via Tailwind classes will switch to inline styles with sensible defaults matching the current look
-- The `SectionRenderer` already applies `section.style.backgroundColor` on the wrapper — the inner section color will now also be customizable via `content.bgColor`, giving two layers of control
-- All changes are backwards-compatible: existing pages without these new properties will render identically using defaults
+**Same pattern**: Public tracking. Apply the same published-page restriction:
 
-### Files to modify
-- `src/types/editor.ts` — add color fields to content interfaces
-- `src/components/editor/sections/FooterSection.tsx` — dynamic colors
-- `src/components/editor/sections/HeroSection.tsx` — dynamic colors
-- `src/components/editor/sections/FeaturesSection.tsx` — dynamic colors
-- `src/components/editor/sections/CtaSection.tsx` — dynamic colors
-- `src/components/editor/sections/TestimonialsSection.tsx` — dynamic colors
-- `src/components/editor/sections/FaqSection.tsx` — dynamic colors
-- `src/components/editor/sections/PricingSection.tsx` — dynamic colors
-- `src/components/editor/sections/ContactSection.tsx` — dynamic colors
-- `src/components/editor/sections/StatsSection.tsx` — dynamic colors
-- `src/components/editor/properties/FooterStylePanel.tsx` — color controls
-- `src/components/editor/properties/HeroStylePanel.tsx` — color controls
-- `src/components/editor/properties/FeaturesStylePanel.tsx` — color controls
-- `src/components/editor/properties/CtaStylePanel.tsx` — color controls
-- `src/components/editor/properties/TestimonialsStylePanel.tsx` — color controls
-- `src/components/editor/properties/FaqStylePanel.tsx` — color controls
-- `src/components/editor/properties/PricingStylePanel.tsx` — color controls
-- `src/components/editor/properties/ContactStylePanel.tsx` — color controls
-- `src/components/editor/properties/StatsStylePanel.tsx` — color controls
-- `src/components/editor/properties/FooterProperties.tsx` — drag reorder items
-- `src/components/editor/properties/FeaturesProperties.tsx` — drag reorder items
-- `src/components/editor/properties/FaqProperties.tsx` — drag reorder items
-- `src/components/editor/properties/TestimonialsProperties.tsx` — drag reorder items
-- `src/components/editor/properties/PricingProperties.tsx` — drag reorder items
-- `src/components/editor/properties/StatsProperties.tsx` — drag reorder items
-- `src/components/editor/properties/NavbarProperties.tsx` — drag reorder links
+```sql
+DROP POLICY "Anyone can track page views" ON page_views;
+CREATE POLICY "Anyone can track views for published pages"
+  ON page_views FOR INSERT TO anon, authenticated
+  WITH CHECK (
+    EXISTS (SELECT 1 FROM pages WHERE pages.id = page_views.page_id AND pages.status = 'published')
+  );
+```
+
+### 6. Enable Leaked Password Protection
+
+Turn on HIBP password checking to prevent users from signing up with compromised passwords.
+
+### 7. No code changes needed
+
+All application code already works through these policies. The fixes only tighten security without breaking any existing functionality:
+- Edge functions use `SERVICE_ROLE_KEY` (bypasses RLS)
+- Client-side queries already scope by `user_id` or `page owner`
+- Admin panel uses `has_role()` checks which remain untouched
+
+## Summary of Changes
+
+| Table/Resource | Issue | Action |
+|---|---|---|
+| `custom_domains` | Anon can read all rows | Drop anon SELECT policy |
+| `storage.objects` | Duplicate INSERT, no folder scoping | Consolidate to 1 policy with folder ownership |
+| `storage.objects` | Duplicate SELECT/DELETE/UPDATE | Remove duplicates |
+| `form_submissions` | INSERT allows any page_id | Restrict to published pages |
+| `page_views` | INSERT allows any page_id | Restrict to published pages |
+| Auth config | Leaked password protection off | Enable HIBP check |
+
+## Files to modify
+- **1 migration file** with all SQL changes above
+- **No application code changes** — everything continues working as-is
 
