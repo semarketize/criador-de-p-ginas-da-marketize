@@ -2,6 +2,7 @@ import { ContactContent } from '@/types/editor';
 import { Mail, Send } from 'lucide-react';
 import { InlineEditable } from '../InlineEditable';
 import { CSSProperties } from 'react';
+import { sectionBgStyle } from '@/lib/sectionBg';
 
 interface Props {
   content: ContactContent;
@@ -12,10 +13,7 @@ export function ContactSection({ content, onUpdate }: Props) {
   const set = <K extends keyof ContactContent>(key: K, value: ContactContent[K]) =>
     onUpdate?.({ ...content, [key]: value });
 
-  const sectionStyle: CSSProperties = {
-    ...(content.bgColor ? { backgroundColor: content.bgColor } : {}),
-    ...(content.textColor ? { color: content.textColor } : {}),
-  };
+  const baseStyle = sectionBgStyle(content);
 
   const titleDynamic: CSSProperties = {
     fontFamily: 'var(--theme-font-display, inherit)',
@@ -75,7 +73,7 @@ export function ContactSection({ content, onUpdate }: Props) {
   switch (content.variant) {
     case 'split':
       return (
-        <section className="py-20 px-6" style={sectionStyle}>
+        <section className="py-20 px-6" style={baseStyle}>
           <div className="mx-auto max-w-6xl grid grid-cols-1 md:grid-cols-2 gap-16 items-start">
             <div>
               <div className="text-3xl md:text-4xl font-bold">{title}</div>
@@ -94,7 +92,7 @@ export function ContactSection({ content, onUpdate }: Props) {
 
     case 'card':
       return (
-        <section className="py-20 px-6" style={sectionStyle}>
+        <section className="py-20 px-6" style={baseStyle}>
           <div className="mx-auto max-w-lg">
             <div className="bg-card border border-border rounded-2xl p-10 shadow-lg">
               <div className="text-center mb-8">
@@ -112,7 +110,7 @@ export function ContactSection({ content, onUpdate }: Props) {
 
     case 'minimal':
       return (
-        <section className="py-16 px-6" style={sectionStyle}>
+        <section className="py-16 px-6" style={baseStyle}>
           <div className="mx-auto max-w-md">
             <div className="text-2xl font-bold text-center">{title}</div>
             <div className="mt-2 opacity-70 text-center text-sm">{subtitle}</div>
@@ -124,7 +122,7 @@ export function ContactSection({ content, onUpdate }: Props) {
     case 'simple':
     default:
       return (
-        <section className="py-20 px-6" style={sectionStyle}>
+        <section className="py-20 px-6" style={baseStyle}>
           <div className="mx-auto max-w-2xl">
             <div className="text-center mb-10">
               <div className="text-3xl md:text-4xl font-bold">{title}</div>

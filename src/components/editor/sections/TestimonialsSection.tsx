@@ -3,6 +3,7 @@ import { Quote } from 'lucide-react';
 import { InlineEditable } from '../InlineEditable';
 import { CSSProperties } from 'react';
 import { StaggerItem } from './StaggerItem';
+import { sectionBgStyle } from '@/lib/sectionBg';
 
 interface Props {
   content: TestimonialsContent;
@@ -33,9 +34,7 @@ export function TestimonialsSection({ content, onUpdate, staggerDisabled, stagge
     set('items', items);
   };
 
-  const sectionBg = content.bgColor || 'hsl(var(--muted) / 0.3)';
-  const sectionColor = content.textColor || undefined;
-  const sectionStyle: CSSProperties = { backgroundColor: sectionBg, color: sectionColor };
+  const baseStyle = sectionBgStyle(content, 'hsl(var(--muted) / 0.3)');
 
   const titleDynamic: CSSProperties = {
     fontFamily: 'var(--theme-font-display, inherit)',
@@ -65,7 +64,7 @@ export function TestimonialsSection({ content, onUpdate, staggerDisabled, stagge
   switch (content.variant) {
     case 'simple':
       return (
-        <section className="py-20 px-6" style={sectionStyle}>
+        <section className="py-20 px-6" style={baseStyle}>
           <div className="mx-auto max-w-3xl">
             {header}
             <div className="space-y-8">
@@ -88,7 +87,7 @@ export function TestimonialsSection({ content, onUpdate, staggerDisabled, stagge
 
     case 'large-quote':
       return (
-        <section className="py-20 px-6" style={sectionStyle}>
+        <section className="py-20 px-6" style={baseStyle}>
           <div className="mx-auto max-w-5xl">
             {header}
             {content.items.length > 0 && (
@@ -128,7 +127,7 @@ export function TestimonialsSection({ content, onUpdate, staggerDisabled, stagge
 
     case 'minimal':
       return (
-        <section className="py-20 px-6" style={{ ...(content.bgColor ? { backgroundColor: content.bgColor } : {}), color: sectionColor }}>
+        <section className="py-20 px-6" style={sectionBgStyle(content)}>
           <div className="mx-auto max-w-4xl">
             {header}
             <div className="space-y-6">
@@ -147,7 +146,7 @@ export function TestimonialsSection({ content, onUpdate, staggerDisabled, stagge
       const cols = content.columns || 3;
       const gridCls = cols === 1 ? 'grid-cols-1' : cols === 2 ? 'md:grid-cols-2' : cols === 4 ? 'md:grid-cols-4' : 'md:grid-cols-3';
       return (
-        <section className="py-20 px-6" style={sectionStyle}>
+        <section className="py-20 px-6" style={baseStyle}>
           <div className="mx-auto max-w-5xl">
             {header}
             <div className={`grid grid-cols-1 ${gridCls} gap-5`}>
@@ -171,7 +170,7 @@ export function TestimonialsSection({ content, onUpdate, staggerDisabled, stagge
     }
     case 'carousel':
       return (
-        <section className="py-20 px-6" style={sectionStyle}>
+        <section className="py-20 px-6" style={baseStyle}>
           <div className="mx-auto max-w-4xl">
             {header}
             <div className="relative overflow-hidden">
@@ -200,7 +199,7 @@ export function TestimonialsSection({ content, onUpdate, staggerDisabled, stagge
       const cardCols = content.columns || 2;
       const cardGridCls = cardCols === 1 ? 'grid-cols-1' : cardCols === 3 ? 'md:grid-cols-3' : cardCols === 4 ? 'md:grid-cols-4' : 'md:grid-cols-2';
       return (
-        <section className="py-20 px-6" style={sectionStyle}>
+        <section className="py-20 px-6" style={baseStyle}>
           <div className="mx-auto max-w-5xl">
             {header}
             <div className={`grid grid-cols-1 ${cardGridCls} gap-6`}>

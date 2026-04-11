@@ -3,6 +3,7 @@ import { CheckCircle } from 'lucide-react';
 import { InlineEditable } from '../InlineEditable';
 import { CSSProperties } from 'react';
 import { StaggerItem } from './StaggerItem';
+import { sectionBgStyle } from '@/lib/sectionBg';
 
 interface Props {
   content: PricingContent;
@@ -22,10 +23,7 @@ export function PricingSection({ content, onUpdate, staggerDisabled, staggerDura
     set('plans', plans);
   };
 
-  const sectionStyle: CSSProperties = {
-    ...(content.bgColor ? { backgroundColor: content.bgColor } : {}),
-    ...(content.textColor ? { color: content.textColor } : {}),
-  };
+  const baseStyle = sectionBgStyle(content);
 
   const titleDynamic: CSSProperties = {
     fontFamily: 'var(--theme-font-display, inherit)',
@@ -67,7 +65,7 @@ export function PricingSection({ content, onUpdate, staggerDisabled, staggerDura
   switch (content.variant) {
     case 'comparison':
       return (
-        <section className="py-20 px-6" style={sectionStyle}>
+        <section className="py-20 px-6" style={baseStyle}>
           <div className="mx-auto max-w-5xl">
             <div className="text-center mb-12">{editableTitle}{editableSubtitle}</div>
             <div className="overflow-x-auto">
@@ -118,7 +116,7 @@ export function PricingSection({ content, onUpdate, staggerDisabled, staggerDura
 
     case 'minimal':
       return (
-        <section className="py-16 px-6" style={sectionStyle}>
+        <section className="py-16 px-6" style={baseStyle}>
           <div className="mx-auto max-w-4xl text-center">
             {editableTitle}
             {editableSubtitle}
@@ -135,10 +133,11 @@ export function PricingSection({ content, onUpdate, staggerDisabled, staggerDura
         </section>
       );
 
-    case 'gradient':
+    case 'gradient': {
+      const gradStyle = sectionBgStyle(content, 'linear-gradient(135deg, hsl(var(--theme-primary) / 0.05), hsl(var(--theme-primary) / 0.15))');
       return (
-        <section className="relative py-20 px-6 overflow-hidden" style={sectionStyle}>
-          <div className="absolute inset-0" style={{ background: content.bgColor || 'linear-gradient(135deg, hsl(var(--theme-primary) / 0.05), hsl(var(--theme-primary) / 0.15))' }} />
+        <section className="relative py-20 px-6 overflow-hidden">
+          <div className="absolute inset-0" style={gradStyle} />
           <div className="relative mx-auto max-w-6xl">
             <div className="text-center mb-14">{editableTitle}{editableSubtitle}</div>
             <div className={`grid gap-8 ${content.plans.length <= 3 ? `grid-cols-1 md:grid-cols-${content.plans.length}` : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-4'}`}>
@@ -159,11 +158,12 @@ export function PricingSection({ content, onUpdate, staggerDisabled, staggerDura
           </div>
         </section>
       );
+    }
 
     case 'cards':
     default:
       return (
-        <section className="py-20 px-6" style={sectionStyle}>
+        <section className="py-20 px-6" style={baseStyle}>
           <div className="mx-auto max-w-6xl">
             <div className="text-center mb-14">{editableTitle}{editableSubtitle}</div>
             <div className={`grid gap-8 ${content.plans.length <= 3 ? `grid-cols-1 md:grid-cols-${content.plans.length}` : 'grid-cols-1 md:grid-cols-2 lg:grid-cols-4'}`}>

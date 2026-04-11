@@ -2,6 +2,7 @@ import { FeaturesContent, TextStyle } from '@/types/editor';
 import { icons } from 'lucide-react';
 import { InlineEditable } from '../InlineEditable';
 import { StaggerItem } from './StaggerItem';
+import { sectionBgStyle } from '@/lib/sectionBg';
 
 interface Props {
   content: FeaturesContent;
@@ -39,9 +40,7 @@ export function FeaturesSection({ content, onUpdate, staggerDisabled, staggerDur
     set('items', items);
   };
 
-  const sectionBg = content.bgColor || 'hsl(var(--muted) / 0.3)';
-  const sectionColor = content.textColor || undefined;
-  const sectionStyle: React.CSSProperties = { backgroundColor: sectionBg, color: sectionColor };
+  const sectionStyle = sectionBgStyle(content, 'hsl(var(--muted) / 0.3)');
 
   const iconStyle = {
     background: content.iconBgColor || 'hsl(var(--theme-primary) / 0.1)',
