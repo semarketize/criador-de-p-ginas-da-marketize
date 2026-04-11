@@ -4,6 +4,7 @@ const corsHeaders = {
 }
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
+import { getPageSecurityHeaders } from '../_shared/securityHeaders.ts'
 
 // Inline HTML generation logic (mirrors exportHtml.ts for server-side use)
 
