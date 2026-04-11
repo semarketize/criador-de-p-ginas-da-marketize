@@ -214,7 +214,7 @@ ${pageId ? `<script>(function(){var k="pv_${pageId}_"+new Date().toISOString().s
 }
 
 Deno.serve(async (req) => {
-  const corsHeaders = getRestrictedCorsHeaders(req);
+  const corsHeaders = await getRestrictedCorsHeaders(req);
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders });
   }
