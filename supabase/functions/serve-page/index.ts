@@ -230,6 +230,11 @@ async function trackView(supabase: any, pageId: string, referrer: string | null,
   } catch { /* silent */ }
 }
 
+// Helper: merge CORS + security headers for HTML responses
+function htmlHeaders(seo?: any, extra?: Record<string, string>): Record<string, string> {
+  return { ...corsHeaders, 'Content-Type': 'text/html; charset=utf-8', ...getPageSecurityHeaders(seo), ...extra };
+}
+
 Deno.serve(async (req) => {
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders })
