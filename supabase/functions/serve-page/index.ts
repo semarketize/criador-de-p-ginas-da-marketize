@@ -270,7 +270,7 @@ Deno.serve(async (req) => {
       const globeIcon = '<svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"/><path d="M2 12h20"/></svg>';
       return new Response(brandedErrorPage(globeIcon, 'Domínio não encontrado', `O domínio <strong style="color:#e2e8f0">${esc(hostname)}</strong> não está configurado na nossa plataforma.`, 'Ir para SeMarketize', 'https://semarketize.com'), {
         status: 404,
-        headers: { ...corsHeaders, 'Content-Type': 'text/html; charset=utf-8' },
+        headers: htmlHeaders(),
       })
     }
 
@@ -295,13 +295,13 @@ Deno.serve(async (req) => {
         if (!anyPages || anyPages.length === 0) {
           return new Response(brandedErrorPage(pageIcon, 'Domínio sem páginas publicadas', 'Este domínio ainda não possui páginas publicadas. O proprietário precisa publicar uma página e selecioná-la como página inicial para que o conteúdo fique disponível.', 'Ir para SeMarketize', 'https://semarketize.com'), {
             status: 404,
-            headers: { ...corsHeaders, 'Content-Type': 'text/html; charset=utf-8' },
+            headers: htmlHeaders(),
           })
         }
 
         return new Response(brandedErrorPage(pageIcon, 'Nenhuma página selecionada', 'Nenhuma página foi selecionada como página inicial deste domínio. O proprietário precisa aceder às definições e escolher uma página raiz.', 'Ir para SeMarketize', 'https://semarketize.com'), {
           status: 404,
-          headers: { ...corsHeaders, 'Content-Type': 'text/html; charset=utf-8' },
+          headers: htmlHeaders(),
         })
       }
 
@@ -316,7 +316,7 @@ Deno.serve(async (req) => {
         trackView(supabase, domainRecord.page_id, req.headers.get('referer'), req)
         return new Response(staticHtml, {
           status: 200,
-          headers: { ...corsHeaders, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=3600, s-maxage=86400', 'X-Served-By': 'semarketize-static' },
+          headers: htmlHeaders(undefined, { 'Cache-Control': 'public, max-age=3600, s-maxage=86400', 'X-Served-By': 'semarketize-static' }),
         })
       }
 
@@ -332,7 +332,7 @@ Deno.serve(async (req) => {
         const pageIcon = '<svg viewBox="0 0 24 24"><path d="M15 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7Z"/><path d="M14 2v4a2 2 0 0 0 2 2h4"/></svg>';
         return new Response(brandedErrorPage(pageIcon, 'Página raiz não encontrada', 'A página selecionada como página inicial não existe ou não está publicada.', 'Ir para SeMarketize', 'https://semarketize.com'), {
           status: 404,
-          headers: { ...corsHeaders, 'Content-Type': 'text/html; charset=utf-8' },
+          headers: htmlHeaders(),
         })
       }
 
@@ -340,7 +340,7 @@ Deno.serve(async (req) => {
       trackView(supabase, domainRecord.page_id, req.headers.get('referer'), req)
       return new Response(html, {
         status: 200,
-        headers: { ...corsHeaders, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=60, s-maxage=300', 'X-Served-By': 'semarketize-serve-page' },
+        headers: htmlHeaders((rootPage.theme as PageTheme)?.seo, { 'Cache-Control': 'public, max-age=60, s-maxage=300', 'X-Served-By': 'semarketize-serve-page' }),
       })
     }
 
@@ -357,7 +357,7 @@ Deno.serve(async (req) => {
       const searchIcon = '<svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>';
       return new Response(brandedErrorPage(searchIcon, 'Página não encontrada', `A página <strong style="color:#e2e8f0">/${esc(slug)}</strong> não existe ou não está publicada neste domínio.`, 'Voltar ao início', '/'), {
         status: 404,
-        headers: { ...corsHeaders, 'Content-Type': 'text/html; charset=utf-8' },
+        headers: htmlHeaders(),
       })
     }
 
@@ -374,7 +374,7 @@ Deno.serve(async (req) => {
       console.log(`[serve-page] Serving static HTML for slug=${slug}`)
       return new Response(staticHtml, {
         status: 200,
-        headers: { ...corsHeaders, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=3600, s-maxage=86400', 'X-Served-By': 'semarketize-static' },
+        headers: htmlHeaders(undefined, { 'Cache-Control': 'public, max-age=3600, s-maxage=86400', 'X-Served-By': 'semarketize-static' }),
       })
     }
 
@@ -382,7 +382,7 @@ Deno.serve(async (req) => {
     const html = buildFullHtml(slugPage.title, slugPage.content as any[], slugPage.theme as PageTheme)
     return new Response(html, {
       status: 200,
-      headers: { ...corsHeaders, 'Content-Type': 'text/html; charset=utf-8', 'Cache-Control': 'public, max-age=60, s-maxage=300', 'X-Served-By': 'semarketize-serve-page' },
+      headers: htmlHeaders((slugPage.theme as PageTheme)?.seo, { 'Cache-Control': 'public, max-age=60, s-maxage=300', 'X-Served-By': 'semarketize-serve-page' }),
     })
   } catch (err) {
     return new Response(JSON.stringify({ error: 'Internal error: ' + (err as Error).message }), {
