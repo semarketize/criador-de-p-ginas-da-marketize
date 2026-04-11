@@ -4,7 +4,7 @@ import { getRestrictedCorsHeaders } from "../_shared/cors.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
 Deno.serve(async (req) => {
-  const corsHeaders = getRestrictedCorsHeaders(req);
+  const corsHeaders = await getRestrictedCorsHeaders(req);
   if (req.method === 'OPTIONS') {
     return new Response('ok', { headers: corsHeaders })
   }
