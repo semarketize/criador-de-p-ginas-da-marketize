@@ -238,7 +238,7 @@ export interface FeatureItem {
   description: string;
 }
 
-export interface FeaturesContent {
+export interface FeaturesContent extends SectionBgStyle {
   title: string;
   subtitle: string;
   items: FeatureItem[];
@@ -251,11 +251,9 @@ export interface FeaturesContent {
   iconColor?: string;
   iconBgColor?: string;
   extraElements?: PageElement[];
-  bgColor?: string;
-  textColor?: string;
 }
 
-export interface CtaContent {
+export interface CtaContent extends SectionBgStyle {
   title: string;
   subtitle: string;
   buttonText: string;
@@ -265,8 +263,6 @@ export interface CtaContent {
   subtitleStyle?: TextStyle;
   buttonStyle?: { bgColor?: string; textColor?: string; borderRadius?: number; fontSize?: number };
   extraElements?: PageElement[];
-  bgColor?: string;
-  textColor?: string;
 }
 
 export interface TestimonialItem {
@@ -276,7 +272,7 @@ export interface TestimonialItem {
   avatarUrl?: string;
 }
 
-export interface TestimonialsContent {
+export interface TestimonialsContent extends SectionBgStyle {
   title: string;
   items: TestimonialItem[];
   variant: 'cards' | 'carousel' | 'simple' | 'large-quote' | 'minimal' | 'grid';
@@ -286,8 +282,6 @@ export interface TestimonialsContent {
   authorColor?: string;
   cardBgColor?: string;
   extraElements?: PageElement[];
-  bgColor?: string;
-  textColor?: string;
 }
 
 export interface FaqItem {
@@ -295,7 +289,7 @@ export interface FaqItem {
   answer: string;
 }
 
-export interface FaqContent {
+export interface FaqContent extends SectionBgStyle {
   title: string;
   subtitle: string;
   items: FaqItem[];
@@ -303,8 +297,6 @@ export interface FaqContent {
   titleStyle?: TextStyle;
   subtitleStyle?: TextStyle;
   extraElements?: PageElement[];
-  bgColor?: string;
-  textColor?: string;
 }
 
 export interface FooterLink {
@@ -312,7 +304,7 @@ export interface FooterLink {
   url: string;
 }
 
-export interface FooterContent {
+export interface FooterContent extends SectionBgStyle {
   companyName: string;
   description: string;
   links: FooterLink[];
@@ -321,8 +313,6 @@ export interface FooterContent {
   titleStyle?: TextStyle;
   descriptionStyle?: TextStyle;
   extraElements?: PageElement[];
-  bgColor?: string;
-  textColor?: string;
   linkColor?: string;
 }
 
@@ -337,7 +327,7 @@ export interface PricingPlan {
   highlighted: boolean;
 }
 
-export interface PricingContent {
+export interface PricingContent extends SectionBgStyle {
   title: string;
   subtitle: string;
   plans: PricingPlan[];
@@ -346,11 +336,9 @@ export interface PricingContent {
   subtitleStyle?: TextStyle;
   buttonStyle?: { bgColor?: string; textColor?: string; borderRadius?: number };
   extraElements?: PageElement[];
-  bgColor?: string;
-  textColor?: string;
 }
 
-export interface ContactContent {
+export interface ContactContent extends SectionBgStyle {
   title: string;
   subtitle: string;
   fields: { label: string; type: 'text' | 'email' | 'textarea'; required: boolean }[];
@@ -360,8 +348,6 @@ export interface ContactContent {
   subtitleStyle?: TextStyle;
   buttonStyle?: { bgColor?: string; textColor?: string; borderRadius?: number };
   extraElements?: PageElement[];
-  bgColor?: string;
-  textColor?: string;
 }
 
 export interface StatItem {
@@ -371,7 +357,7 @@ export interface StatItem {
   suffix?: string;
 }
 
-export interface StatsContent {
+export interface StatsContent extends SectionBgStyle {
   title: string;
   subtitle: string;
   items: StatItem[];
@@ -381,8 +367,6 @@ export interface StatsContent {
   valueColor?: string;
   labelColor?: string;
   extraElements?: PageElement[];
-  bgColor?: string;
-  textColor?: string;
 }
 
 export interface LogoBarContent {
