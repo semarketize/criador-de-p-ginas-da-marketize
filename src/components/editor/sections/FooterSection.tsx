@@ -1,6 +1,7 @@
 import { FooterContent } from '@/types/editor';
 import { InlineEditable } from '../InlineEditable';
 import { CSSProperties } from 'react';
+import { sectionBgStyle } from '@/lib/sectionBg';
 
 interface Props {
   content: FooterContent;
@@ -11,8 +12,10 @@ export function FooterSection({ content, onUpdate }: Props) {
   const set = <K extends keyof FooterContent>(key: K, value: FooterContent[K]) =>
     onUpdate?.({ ...content, [key]: value });
 
-  const bg = content.bgColor || 'hsl(var(--foreground))';
-  const fg = content.textColor || 'hsl(var(--background))';
+  const defaultBg = 'hsl(var(--foreground))';
+  const defaultFg = 'hsl(var(--background))';
+  const baseStyle = sectionBgStyle(content, defaultBg, defaultFg);
+  const fg = content.textColor || defaultFg;
   const linkClr = content.linkColor || fg;
 
   const titleDynamic: CSSProperties = {
@@ -43,13 +46,12 @@ export function FooterSection({ content, onUpdate }: Props) {
     </div>
   );
 
-  const sectionStyle: CSSProperties = { backgroundColor: bg, color: fg };
   const linkStyle: CSSProperties = { color: linkClr };
 
   switch (content.variant) {
     case 'columns':
       return (
-        <footer className="py-12 px-6" style={sectionStyle}>
+        <footer className="py-12 px-6" style={baseStyle}>
           <div className="mx-auto max-w-5xl grid grid-cols-1 md:grid-cols-3 gap-8">
             <div>
               <h3 className="font-display text-lg font-bold">{companyName}</h3>
@@ -78,7 +80,7 @@ export function FooterSection({ content, onUpdate }: Props) {
 
     case 'minimal':
       return (
-        <footer className="py-8 px-6" style={sectionStyle}>
+        <footer className="py-8 px-6" style={baseStyle}>
           <div className="mx-auto max-w-5xl flex flex-col md:flex-row items-center justify-between gap-4">
             <p className="text-sm opacity-70">© {new Date().getFullYear()} {companyName}</p>
             <div className="flex gap-6">
@@ -92,7 +94,7 @@ export function FooterSection({ content, onUpdate }: Props) {
 
     case 'centered':
       return (
-        <footer className="py-12 px-6 text-center" style={sectionStyle}>
+        <footer className="py-12 px-6 text-center" style={baseStyle}>
           <div className="mx-auto max-w-3xl">
             <h3 className="font-display text-xl font-bold">{companyName}</h3>
             <p className="mt-2 text-sm opacity-70">{description}</p>
@@ -107,11 +109,11 @@ export function FooterSection({ content, onUpdate }: Props) {
       );
 
     case 'dark-gradient': {
-      const dgBg = content.bgColor || 'linear-gradient(135deg, #111 0%, #1a1a2e 100%)';
-      const dgStyle: CSSProperties = {
-        background: content.bgColor ? content.bgColor : dgBg,
-        color: content.textColor || '#ffffff',
-      };
+      const dgStyle = sectionBgStyle(
+        content,
+        'linear-gradient(135deg, #111 0%, #1a1a2e 100%)',
+        '#ffffff',
+      );
       return (
         <footer className="py-12 px-6" style={dgStyle}>
           <div className="mx-auto max-w-5xl">
@@ -137,7 +139,7 @@ export function FooterSection({ content, onUpdate }: Props) {
     case 'simple':
     default:
       return (
-        <footer className="py-12 px-6" style={sectionStyle}>
+        <footer className="py-12 px-6" style={baseStyle}>
           <div className="mx-auto max-w-5xl">
             <div className="flex flex-col md:flex-row items-start justify-between gap-8">
               <div>

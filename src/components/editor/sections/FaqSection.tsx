@@ -3,6 +3,7 @@ import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from '@/
 import { InlineEditable } from '../InlineEditable';
 import { CSSProperties } from 'react';
 import { StaggerItem } from './StaggerItem';
+import { sectionBgStyle } from '@/lib/sectionBg';
 
 interface Props {
   content: FaqContent;
@@ -22,10 +23,7 @@ export function FaqSection({ content, onUpdate, staggerDisabled, staggerDuration
     set('items', items);
   };
 
-  const sectionStyle: CSSProperties = {
-    ...(content.bgColor ? { backgroundColor: content.bgColor } : {}),
-    ...(content.textColor ? { color: content.textColor } : {}),
-  };
+  const baseStyle = sectionBgStyle(content);
 
   const titleDynamic: CSSProperties = {
     color: content.titleStyle?.color || undefined,
@@ -71,7 +69,7 @@ export function FaqSection({ content, onUpdate, staggerDisabled, staggerDuration
   switch (content.variant) {
     case 'two-column':
       return (
-        <section className="py-20 px-6" style={sectionStyle}>
+        <section className="py-20 px-6" style={baseStyle}>
           <div className="mx-auto max-w-5xl">
             {header}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
@@ -88,7 +86,7 @@ export function FaqSection({ content, onUpdate, staggerDisabled, staggerDuration
 
     case 'cards':
       return (
-        <section className="py-20 px-6" style={{ backgroundColor: content.bgColor || 'hsl(var(--muted) / 0.3)', ...(content.textColor ? { color: content.textColor } : {}) }}>
+        <section className="py-20 px-6" style={sectionBgStyle(content, 'hsl(var(--muted) / 0.3)')}>
           <div className="mx-auto max-w-5xl">
             {header}
             <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
@@ -105,7 +103,7 @@ export function FaqSection({ content, onUpdate, staggerDisabled, staggerDuration
 
     case 'minimal':
       return (
-        <section className="py-20 px-6" style={sectionStyle}>
+        <section className="py-20 px-6" style={baseStyle}>
           <div className="mx-auto max-w-3xl">
             {header}
             <div className="space-y-8">
@@ -123,7 +121,7 @@ export function FaqSection({ content, onUpdate, staggerDisabled, staggerDuration
     case 'accordion':
     default:
       return (
-        <section className="py-20 px-6" style={sectionStyle}>
+        <section className="py-20 px-6" style={baseStyle}>
           <div className="mx-auto max-w-3xl">
             {header}
             <Accordion type="single" collapsible className="w-full">

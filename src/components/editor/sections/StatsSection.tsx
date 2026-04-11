@@ -2,6 +2,7 @@ import { StatsContent } from '@/types/editor';
 import { InlineEditable } from '../InlineEditable';
 import { CSSProperties } from 'react';
 import { StaggerItem } from './StaggerItem';
+import { sectionBgStyle } from '@/lib/sectionBg';
 
 interface Props {
   content: StatsContent;
@@ -21,10 +22,7 @@ export function StatsSection({ content, onUpdate, staggerDisabled, staggerDurati
     set('items', items);
   };
 
-  const sectionStyle: CSSProperties = {
-    ...(content.bgColor ? { backgroundColor: content.bgColor } : {}),
-    ...(content.textColor ? { color: content.textColor } : {}),
-  };
+  const baseStyle = sectionBgStyle(content);
 
   const titleDynamic: CSSProperties = {
     fontFamily: 'var(--theme-font-display, inherit)',
@@ -73,7 +71,7 @@ export function StatsSection({ content, onUpdate, staggerDisabled, staggerDurati
   switch (content.variant) {
     case 'cards':
       return (
-        <section className="py-20 px-6" style={sectionStyle}>
+        <section className="py-20 px-6" style={baseStyle}>
           <div className="mx-auto max-w-6xl">
             {(editableTitle || editableSubtitle) && (
               <div className="text-center mb-12">{editableTitle}{editableSubtitle}</div>
@@ -94,7 +92,7 @@ export function StatsSection({ content, onUpdate, staggerDisabled, staggerDurati
 
     case 'centered':
       return (
-        <section className="py-20 px-6" style={sectionStyle}>
+        <section className="py-20 px-6" style={baseStyle}>
           <div className="mx-auto max-w-4xl text-center">
             {editableTitle}
             {editableSubtitle && <div className="text-lg">{editableSubtitle}</div>}
@@ -105,10 +103,11 @@ export function StatsSection({ content, onUpdate, staggerDisabled, staggerDurati
         </section>
       );
 
-    case 'gradient':
+    case 'gradient': {
+      const gradStyle = sectionBgStyle(content, 'linear-gradient(135deg, hsl(var(--theme-primary)), hsl(var(--theme-primary) / 0.7))');
       return (
         <section className="relative py-20 px-6 overflow-hidden">
-          <div className="absolute inset-0" style={{ background: content.bgColor || 'linear-gradient(135deg, hsl(var(--theme-primary)), hsl(var(--theme-primary) / 0.7))' }} />
+          <div className="absolute inset-0" style={gradStyle} />
           <div className="relative mx-auto max-w-6xl text-center">
             {editableTitle && <h2 className="text-3xl font-bold" style={{ ...titleDynamic, color: content.titleStyle?.color || content.textColor || 'hsl(var(--theme-primary-fg))' }}>{onUpdate ? <InlineEditable value={content.title} onChange={(v) => set('title', v)} as="span" /> : content.title}</h2>}
             {content.subtitle && <p className="mt-3 text-lg" style={{ ...subtitleDynamic, color: content.subtitleStyle?.color || content.textColor || 'hsl(var(--theme-primary-fg) / 0.8)' }}>{onUpdate ? <InlineEditable value={content.subtitle} onChange={(v) => set('subtitle', v)} as="span" multiline /> : content.subtitle}</p>}
@@ -125,11 +124,12 @@ export function StatsSection({ content, onUpdate, staggerDisabled, staggerDurati
           </div>
         </section>
       );
+    }
 
     case 'inline':
     default:
       return (
-        <section className="py-16 px-6" style={{ backgroundColor: content.bgColor || 'hsl(var(--muted) / 0.3)', ...(content.textColor ? { color: content.textColor } : {}) }}>
+        <section className="py-16 px-6" style={sectionBgStyle(content, 'hsl(var(--muted) / 0.3)')}>
           <div className="mx-auto max-w-6xl">
             {(editableTitle || editableSubtitle) && (
               <div className="text-center mb-12">{editableTitle}{editableSubtitle}</div>
