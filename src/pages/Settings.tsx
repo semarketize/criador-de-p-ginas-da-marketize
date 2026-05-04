@@ -7,9 +7,10 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { ArrowLeft, Loader2, User, Globe, Shield } from 'lucide-react';
+import { ArrowLeft, Loader2, User, Globe, Shield, Plug } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import DomainSettings from '@/components/settings/DomainSettings';
+import IntegrationsSettings from '@/components/settings/IntegrationsSettings';
 import { toast } from 'sonner';
 
 function ChangePasswordForm() {
