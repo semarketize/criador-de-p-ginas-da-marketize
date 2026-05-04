@@ -78,6 +78,7 @@ export default function Settings() {
             <TabsList>
               <TabsTrigger value="profile" className="gap-2"><User className="h-3.5 w-3.5" />Perfil</TabsTrigger>
               <TabsTrigger value="domain" className="gap-2"><Globe className="h-3.5 w-3.5" />Domínio</TabsTrigger>
+              <TabsTrigger value="integrations" className="gap-2"><Plug className="h-3.5 w-3.5" />Integrações</TabsTrigger>
               <TabsTrigger value="account" className="gap-2"><Shield className="h-3.5 w-3.5" />Conta</TabsTrigger>
             </TabsList>
 
