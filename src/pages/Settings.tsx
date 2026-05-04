@@ -109,6 +109,10 @@ export default function Settings() {
               <DomainSettings />
             </TabsContent>
 
+            <TabsContent value="integrations">
+              <IntegrationsSettings />
+            </TabsContent>
+
             <TabsContent value="account">
               <Card>
                 <CardHeader>
