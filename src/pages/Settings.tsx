@@ -7,9 +7,10 @@ import { Input } from '@/components/ui/input';
 import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
-import { ArrowLeft, Loader2, User, Globe, Shield } from 'lucide-react';
+import { ArrowLeft, Loader2, User, Globe, Shield, Plug } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
 import DomainSettings from '@/components/settings/DomainSettings';
+import IntegrationsSettings from '@/components/settings/IntegrationsSettings';
 import { toast } from 'sonner';
 
 function ChangePasswordForm() {
@@ -77,6 +78,7 @@ export default function Settings() {
             <TabsList>
               <TabsTrigger value="profile" className="gap-2"><User className="h-3.5 w-3.5" />Perfil</TabsTrigger>
               <TabsTrigger value="domain" className="gap-2"><Globe className="h-3.5 w-3.5" />Domínio</TabsTrigger>
+              <TabsTrigger value="integrations" className="gap-2"><Plug className="h-3.5 w-3.5" />Integrações</TabsTrigger>
               <TabsTrigger value="account" className="gap-2"><Shield className="h-3.5 w-3.5" />Conta</TabsTrigger>
             </TabsList>
 
@@ -105,6 +107,10 @@ export default function Settings() {
 
             <TabsContent value="domain">
               <DomainSettings />
+            </TabsContent>
+
+            <TabsContent value="integrations">
+              <IntegrationsSettings />
             </TabsContent>
 
             <TabsContent value="account">
