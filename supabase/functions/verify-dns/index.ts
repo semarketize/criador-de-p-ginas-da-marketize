@@ -9,7 +9,42 @@ const PROXY_CNAME = 'proxy.semarketize.com'
 // HTTP status codes that indicate origin/proxy is unreachable
 const ORIGIN_ERROR_CODES = new Set([502, 520, 521, 522, 523, 524, 525, 526, 527, 530])
 
+// 🔒 SEGURANÇA [VULN-7]: bloqueia ranges privados/loopback/IMDS para mitigar SSRF (CWE-918)
+function isPrivateIp(ip: string): boolean {
+  // IPv4
+  const m = ip.match(/^(\d{1,3})\.(\d{1,3})\.(\d{1,3})\.(\d{1,3})$/);
+  if (m) {
+    const [a, b] = [Number(m[1]), Number(m[2])];
+    if (a === 10) return true;
+    if (a === 127) return true;
+    if (a === 0) return true;
+    if (a === 169 && b === 254) return true;        // IMDS / link-local
+    if (a === 172 && b >= 16 && b <= 31) return true;
+    if (a === 192 && b === 168) return true;
+    if (a >= 224) return true;                       // multicast / reserved
+    return false;
+  }
+  // IPv6 — bloqueio defensivo
+  const lower = ip.toLowerCase();
+  if (lower === '::1' || lower.startsWith('fc') || lower.startsWith('fd') ||
+      lower.startsWith('fe80') || lower === '::') return true;
+  return false;
+}
+
+async function resolvesToPublicIp(domain: string): Promise<boolean> {
+  try {
+    const r = await fetch(`https://dns.google/resolve?name=${encodeURIComponent(domain)}&type=A`,
+      { signal: AbortSignal.timeout(5000) });
+    const j = await r.json();
+    const answers = (j.Answer || []) as Array<{ data?: string }>;
+    if (!answers.length) return false;
+    return answers.every(a => a.data && !isPrivateIp(a.data));
+  } catch { return false; }
+}
+
 async function checkReachable(domain: string): Promise<{ ok: boolean; statusCode?: number }> {
+  // 🔒 SEGURANÇA [VULN-7]: resolve antes do fetch e rejeita se algum IP for interno
+  if (!(await resolvesToPublicIp(domain))) return { ok: false };
   try {
     const res = await fetch(`https://${domain}`, {
       method: 'GET',
@@ -19,7 +54,6 @@ async function checkReachable(domain: string): Promise<{ ok: boolean; statusCode
     if (ORIGIN_ERROR_CODES.has(res.status)) {
       return { ok: false, statusCode: res.status }
     }
-    // 2xx or 3xx means reachable
     return { ok: res.status >= 200 && res.status < 400, statusCode: res.status }
   } catch {
     return { ok: false }
@@ -152,7 +186,9 @@ Deno.serve(async (req) => {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     })
   } catch (err) {
-    return new Response(JSON.stringify({ error: 'Erro interno: ' + (err as Error).message }), {
+    // 🔒 SEGURANÇA [VULN-11]: não vazar internals
+    console.error('verify-dns error:', err);
+    return new Response(JSON.stringify({ error: 'Erro interno' }), {
       status: 500,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     })
