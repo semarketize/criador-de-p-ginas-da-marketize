@@ -388,7 +388,8 @@ Deno.serve(async (req) => {
       headers: htmlHeaders((slugPage.theme as PageTheme)?.seo, { 'Cache-Control': 'public, max-age=60, s-maxage=300', 'X-Served-By': 'semarketize-serve-page' }),
     })
   } catch (err) {
-    return new Response(JSON.stringify({ error: 'Internal error: ' + (err as Error).message }), {
+    console.error('[serve-page] error:', err)
+    return new Response(JSON.stringify({ error: 'Internal server error' }), {
       status: 500,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     })
