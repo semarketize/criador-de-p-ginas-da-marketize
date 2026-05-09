@@ -237,10 +237,13 @@ Deno.serve(async (req) => {
       });
     }
     if (!rateLimit(`gen-html:${auth.user.id}`, 30, 60_000)) {
-      return new Response(JSON.stringify({ error: 'Demasiados pedidos.' }), {
-        status: 429, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+      return tooManyRequests(60, corsHeaders);
     }
+    // Bloqueio progressivo persistente — publicação: 20/min, 200/h
+    const rl = await dbRateLimit(auth.user.id, "generate-static-html", 20, 60);
+    if (!rl.allowed) return tooManyRequests(rl.retryAfter, corsHeaders);
+    const rlH = await dbRateLimit(auth.user.id, "generate-static-html:hour", 200, 3600);
+    if (!rlH.allowed) return tooManyRequests(rlH.retryAfter, corsHeaders);
 
     const { page_id } = await req.json();
     if (!page_id || typeof page_id !== 'string') {
