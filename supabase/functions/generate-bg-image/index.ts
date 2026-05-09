@@ -1,6 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { getRestrictedCorsHeaders } from "../_shared/cors.ts";
+import { bodyTooLarge, rateLimit, clientIp } from "../_shared/auth.ts";
 
 serve(async (req) => {
   const corsHeaders = await getRestrictedCorsHeaders(req);
@@ -9,6 +10,14 @@ serve(async (req) => {
   }
 
   try {
+    // 🔒 Limite de payload (prompt curto basta)
+    if (bodyTooLarge(req, 4 * 1024)) {
+      return new Response(JSON.stringify({ error: "Payload demasiado grande" }), {
+        status: 413,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const authHeader = req.headers.get("Authorization");
     if (!authHeader) {
       return new Response(JSON.stringify({ error: "Não autorizado" }), {
@@ -31,9 +40,18 @@ serve(async (req) => {
       });
     }
 
+    // 🔒 Rate-limit por user (10/min) e IP (20/min) — protege créditos AI
+    if (!rateLimit(`bgimg:user:${user.id}`, 10, 60_000) ||
+        !rateLimit(`bgimg:ip:${clientIp(req)}`, 20, 60_000)) {
+      return new Response(
+        JSON.stringify({ error: "Demasiados pedidos. Aguarde um momento." }),
+        { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } }
+      );
+    }
+
     const { prompt } = await req.json();
-    if (!prompt || typeof prompt !== "string") {
-      return new Response(JSON.stringify({ error: "prompt is required" }), {
+    if (!prompt || typeof prompt !== "string" || prompt.length > 1000) {
+      return new Response(JSON.stringify({ error: "prompt inválido (máx 1000 chars)" }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
@@ -90,7 +108,6 @@ serve(async (req) => {
       throw new Error("No image in AI response");
     }
 
-    // Extract base64 data and upload to storage
     const base64Match = imageData.match(/^data:image\/(\w+);base64,(.+)$/);
     if (!base64Match) {
       throw new Error("Invalid image data format");
