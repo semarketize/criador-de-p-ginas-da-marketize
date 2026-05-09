@@ -1,6 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { getRestrictedCorsHeaders } from "../_shared/cors.ts";
-import { requireUser, rateLimit, clientIp, bodyTooLarge } from "../_shared/auth.ts";
+import { requireUser, rateLimit, clientIp, bodyTooLarge, dbRateLimit, tooManyRequests } from "../_shared/auth.ts";
 
 const SYSTEM_PROMPT = `You are a creative landing page generator for small and medium businesses (PMEs).
 Given a strategic briefing about a business, generate a complete landing page structure as JSON.
