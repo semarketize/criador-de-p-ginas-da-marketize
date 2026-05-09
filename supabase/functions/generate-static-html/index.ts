@@ -1,5 +1,5 @@
 import { getRestrictedCorsHeaders } from "../_shared/cors.ts";
-import { requireUser, rateLimit, bodyTooLarge } from "../_shared/auth.ts";
+import { requireUser, rateLimit, bodyTooLarge, dbRateLimit, tooManyRequests } from "../_shared/auth.ts";
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
