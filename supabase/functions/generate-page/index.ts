@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { getRestrictedCorsHeaders } from "../_shared/cors.ts";
+import { requireUser, rateLimit, clientIp, bodyTooLarge } from "../_shared/auth.ts";
 
 const SYSTEM_PROMPT = `You are a creative landing page generator for small and medium businesses (PMEs).
 Given a strategic briefing about a business, generate a complete landing page structure as JSON.
@@ -145,9 +146,29 @@ serve(async (req) => {
   }
 
   try {
+    // 🔒 SEGURANÇA [VULN-1]: exige utilizador autenticado — previne AI credit burn (CWE-862)
+    const auth = await requireUser(req);
+    if (!auth) {
+      return new Response(JSON.stringify({ error: "Não autorizado" }), {
+        status: 401,
+        headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    // 🔒 SEGURANÇA [VULN-4/VULN-6]: limita tamanho do payload e rate-limit por utilizador
+    if (bodyTooLarge(req, 16 * 1024)) {
+      return new Response(JSON.stringify({ error: "Payload demasiado grande" }), {
+        status: 413, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    if (!rateLimit(`gen-page:${auth.user.id}`, 10, 60_000)) {
+      return new Response(JSON.stringify({ error: "Demasiados pedidos. Aguarde um minuto." }), {
+        status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const { prompt } = await req.json();
-    if (!prompt || typeof prompt !== "string") {
-      return new Response(JSON.stringify({ error: "prompt is required" }), {
+    if (!prompt || typeof prompt !== "string" || prompt.length > 8000) {
+      return new Response(JSON.stringify({ error: "prompt inválido" }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
       });

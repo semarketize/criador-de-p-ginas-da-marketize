@@ -48,7 +48,10 @@ function getThemeVars(theme: PageTheme): ThemeVars {
 }
 
 function esc(str: string): string {
-  return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  // 🔒 SEGURANÇA [VULN-10]: escapar também aspas simples e barra para defesa em profundidade contra XSS
+  return String(str)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/\//g, '&#x2F;');
 }
 
 const SVG_ICONS: Record<string, string> = {

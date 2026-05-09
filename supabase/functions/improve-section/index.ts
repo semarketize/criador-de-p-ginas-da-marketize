@@ -1,5 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { getRestrictedCorsHeaders } from "../_shared/cors.ts";
+import { requireUser, rateLimit, bodyTooLarge } from "../_shared/auth.ts";
 
 const TEXT_ONLY_PROMPT = `You are a professional copywriter specializing in landing pages for small and medium businesses.
 You will receive the current content of a landing page section as JSON. Your job is to rewrite and improve the text content to make it more compelling, professional, and conversion-focused.
@@ -37,11 +38,34 @@ serve(async (req) => {
   }
 
   try {
+    // 🔒 SEGURANÇA [VULN-1]: exige autenticação — previne abuso do gateway pago de IA
+    const auth = await requireUser(req);
+    if (!auth) {
+      return new Response(JSON.stringify({ error: "Não autorizado" }), {
+        status: 401, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    if (bodyTooLarge(req, 64 * 1024)) {
+      return new Response(JSON.stringify({ error: "Payload demasiado grande" }), {
+        status: 413, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    if (!rateLimit(`improve:${auth.user.id}`, 30, 60_000)) {
+      return new Response(JSON.stringify({ error: "Demasiados pedidos. Aguarde um minuto." }), {
+        status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+
     const { sectionType, content, style, prompt } = await req.json();
-    if (!sectionType || !content) {
-      return new Response(JSON.stringify({ error: "sectionType and content are required" }), {
+    if (!sectionType || typeof sectionType !== "string" || sectionType.length > 50 || !content) {
+      return new Response(JSON.stringify({ error: "sectionType e content são obrigatórios" }), {
         status: 400,
         headers: { ...corsHeaders, "Content-Type": "application/json" },
+      });
+    }
+    if (prompt && (typeof prompt !== "string" || prompt.length > 2000)) {
+      return new Response(JSON.stringify({ error: "prompt inválido" }), {
+        status: 400, headers: { ...corsHeaders, "Content-Type": "application/json" },
       });
     }
 

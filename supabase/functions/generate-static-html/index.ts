@@ -1,4 +1,5 @@
 import { getRestrictedCorsHeaders } from "../_shared/cors.ts";
+import { requireUser, rateLimit, bodyTooLarge } from "../_shared/auth.ts";
 
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 
@@ -42,7 +43,10 @@ function getThemeVars(theme: PageTheme): ThemeVars {
 }
 
 function esc(str: string): string {
-  return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  // 🔒 SEGURANÇA [VULN-10]: escape defensivo (incl. aspas simples e /)
+  return String(str)
+    .replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;').replace(/'/g, '&#39;').replace(/\//g, '&#x2F;');
 }
 
 const SVG_ICONS: Record<string, string> = {
@@ -220,6 +224,24 @@ Deno.serve(async (req) => {
   }
 
   try {
+    // 🔒 SEGURANÇA [VULN-2]: exige autenticação — previne regeneração arbitrária de páginas alheias
+    const auth = await requireUser(req);
+    if (!auth) {
+      return new Response(JSON.stringify({ error: 'Não autorizado' }), {
+        status: 401, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+    if (bodyTooLarge(req, 4 * 1024)) {
+      return new Response(JSON.stringify({ error: 'Payload demasiado grande' }), {
+        status: 413, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+    if (!rateLimit(`gen-html:${auth.user.id}`, 30, 60_000)) {
+      return new Response(JSON.stringify({ error: 'Demasiados pedidos.' }), {
+        status: 429, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
     const { page_id } = await req.json();
     if (!page_id || typeof page_id !== 'string') {
       return new Response(JSON.stringify({ error: 'Missing page_id' }), {
@@ -235,7 +257,7 @@ Deno.serve(async (req) => {
 
     const { data: page, error: pageErr } = await supabase
       .from('pages')
-      .select('id, title, slug, content, theme, status')
+      .select('id, title, slug, content, theme, status, user_id')
       .eq('id', page_id)
       .single();
 
@@ -243,6 +265,13 @@ Deno.serve(async (req) => {
       return new Response(JSON.stringify({ error: 'Page not found' }), {
         status: 404,
         headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
+    // 🔒 SEGURANÇA [VULN-2]: BOLA — só o dono pode regenerar
+    if (page.user_id !== auth.user.id) {
+      return new Response(JSON.stringify({ error: 'Forbidden' }), {
+        status: 403, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
 
