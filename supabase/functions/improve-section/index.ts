@@ -1,6 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { getRestrictedCorsHeaders } from "../_shared/cors.ts";
-import { requireUser, rateLimit, bodyTooLarge } from "../_shared/auth.ts";
+import { requireUser, rateLimit, bodyTooLarge, dbRateLimit, tooManyRequests } from "../_shared/auth.ts";
 
 const TEXT_ONLY_PROMPT = `You are a professional copywriter specializing in landing pages for small and medium businesses.
 You will receive the current content of a landing page section as JSON. Your job is to rewrite and improve the text content to make it more compelling, professional, and conversion-focused.
