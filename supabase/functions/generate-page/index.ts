@@ -161,10 +161,13 @@ serve(async (req) => {
       });
     }
     if (!rateLimit(`gen-page:${auth.user.id}`, 10, 60_000)) {
-      return new Response(JSON.stringify({ error: "Demasiados pedidos. Aguarde um minuto." }), {
-        status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      return tooManyRequests(60, corsHeaders);
     }
+    // Bloqueio progressivo persistente — gen-page é caro: 8/min, 30/h
+    const rl = await dbRateLimit(auth.user.id, "generate-page", 8, 60);
+    if (!rl.allowed) return tooManyRequests(rl.retryAfter, corsHeaders);
+    const rlH = await dbRateLimit(auth.user.id, "generate-page:hour", 30, 3600);
+    if (!rlH.allowed) return tooManyRequests(rlH.retryAfter, corsHeaders);
 
     const { prompt } = await req.json();
     if (!prompt || typeof prompt !== "string" || prompt.length > 8000) {
