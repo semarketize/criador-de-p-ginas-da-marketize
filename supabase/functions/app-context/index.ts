@@ -1,4 +1,5 @@
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
+import { rateLimit, clientIp } from "../_shared/auth.ts";
 
 const corsHeaders = {
   "Access-Control-Allow-Origin": "*",
@@ -72,6 +73,10 @@ Deno.serve(async (req) => {
       .maybeSingle();
 
     if (keyErr || !keyRow) return json({ error: "Invalid or revoked key" }, 401);
+
+    // 🔒 SEGURANÇA [VULN-6]: rate-limit por chave (60/min) e por IP (120/min)
+    if (!rateLimit(`appctx:key:${keyRow.id}`, 60, 60_000)) return json({ error: "Rate limit" }, 429);
+    if (!rateLimit(`appctx:ip:${clientIp(req)}`, 120, 60_000)) return json({ error: "Rate limit" }, 429);
 
     // Touch last_used_at (best-effort)
     supabase.from("external_api_keys").update({ last_used_at: new Date().toISOString() })
