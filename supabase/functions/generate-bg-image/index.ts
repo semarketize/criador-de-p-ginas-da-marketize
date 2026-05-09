@@ -1,7 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { getRestrictedCorsHeaders } from "../_shared/cors.ts";
-import { bodyTooLarge, rateLimit, clientIp } from "../_shared/auth.ts";
+import { bodyTooLarge, rateLimit, clientIp, dbRateLimit, tooManyRequests } from "../_shared/auth.ts";
 
 serve(async (req) => {
   const corsHeaders = await getRestrictedCorsHeaders(req);
