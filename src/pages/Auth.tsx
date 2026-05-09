@@ -9,16 +9,15 @@ import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/com
 import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
 
-type AuthMode = 'login' | 'register' | 'forgot';
+type AuthMode = 'login' | 'forgot';
 
 export default function Auth() {
   const { user, loading } = useAuth();
   const [mode, setMode] = useState<AuthMode>('login');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
-  const [name, setName] = useState('');
   const [submitting, setSubmitting] = useState(false);
-  const { signIn, signUp } = useAuth();
+  const { signIn } = useAuth();
 
   if (loading) {
     return (
@@ -48,26 +47,18 @@ export default function Auth() {
       return;
     }
 
-    if (mode === 'login') {
-      const { error } = await signIn(email, password);
-      if (error) toast.error(error.message);
-    } else {
-      const { error } = await signUp(email, password, name);
-      if (error) toast.error(error.message);
-      else toast.success('Verifique o seu email para confirmar a conta.');
-    }
+    const { error } = await signIn(email, password);
+    if (error) toast.error(error.message);
     setSubmitting(false);
   };
 
   const titles: Record<AuthMode, string> = {
     login: 'Entrar',
-    register: 'Criar Conta',
     forgot: 'Recuperar Password',
   };
 
   const descriptions: Record<AuthMode, string> = {
     login: 'Aceda à sua conta para gerir as suas páginas',
-    register: 'Registe-se para começar a criar páginas',
     forgot: 'Insira o seu email para receber o link de recuperação',
   };
 
@@ -86,12 +77,6 @@ export default function Auth() {
           </CardHeader>
           <CardContent>
             <form onSubmit={handleSubmit} className="space-y-4">
-              {mode === 'register' && (
-                <div className="space-y-2">
-                  <Label htmlFor="name">Nome</Label>
-                  <Input id="name" value={name} onChange={(e) => setName(e.target.value)} placeholder="O seu nome" style={{ borderRadius: 'var(--pf-radius-ui)' }} />
-                </div>
-              )}
               <div className="space-y-2">
                 <Label htmlFor="email">Email</Label>
                 <Input id="email" type="email" value={email} onChange={(e) => setEmail(e.target.value)} placeholder="nome@empresa.com" required style={{ borderRadius: 'var(--pf-radius-ui)' }} />
@@ -100,11 +85,9 @@ export default function Auth() {
                 <div className="space-y-2">
                   <div className="flex items-center justify-between">
                     <Label htmlFor="password">Palavra-passe</Label>
-                    {mode === 'login' && (
-                      <button type="button" className="text-xs text-primary hover:underline" onClick={() => setMode('forgot')}>
-                        Esqueceu a password?
-                      </button>
-                    )}
+                    <button type="button" className="text-xs text-primary hover:underline" onClick={() => setMode('forgot')}>
+                      Esqueceu a password?
+                    </button>
                   </div>
                   <Input id="password" type="password" value={password} onChange={(e) => setPassword(e.target.value)} placeholder="••••••••" required minLength={6} style={{ borderRadius: 'var(--pf-radius-ui)' }} />
                 </div>
@@ -121,9 +104,9 @@ export default function Auth() {
                   Voltar ao login
                 </button>
               ) : (
-                <button type="button" className="text-sm text-muted-foreground hover:text-primary transition-colors" onClick={() => setMode(mode === 'login' ? 'register' : 'login')}>
-                  {mode === 'login' ? 'Não tem conta? Registe-se' : 'Já tem conta? Entre'}
-                </button>
+                <p className="text-xs text-muted-foreground">
+                  Apenas o super-administrador pode criar novas contas.
+                </p>
               )}
             </div>
           </CardContent>
