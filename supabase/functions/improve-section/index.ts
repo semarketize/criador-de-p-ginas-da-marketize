@@ -51,10 +51,11 @@ serve(async (req) => {
       });
     }
     if (!rateLimit(`improve:${auth.user.id}`, 30, 60_000)) {
-      return new Response(JSON.stringify({ error: "Demasiados pedidos. Aguarde um minuto." }), {
-        status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      return tooManyRequests(60, corsHeaders);
     }
+    // Bloqueio progressivo persistente (DB): 20/min, escala a 1h se reincidente
+    const rl = await dbRateLimit(auth.user.id, "improve-section", 20, 60);
+    if (!rl.allowed) return tooManyRequests(rl.retryAfter, corsHeaders);
 
     const { sectionType, content, style, prompt } = await req.json();
     if (!sectionType || typeof sectionType !== "string" || sectionType.length > 50 || !content) {
