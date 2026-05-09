@@ -286,6 +286,39 @@ export type Database = {
         }
         Relationships: []
       }
+      rate_limits: {
+        Row: {
+          blocked_until: string | null
+          bucket: string
+          count: number
+          id: string
+          updated_at: string
+          user_id: string
+          violations: number
+          window_start: string
+        }
+        Insert: {
+          blocked_until?: string | null
+          bucket: string
+          count?: number
+          id?: string
+          updated_at?: string
+          user_id: string
+          violations?: number
+          window_start?: string
+        }
+        Update: {
+          blocked_until?: string | null
+          bucket?: string
+          count?: number
+          id?: string
+          updated_at?: string
+          user_id?: string
+          violations?: number
+          window_start?: string
+        }
+        Relationships: []
+      }
       user_roles: {
         Row: {
           created_at: string
@@ -312,6 +345,19 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      check_and_increment_rate_limit: {
+        Args: {
+          _bucket: string
+          _limit: number
+          _user_id: string
+          _window_seconds: number
+        }
+        Returns: {
+          allowed: boolean
+          blocked: boolean
+          retry_after_seconds: number
+        }[]
+      }
       has_role: {
         Args: {
           _role: Database["public"]["Enums"]["app_role"]

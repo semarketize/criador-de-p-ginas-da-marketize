@@ -1,6 +1,6 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { getRestrictedCorsHeaders } from "../_shared/cors.ts";
-import { requireUser, rateLimit, bodyTooLarge } from "../_shared/auth.ts";
+import { requireUser, rateLimit, bodyTooLarge, dbRateLimit, tooManyRequests } from "../_shared/auth.ts";
 
 const TEXT_ONLY_PROMPT = `You are a professional copywriter specializing in landing pages for small and medium businesses.
 You will receive the current content of a landing page section as JSON. Your job is to rewrite and improve the text content to make it more compelling, professional, and conversion-focused.
@@ -51,10 +51,11 @@ serve(async (req) => {
       });
     }
     if (!rateLimit(`improve:${auth.user.id}`, 30, 60_000)) {
-      return new Response(JSON.stringify({ error: "Demasiados pedidos. Aguarde um minuto." }), {
-        status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" },
-      });
+      return tooManyRequests(60, corsHeaders);
     }
+    // Bloqueio progressivo persistente (DB): 20/min, escala a 1h se reincidente
+    const rl = await dbRateLimit(auth.user.id, "improve-section", 20, 60);
+    if (!rl.allowed) return tooManyRequests(rl.retryAfter, corsHeaders);
 
     const { sectionType, content, style, prompt } = await req.json();
     if (!sectionType || typeof sectionType !== "string" || sectionType.length > 50 || !content) {

@@ -1,7 +1,7 @@
 import { serve } from "https://deno.land/std@0.168.0/http/server.ts";
 import { createClient } from "https://esm.sh/@supabase/supabase-js@2.49.1";
 import { getRestrictedCorsHeaders } from "../_shared/cors.ts";
-import { bodyTooLarge, rateLimit, clientIp } from "../_shared/auth.ts";
+import { bodyTooLarge, rateLimit, clientIp, dbRateLimit, tooManyRequests } from "../_shared/auth.ts";
 
 serve(async (req) => {
   const corsHeaders = await getRestrictedCorsHeaders(req);
@@ -40,14 +40,16 @@ serve(async (req) => {
       });
     }
 
-    // 🔒 Rate-limit por user (10/min) e IP (20/min) — protege créditos AI
+    // 🔒 Rate-limit em memória (1ª camada) — protege créditos AI
     if (!rateLimit(`bgimg:user:${user.id}`, 10, 60_000) ||
         !rateLimit(`bgimg:ip:${clientIp(req)}`, 20, 60_000)) {
-      return new Response(
-        JSON.stringify({ error: "Demasiados pedidos. Aguarde um momento." }),
-        { status: 429, headers: { ...corsHeaders, "Content-Type": "application/json" } }
-      );
+      return tooManyRequests(60, corsHeaders);
     }
+    // Bloqueio progressivo persistente — geração de imagem é muito cara
+    const rl = await dbRateLimit(user.id, "generate-bg-image", 6, 60);
+    if (!rl.allowed) return tooManyRequests(rl.retryAfter, corsHeaders);
+    const rlH = await dbRateLimit(user.id, "generate-bg-image:hour", 20, 3600);
+    if (!rlH.allowed) return tooManyRequests(rlH.retryAfter, corsHeaders);
 
     const { prompt } = await req.json();
     if (!prompt || typeof prompt !== "string" || prompt.length > 1000) {
