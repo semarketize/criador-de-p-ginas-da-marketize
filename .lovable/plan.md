@@ -1,56 +1,58 @@
+## Proteger segredos no GitHub
 
+### Situação atual
+- `.gitignore` **não** ignora ficheiros `.env`. Se o utilizador adicionar uma chave real ao `.env`, ela vai parar ao GitHub.
+- O `.env` atual contém apenas valores **públicos** (`VITE_SUPABASE_PROJECT_ID`, `VITE_SUPABASE_URL`, `VITE_SUPABASE_PUBLISHABLE_KEY`). Estes são seguros — a anon key é desenhada para ser exposta ao browser e está protegida por RLS.
+- Não foram encontradas chaves privadas, `SERVICE_ROLE_KEY`, `sk_live`, nem PEM keys no código-fonte. Os segredos reais (`LOVABLE_API_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, etc.) estão no cofre de secrets do Lovable Cloud, **nunca** no código.
 
-## Security Headers — Plano de Implementação
+### O que vou alterar
 
-### O que são Security Headers
-
-São cabeçalhos HTTP que o servidor envia ao navegador para ativar proteções contra ataques como clickjacking, XSS, sniffing de conteúdo e injeção de scripts maliciosos. Sem eles, o navegador usa comportamentos permissivos por defeito.
-
-### Headers a adicionar
-
-| Header | Valor | Proteção |
-|---|---|---|
-| `X-Content-Type-Options` | `nosniff` | Impede o navegador de adivinhar o tipo de ficheiro |
-| `X-Frame-Options` | `DENY` | Impede que o site seja embutido em iframes (clickjacking) |
-| `X-XSS-Protection` | `1; mode=block` | Ativa filtro XSS do navegador |
-| `Referrer-Policy` | `strict-origin-when-cross-origin` | Limita dados enviados no cabeçalho Referer |
-| `Permissions-Policy` | `camera=(), microphone=(), geolocation=()` | Desativa APIs sensíveis não utilizadas |
-| `Strict-Transport-Security` | `max-age=31536000; includeSubDomains` | Força HTTPS durante 1 ano |
-| `Content-Security-Policy` | Policy restritiva (ver abaixo) | Controla que scripts/estilos/imagens podem ser carregados |
-
-### Onde aplicar
-
-**Duas áreas distintas:**
-
-1. **Aplicação principal (editor/dashboard)** — Via `vite.config.ts` custom headers para dev, e via meta tags no `index.html` para produção (Lovable hosting não dá controlo direto sobre headers do servidor estático, então usamos `<meta http-equiv>` para CSP).
-
-2. **Páginas publicadas (serve-page)** — Diretamente nos `Response` headers da Edge Function `serve-page/index.ts`, onde temos controlo total.
-
-### Ficheiros a modificar
-
-- **`index.html`** — Adicionar meta tag CSP para a aplicação principal
-- **`supabase/functions/serve-page/index.ts`** — Adicionar security headers a todas as respostas HTML
-- **`supabase/functions/_shared/securityHeaders.ts`** — Novo ficheiro utilitário com os headers partilhados
-
-### CSP para páginas publicadas (serve-page)
+Adicionar ao `.gitignore` padrões abrangentes para ficheiros sensíveis:
 
 ```
-default-src 'self';
-script-src 'self' 'unsafe-inline' https://www.googletagmanager.com https://connect.facebook.net;
-style-src 'self' 'unsafe-inline' https://fonts.googleapis.com;
-img-src 'self' data: https: blob:;
-font-src 'self' https://fonts.gstatic.com;
-connect-src 'self' https://*.supabase.co https://www.google-analytics.com;
-frame-ancestors 'none';
+# Environment variables
+.env
+.env.*
+!.env.example
+*.env
+
+# Secrets, keys & credentials
+*.pem
+*.key
+*.cert
+*.crt
+*.p12
+*.pfx
+secrets/
+.secrets
+credentials.json
+service-account*.json
+*.private.json
+
+# Cloud provider credentials
+.aws/
+.gcp/
+.azure/
+*-credentials.json
+
+# Editor secrets
+.vscode/settings.json
 ```
 
-A CSP permite `unsafe-inline` para estilos/scripts porque o HTML gerado usa inline styles extensivamente e pode incluir scripts de analytics (GTM, Facebook Pixel).
+### Importante saber
 
-### CSP para a aplicação principal (index.html)
+1. **O `.env` é auto-gerado pelo Lovable.** Ao ignorá-lo, ele continua a existir localmente e na sandbox, mas não vai para o GitHub. Quem clonar o repo para hospedar fora do Lovable terá de recriar o `.env` manualmente — vou criar um `.env.example` com as chaves necessárias (sem valores) para servir de referência.
 
-Mais permissiva porque a app React precisa de `unsafe-inline` e ligações a vários serviços (Supabase, AI gateway, storage).
+2. **Se o `.env` já foi commitado ao GitHub no passado**, adicioná-lo ao `.gitignore` agora **não o remove do histórico**. Para isso é preciso correr localmente:
+   ```
+   git rm --cached .env
+   git commit -m "Remove .env from tracking"
+   git push
+   ```
+   E para apagar do histórico completo (se já houve push), usar `git filter-repo` ou rotacionar as chaves expostas. Como o `.env` atual só tem a publishable key (pública por desenho), isto não é urgente — mas posso explicar o procedimento se quiseres.
 
-### Nota sobre X-Frame-Options
+3. **Os segredos reais nunca estiveram em risco** — ficam no cofre do Lovable Cloud e só são acessíveis às Edge Functions em runtime via `Deno.env.get()`.
 
-Para o `serve-page`, usamos `SAMEORIGIN` em vez de `DENY` para permitir que o editor pré-visualize as páginas em iframe, mas bloquear embeds externos.
-
+### Ficheiros alterados
+- `.gitignore` — adicionar padrões acima
+- `.env.example` — criar (novo) com as chaves esperadas, sem valores
