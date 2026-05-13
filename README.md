@@ -60,6 +60,13 @@ This project is built with:
 - shadcn-ui
 - Tailwind CSS
 
+## Environment file safety
+
+- Never commit `.env`, `.env.*`, or `.env.example` to GitHub.
+- Keep the local/runtime `.env` file in place for development and deployment environments that inject Vite variables.
+- If the app turns blank after removing env files, restore the runtime environment variables before debugging the UI.
+- Use the provided CI check and optional pre-commit hook to block secret files from being committed, instead of deleting the runtime env file from the project environment.
+
 ## How can I deploy this project?
 
 Simply open [Lovable](https://lovable.dev/projects/REPLACE_WITH_PROJECT_ID) and click on Share -> Publish.
