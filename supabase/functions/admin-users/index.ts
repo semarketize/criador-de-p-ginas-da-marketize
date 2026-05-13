@@ -1,6 +1,20 @@
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2'
 import { getRestrictedCorsHeaders } from "../_shared/cors.ts";
 
+// 🔒 SEGURANÇA [V-2]: validação de email e password mínima (CWE-521)
+const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/;
+function validEmail(e: unknown): e is string {
+  return typeof e === 'string' && e.length <= 254 && EMAIL_RE.test(e);
+}
+function validPassword(p: unknown): p is string {
+  // mínimo 8, máximo 128, pelo menos 1 letra e 1 dígito
+  return typeof p === 'string' && p.length >= 8 && p.length <= 128
+    && /[A-Za-z]/.test(p) && /\d/.test(p);
+}
+function validName(n: unknown): n is string | undefined {
+  return n === undefined || (typeof n === 'string' && n.length <= 100);
+}
+
 Deno.serve(async (req) => {
   const corsHeaders = await getRestrictedCorsHeaders(req);
   if (req.method === 'OPTIONS') {
