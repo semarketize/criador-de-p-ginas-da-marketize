@@ -19,6 +19,7 @@ import {
   AlertDialogTitle,
   AlertDialogTrigger,
 } from '@/components/ui/alert-dialog';
+import { PageHead } from '@/components/PageHead';
 
 export default function Submissions() {
   const { pageId } = useParams();
@@ -37,6 +38,7 @@ export default function Submissions() {
 
   return (
     <div className="min-h-screen bg-background">
+      <PageHead title="Submissões" description="Consultar e gerir submissões de formulários das suas páginas publicadas." path="/submissions" noindex />
       <header className="border-b border-border/50 bg-card/80 backdrop-blur-sm sticky top-0 z-10">
         <div className="mx-auto max-w-4xl flex items-center gap-3 px-6 h-14">
           <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => navigate('/')}>

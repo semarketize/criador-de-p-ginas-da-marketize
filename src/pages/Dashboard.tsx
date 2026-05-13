@@ -23,6 +23,7 @@ import { pt } from 'date-fns/locale';
 import { motion } from 'framer-motion';
 import { toast } from 'sonner';
 import { NotificationBell } from '@/components/NotificationBell';
+import { PageHead } from '@/components/PageHead';
 
 const SLUG_REGEX = /^[a-z0-9-]+$/;
 
@@ -92,6 +93,7 @@ export default function Dashboard() {
 
   return (
     <div className="min-h-screen bg-background">
+      <PageHead title="Dashboard" description="Gerir os seus projetos, páginas publicadas e estatísticas no Construtor de Sites da Marketize." path="/" noindex />
       <header className="border-b border-border/50 bg-card/80 backdrop-blur-sm sticky top-0 z-10">
         <div className="mx-auto max-w-6xl flex items-center justify-between px-6 h-14">
           <h1 className="font-display text-lg font-bold tracking-tight text-foreground">

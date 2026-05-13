@@ -7,6 +7,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from 'sonner';
 import { Loader2, KeyRound } from 'lucide-react';
+import { PageHead } from '@/components/PageHead';
 
 export default function ResetPassword() {
   const navigate = useNavigate();
@@ -81,6 +82,7 @@ export default function ResetPassword() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background p-4">
+      <PageHead title="Redefinir password" description="Defina uma nova password para a sua conta Marketize." path="/reset-password" noindex />
       <div className="w-full max-w-sm">
         <div className="mb-8 text-center">
           <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">Marketize</h1>

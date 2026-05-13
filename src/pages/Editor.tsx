@@ -13,6 +13,7 @@ import { toast } from 'sonner';
 import { SECTION_LABELS, SectionType, createDefaultSection } from '@/types/editor';
 import { nanoid } from 'nanoid';
 import { useHistory } from '@/hooks/useHistory';
+import { PageHead } from '@/components/PageHead';
 
 const SECTION_TYPES: SectionType[] = ['navbar', 'hero', 'features', 'cta', 'testimonials', 'faq', 'footer', 'pricing', 'contact', 'stats', 'logobar', 'blank'];
 
@@ -190,6 +191,7 @@ export default function Editor() {
 
   return (
     <div className="h-screen flex flex-col bg-background overflow-hidden">
+      <PageHead title={`Editor — ${title || 'Página'}`} description="Editor visual de páginas com drag-and-drop, secções e elementos avançados." path="/editor" noindex />
       <EditorToolbar
         title={title}
         onTitleChange={setTitle}

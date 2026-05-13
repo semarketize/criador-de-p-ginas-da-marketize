@@ -12,6 +12,7 @@ import { useNavigate } from 'react-router-dom';
 import DomainSettings from '@/components/settings/DomainSettings';
 import IntegrationsSettings from '@/components/settings/IntegrationsSettings';
 import { toast } from 'sonner';
+import { PageHead } from '@/components/PageHead';
 
 function ChangePasswordForm() {
   const [newPassword, setNewPassword] = useState('');
@@ -61,6 +62,7 @@ export default function Settings() {
 
   return (
     <div className="min-h-screen bg-background">
+      <PageHead title="Definições" description="Gerir o seu perfil, domínios personalizados, integrações e segurança da conta." path="/settings" noindex />
       <header className="border-b border-border/50 bg-card/80 backdrop-blur-sm sticky top-0 z-10">
         <div className="mx-auto max-w-3xl flex items-center gap-3 px-6 h-14">
           <Button variant="ghost" size="icon" className="h-8 w-8" onClick={() => navigate('/')}>
