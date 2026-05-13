@@ -58,6 +58,7 @@ export default function AdminPanel() {
 
   return (
     <div className="min-h-screen bg-background">
+      <PageHead title="Painel Super Admin" description="Gestão global de utilizadores, páginas, domínios e analytics da plataforma." path="/admin" noindex />
       <header className="border-b border-border/50 bg-card/80 backdrop-blur-sm sticky top-0 z-10">
         <div className="mx-auto max-w-[90rem] flex items-center justify-between px-6 h-14">
           <div className="flex items-center gap-3">

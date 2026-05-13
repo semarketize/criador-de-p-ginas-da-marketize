@@ -8,6 +8,7 @@ import { Label } from '@/components/ui/label';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { toast } from 'sonner';
 import { Loader2 } from 'lucide-react';
+import { PageHead } from '@/components/PageHead';
 
 type AuthMode = 'login' | 'forgot';
 
@@ -64,6 +65,7 @@ export default function Auth() {
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background p-4">
+      <PageHead title="Entrar" description="Aceda à sua conta Marketize para gerir sites e landing pages." path="/auth" noindex />
       <div className="w-full max-w-sm">
         <div className="mb-8 text-center">
           <h1 className="font-display text-2xl font-bold tracking-tight text-foreground">Marketize</h1>
