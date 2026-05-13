@@ -1,8 +1,18 @@
 User-agent: Googlebot
 Allow: /
+Disallow: /admin
+Disallow: /editor
+Disallow: /settings
+Disallow: /submissions
+Disallow: /reset-password
 
 User-agent: Bingbot
 Allow: /
+Disallow: /admin
+Disallow: /editor
+Disallow: /settings
+Disallow: /submissions
+Disallow: /reset-password
 
 User-agent: Twitterbot
 Allow: /
@@ -12,3 +22,10 @@ Allow: /
 
 User-agent: *
 Allow: /
+Disallow: /admin
+Disallow: /editor
+Disallow: /settings
+Disallow: /submissions
+Disallow: /reset-password
+
+Sitemap: https://page-pal-ai-25.lovable.app/sitemap.xml

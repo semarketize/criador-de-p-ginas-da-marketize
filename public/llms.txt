@@ -1,0 +1,14 @@
+# Construtor de Sites da Marketize
+
+> Construtor de landing pages e sites para PMEs. Crie páginas profissionais em minutos com editor visual, IA e publicação instantânea via CDN.
+
+A Marketize é uma plataforma SaaS que combina simplicidade com o poder do Elementor: editor visual drag-and-drop, geração de páginas com IA, templates por nicho, formulários, analytics, domínios personalizados e publicação estática para entrega em menos de 100ms.
+
+## Pages
+
+- [Início / Dashboard](/): Gestão dos seus projetos e páginas publicadas.
+- [Entrar](/auth): Acesso à sua conta Marketize.
+
+## Optional
+
+- [Página pública de exemplo](/p/exemplo): Estrutura das landing pages publicadas em /p/:slug.
