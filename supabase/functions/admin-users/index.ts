@@ -172,10 +172,32 @@ Deno.serve(async (req) => {
             headers: { ...corsHeaders, 'Content-Type': 'application/json' },
           })
         }
-        const updates: any = {}
-        if (email) updates.email = email
-        if (password) updates.password = password
-        if (full_name !== undefined) updates.user_metadata = { full_name }
+        // 🔒 SEGURANÇA [V-2]: valida cada campo opcional antes de aceitar (Lei 2)
+        const updates: Record<string, unknown> = {}
+        if (email !== undefined) {
+          if (!validEmail(email)) {
+            return new Response(JSON.stringify({ error: 'Email inválido' }), {
+              status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+            })
+          }
+          updates.email = email
+        }
+        if (password !== undefined) {
+          if (!validPassword(password)) {
+            return new Response(JSON.stringify({ error: 'Password mínima de 8 caracteres com letras e números' }), {
+              status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+            })
+          }
+          updates.password = password
+        }
+        if (full_name !== undefined) {
+          if (!validName(full_name)) {
+            return new Response(JSON.stringify({ error: 'Nome inválido' }), {
+              status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+            })
+          }
+          updates.user_metadata = { full_name }
+        }
         const { error } = await supabaseAdmin.auth.admin.updateUser(user_id, updates)
         if (error) throw error
         return new Response(JSON.stringify({ ok: true }), {
