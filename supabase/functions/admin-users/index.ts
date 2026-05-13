@@ -90,10 +90,20 @@ Deno.serve(async (req) => {
 
       case 'create_user': {
         const { email, password, full_name } = body
-        if (!email || !password) {
-          return new Response(JSON.stringify({ error: 'email and password required' }), {
-            status: 400,
-            headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+        // 🔒 SEGURANÇA [V-2]: schema-validate antes de tocar no auth (Lei 2 + CWE-521)
+        if (!validEmail(email)) {
+          return new Response(JSON.stringify({ error: 'Email inválido' }), {
+            status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          })
+        }
+        if (!validPassword(password)) {
+          return new Response(JSON.stringify({ error: 'Password mínima de 8 caracteres com letras e números' }), {
+            status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+          })
+        }
+        if (!validName(full_name)) {
+          return new Response(JSON.stringify({ error: 'Nome inválido' }), {
+            status: 400, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
           })
         }
         const { data, error } = await supabaseAdmin.auth.admin.createUser({
