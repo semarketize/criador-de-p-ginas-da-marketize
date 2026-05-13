@@ -40,6 +40,7 @@ import { toast } from 'sonner';
 import { Navigate } from 'react-router-dom';
 import { BarChart, Bar, XAxis, YAxis, Tooltip, ResponsiveContainer, CartesianGrid } from 'recharts';
 import { useAdminNotifications, useCreateNotification, useDeleteNotification } from '@/hooks/useNotifications';
+import { PageHead } from '@/components/PageHead';
 
 export default function AdminPanel() {
   const navigate = useNavigate();
