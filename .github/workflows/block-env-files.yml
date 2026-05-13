@@ -1,0 +1,38 @@
+name: Block .env files
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  scan-env-files:
+    name: Reject committed .env files
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Scan tracked files for .env
+        shell: bash
+        run: |
+          set -euo pipefail
+          echo "Scanning for tracked .env files..."
+
+          # Match: .env, .env.local, .env.production, .env.example, foo.env, etc.
+          # Exclude: .env.sample template names if you ever want them — currently NONE allowed.
+          MATCHES=$(git ls-files | grep -E '(^|/)\.env($|\..+$)|(^|/)[^/]+\.env$' || true)
+
+          if [ -n "$MATCHES" ]; then
+            echo "::error::Forbidden environment files are committed to the repository:"
+            echo "$MATCHES" | while read -r f; do echo "::error file=$f::Remove with: git rm --cached \"$f\""; done
+            echo ""
+            echo "Fix locally:"
+            echo "  git rm --cached <file>"
+            echo "  git commit -m 'chore: untrack env file'"
+            echo "  git push"
+            exit 1
+          fi
+
+          echo "OK — no .env files tracked."
