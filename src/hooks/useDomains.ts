@@ -24,6 +24,7 @@ export function useDomains() {
       const { data, error } = await supabase
         .from('custom_domains' as any)
         .select('*')
+        .eq('user_id', user!.id)
         .order('created_at', { ascending: false });
       if (error) throw error;
       return (data || []) as unknown as CustomDomain[];
