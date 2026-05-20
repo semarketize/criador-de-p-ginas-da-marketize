@@ -98,6 +98,25 @@ export default function Dashboard() {
     }
   };
 
+  // Backfill automático: para páginas publicadas sem miniatura, dispara captura uma vez por sessão
+  useEffect(() => {
+    if (!pages?.length) return;
+    pages.forEach((p) => {
+      if (p.status !== 'published' || p.thumbnail_url) return;
+      const key = `thumb_attempted_${p.id}`;
+      if (sessionStorage.getItem(key)) return;
+      sessionStorage.setItem(key, '1');
+      supabase.functions.invoke('regenerate-thumbnail', { body: { page_id: p.id } })
+        .then(({ data, error }) => {
+          if (error || data?.error) {
+            console.warn('[thumbnail] backfill failed for', p.slug, error || data?.error);
+            return;
+          }
+          queryClient.invalidateQueries({ queryKey: ['pages'] });
+        });
+    });
+  }, [pages, queryClient]);
+
   const filteredPages = pages?.filter((page) => {
     const matchesSearch = !searchQuery || page.title.toLowerCase().includes(searchQuery.toLowerCase()) || page.slug.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = statusFilter === 'all' || page.status === statusFilter;
