@@ -1,87 +1,44 @@
-# Auditoria do deploy `pages.semarketize.com` (Vercel)
+## Objetivo
 
-A aplicação **carrega e mostra o login** corretamente (HTML, CSS, JS e Supabase Auth funcionam). O problema é que **várias funcionalidades vão falhar silenciosamente** porque o backend não reconhece este domínio. Abaixo está o diagnóstico e o plano de correção.
+Garantir que cada utilizador autenticado vê **apenas dados associados ao próprio UUID** no Dashboard, Submissions, Settings e barra de notificações. O painel `/admin` (super_admin) mantém visão global — não é alterado.
 
----
+## Contexto
 
-## Problemas encontrados
+As políticas RLS já restringem por `auth.uid() = user_id` em todas as tabelas, **mas** as policies `Super admins can view all …` em `pages`, `form_submissions`, `page_views`, `profiles` e `user_roles` fazem com que, quando o utilizador autenticado é super_admin, qualquer `SELECT *` no cliente devolva também linhas de outros utilizadores. Hoje o Dashboard, o ecrã de Submissões e os indicadores de cartão ficam "poluídos" para super_admins; pior, em caso de regressão futura nas policies, queries sem filtro `user_id` no cliente seriam um caminho directo de fuga.
 
-### 1. 🚨 CORS bloqueia TODAS as edge functions a partir deste domínio (crítico)
-Em `supabase/functions/_shared/cors.ts`, o `STATIC_ORIGINS` só permite:
-- `https://page-pal-ai-25.lovable.app`
-- `https://id-preview--…lovable.app`
-- `localhost`
+A solução é **defense-in-depth**: filtrar explicitamente por `user_id` (ou via join `pages.user_id`) em todos os hooks usados fora do `/admin`, mesmo quando o RLS já o faria.
 
-`https://pages.semarketize.com` **não está na lista**, e a tabela `custom_domains` está vazia (não é resolvido dinamicamente). Resultado: o preflight devolve `Access-Control-Allow-Origin: ""` e o browser bloqueia tudo o que depende de edge functions:
+## Alterações
 
-| Função | O que deixa de funcionar |
-|---|---|
-| `generate-page` | Gerar página com IA (wizard 10 passos) |
-| `improve-section` | Melhorar secção com IA |
-| `generate-bg-image` | Gerar imagens de fundo com IA |
-| `generate-static-html` | Publicar (gerar HTML estático no CDN) |
-| `submit-form` | Receber leads dos formulários |
-| `track-view` | Contar visualizações / analytics |
-| `app-context` | Contexto inicial da app |
-| `admin-users` | Painel Super Admin |
-| `verify-dns` | Verificar domínios personalizados |
-| `serve-page` | Servir páginas publicadas via domínio próprio |
+### 1. `src/hooks/useFormSubmissions.ts`
+- `useAllSubmissions`: substituir o `select('*')` por `select('*, pages!inner(user_id)')` e adicionar `.eq('pages.user_id', user.id)`.
+- `useFormSubmissions(pageId)`: idem — fazer `inner join` para `pages` e restringir a `pages.user_id = user.id`, garantindo que mesmo um `pageId` arbitrário não devolve dados alheios.
 
-→ **Os utilizadores conseguem entrar mas não conseguem criar, melhorar, publicar nem receber dados.**
+### 2. `src/hooks/usePageViews.ts`
+- `usePageViewStats`: passar a fazer `select('page_id, created_at, pages!inner(user_id)')` com `.eq('pages.user_id', user.id)`.
 
-### 2. ⚠️ Redirect URLs de Auth provavelmente não incluem o domínio
-- Recuperação de password (`/reset-password`) envia link de e-mail para o `Site URL` configurado no Supabase Auth (provavelmente `lovable.app`), não para `pages.semarketize.com`.
-- Login via Google (se ativo) falha por `redirect_uri_mismatch`.
+### 3. `src/hooks/usePages.ts`
+- `usePage(id)`: adicionar `.eq('user_id', user.id)` (já existe filtro de RLS, mas reforçamos no cliente para super_admin não abrir uma página alheia ao navegar directamente para `/editor/<id>`).
+- `usePages` já filtra correctamente — sem alteração.
 
-### 3. ⚠️ SEO / canonical apontam para o domínio antigo
-Hardcoded em vários sítios para `https://page-pal-ai-25.lovable.app`:
-- `index.html` → `<link rel="canonical">`, `og:url`, JSON-LD (`Organization`, `WebSite`)
-- `public/sitemap.xml` → ambas URLs
-- `public/robots.txt` → linha `Sitemap:`
+### 4. `src/hooks/useNotifications.ts`
+- `useNotifications`: adicionar `.or(\`target_user_id.is.null,target_user_id.eq.${user.id}\`)` e ordenar — evita que o super_admin veja na sineta notificações dirigidas a outros utilizadores.
+- `useNotificationReads`: adicionar `.eq('user_id', user.id)`.
 
-Impacto: Google indexa o domínio errado, social previews mostram URL errado, sitemap inválido.
+### 5. `src/hooks/useDomains.ts`
+- `useDomains`: adicionar `.eq('user_id', user.id)` (defense-in-depth; RLS já restringe).
 
-### 4. ℹ️ CSP no `index.html`
-Está correta para Supabase, Lovable AI, GA e FB Pixel. Não bloqueia nada do que está atualmente em uso. Sem ação.
+### 6. `src/pages/Submissions.tsx` (verificar)
+- Quando entra via `/submissions/:pageId`, validar que `usePage(pageId)` devolve um registo do próprio user; caso contrário, mostrar 404. Já decorre do passo 3.
 
-### 5. ℹ️ Página de login mostra "Apenas o super-administrador pode criar novas contas"
-Funciona como esperado, é a regra de negócio. Não é bug.
+### Fora do âmbito (intencionalmente)
+- `src/pages/AdminPanel.tsx` e `src/hooks/useAdminData.ts` mantêm visão global — é a função do super_admin.
+- Policies RLS no banco não são alteradas (mantém o super_admin no `/admin`).
+- Edge functions (`admin-users`, `app-context`, etc.) já validam JWT e papel; sem alterações.
 
----
+## Validação
 
-## Plano de correção
-
-### Passo 1 — Desbloquear edge functions para `pages.semarketize.com`
-Editar `supabase/functions/_shared/cors.ts` e adicionar à lista `STATIC_ORIGINS`:
-- `https://pages.semarketize.com`
-- `https://www.pages.semarketize.com` (defensivo)
-- Opcionalmente, qualquer subdomínio de preview da Vercel que esteja a usar (ex.: `https://*.vercel.app` — atenção: o código atual usa comparação exata, terá de ser ajustado ou enumerado).
-
-Deploy automático de todas as funções afetadas.
-
-### Passo 2 — Atualizar URLs de SEO para o domínio de produção
-- `index.html`: trocar todas as ocorrências de `https://page-pal-ai-25.lovable.app/` por `https://pages.semarketize.com/` (canonical, og:url, JSON-LD).
-- `public/sitemap.xml`: idem.
-- `public/robots.txt`: linha `Sitemap:` idem.
-
-### Passo 3 — Configurar Auth no Supabase (ação fora do código)
-Necessário fazer manualmente no painel Lovable Cloud → Auth → URL Configuration:
-- **Site URL:** `https://pages.semarketize.com`
-- **Additional Redirect URLs:** adicionar `https://pages.semarketize.com/**` (e manter os de preview).
-
-Sem isto, reset password e (se ativo) Google OAuth ficam partidos.
-
-### Passo 4 — Validação
-Após o deploy:
-1. Login → OK (já confirmado).
-2. Criar página via wizard de IA → deve gerar sem erro CORS.
-3. Publicar uma página → static HTML aparece.
-4. Submeter um formulário de teste → registo em `form_submissions`.
-5. Pedir reset de password → e-mail aponta para `pages.semarketize.com/reset-password`.
-
----
-
-## Notas técnicas
-- O ficheiro `vite.config.ts` injeta as chaves do Supabase como fallback, portanto mesmo sem as env vars na Vercel a app arranca — por isso o branco anterior já não acontece. ✅
-- A tabela `custom_domains` está vazia: `pages.semarketize.com` **não** está a ser usado como domínio de páginas publicadas servidas pela edge function `serve-page`, é apenas o domínio da **aplicação/editor**. Se mais tarde quiser servir páginas finais aqui também, há um setup adicional.
-- Riscos da alteração: nenhum — apenas amplia a allowlist e corrige URLs estáticas.
+1. Login como utilizador normal → Dashboard mostra apenas as próprias páginas, estatísticas, submissões e domínios (comportamento inalterado).
+2. Login como super_admin → Dashboard mostra **apenas** páginas/submissões/domínios do próprio super_admin; `/admin` continua a mostrar tudo.
+3. Tentar abrir `/editor/<id-de-outro-user>` como super_admin → query do `usePage` devolve vazio → redirect para dashboard (comportamento existente para "página não encontrada").
+4. Sineta de notificações: super_admin vê apenas globais + as suas dirigidas, não as de outros.

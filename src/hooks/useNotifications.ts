@@ -29,6 +29,7 @@ export function useNotifications() {
       const { data, error } = await supabase
         .from('notifications')
         .select('*')
+        .or(`target_user_id.is.null,target_user_id.eq.${user!.id}`)
         .order('created_at', { ascending: false });
       if (error) throw error;
       // Filter expired notifications client-side
@@ -49,7 +50,8 @@ export function useNotificationReads() {
     queryFn: async () => {
       const { data, error } = await supabase
         .from('notification_reads')
-        .select('*');
+        .select('*')
+        .eq('user_id', user!.id);
       if (error) throw error;
       return data as unknown as NotificationRead[];
     },

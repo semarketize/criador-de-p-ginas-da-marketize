@@ -32,18 +32,20 @@ export function usePages() {
 }
 
 export function usePage(id: string | undefined) {
+  const { user } = useAuth();
   return useQuery({
-    queryKey: ['page', id],
+    queryKey: ['page', id, user?.id],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('pages')
         .select('*')
         .eq('id', id!)
+        .eq('user_id', user!.id)
         .single();
       if (error) throw error;
       return parsePageRow(data);
     },
-    enabled: !!id,
+    enabled: !!id && !!user,
   });
 }
 
