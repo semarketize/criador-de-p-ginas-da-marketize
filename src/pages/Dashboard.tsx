@@ -198,26 +198,35 @@ export default function Dashboard() {
                   >
                     <CardContent className="p-4">
                       {/* Thumbnail preview */}
-                      <div className="aspect-[16/10] rounded-lg bg-muted mb-3 flex items-center justify-center overflow-hidden relative">
-                        <div className="absolute inset-0 p-2 flex flex-col gap-1 pointer-events-none">
-                          {page.content.slice(0, 4).map((section, idx) => (
-                            <div
-                              key={idx}
-                              className="rounded bg-background/60 border border-border/30"
-                              style={{ height: idx === 0 ? '40%' : '20%', flexShrink: 0 }}
-                            >
-                              <div className="px-2 py-1">
-                                <div className="h-1.5 w-12 bg-muted-foreground/20 rounded-full" />
-                                {idx === 0 && <div className="h-1 w-20 bg-muted-foreground/10 rounded-full mt-1" />}
+                      <div className="aspect-[16/10] rounded-lg bg-muted mb-3 overflow-hidden relative">
+                        {page.thumbnail_url ? (
+                          <img
+                            src={page.thumbnail_url}
+                            alt={`Pré-visualização de ${page.title}`}
+                            loading="lazy"
+                            className="absolute inset-0 w-full h-full object-cover object-top"
+                          />
+                        ) : (
+                          <div className="absolute inset-0 p-2 flex flex-col gap-1 pointer-events-none">
+                            {page.content.slice(0, 4).map((section, idx) => (
+                              <div
+                                key={idx}
+                                className="rounded bg-background/60 border border-border/30"
+                                style={{ height: idx === 0 ? '40%' : '20%', flexShrink: 0 }}
+                              >
+                                <div className="px-2 py-1">
+                                  <div className="h-1.5 w-12 bg-muted-foreground/20 rounded-full" />
+                                  {idx === 0 && <div className="h-1 w-20 bg-muted-foreground/10 rounded-full mt-1" />}
+                                </div>
                               </div>
-                            </div>
-                          ))}
-                          {page.content.length === 0 && (
-                            <div className="flex-1 flex items-center justify-center">
-                              <FileText className="h-5 w-5 text-muted-foreground/40" />
-                            </div>
-                          )}
-                        </div>
+                            ))}
+                            {page.content.length === 0 && (
+                              <div className="flex-1 flex items-center justify-center">
+                                <FileText className="h-5 w-5 text-muted-foreground/40" />
+                              </div>
+                            )}
+                          </div>
+                        )}
                         <span className="absolute bottom-1.5 right-1.5 text-[10px] text-muted-foreground bg-background/80 rounded px-1.5 py-0.5">
                           {page.content.length} secções
                         </span>
