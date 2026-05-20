@@ -323,10 +323,21 @@ Deno.serve(async (req) => {
 
     console.log(`[generate-static-html] Generated for page ${page.id} (slug: ${page.slug}), size: ${htmlBytes.length} bytes`);
 
-    return new Response(JSON.stringify({ 
-      success: true, 
+    // Capture thumbnail (best-effort, non-blocking on failure)
+    let thumbnailUrl: string | null = null;
+    if (page.status === 'published') {
+      try {
+        thumbnailUrl = await captureThumbnail(supabase, page.id, page.slug);
+      } catch (thumbErr) {
+        console.error('[generate-static-html] thumbnail capture failed:', thumbErr);
+      }
+    }
+
+    return new Response(JSON.stringify({
+      success: true,
       size: htmlBytes.length,
       paths: [`static/${page.id}.html`, `static/slug-${page.slug}.html`],
+      thumbnail_url: thumbnailUrl,
     }), {
       status: 200,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },
