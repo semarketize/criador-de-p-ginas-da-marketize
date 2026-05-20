@@ -414,7 +414,8 @@ Deno.serve(async (req) => {
     let thumbnailUrl: string | null = null;
     if (page.status === 'published') {
       try {
-        thumbnailUrl = await captureThumbnail(supabase, page.id, page.slug);
+        const result = await captureThumbnail(supabase, page.id, page.slug);
+        thumbnailUrl = result.url ?? null;
       } catch (thumbErr) {
         console.error('[generate-static-html] thumbnail capture failed:', thumbErr);
       }
