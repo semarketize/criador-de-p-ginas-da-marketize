@@ -176,8 +176,12 @@ function renderSection(section: any, t: ThemeVars): string {
   const s = section.style;
   if (s?.backgroundColor || s?.paddingY !== undefined || s?.anchorId) {
     const styles: string[] = [];
-    if (s.backgroundColor) styles.push(`background-color:${s.backgroundColor}`);
-    if (s.paddingY !== undefined) styles.push(`padding-top:${s.paddingY}px;padding-bottom:${s.paddingY}px`);
+    const bg = safeCssColor(s.backgroundColor);
+    if (bg) styles.push(`background-color:${bg}`);
+    if (typeof s.paddingY === 'number' && isFinite(s.paddingY)) {
+      const py = Math.max(0, Math.min(500, Math.floor(s.paddingY)));
+      styles.push(`padding-top:${py}px;padding-bottom:${py}px`);
+    }
     const id = s.anchorId ? ` id="${esc(s.anchorId)}"` : '';
     html = `<div${id} style="${styles.join(';')}">${html}</div>`;
   }
