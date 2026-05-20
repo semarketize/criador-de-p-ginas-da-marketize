@@ -15,7 +15,9 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Plus, MoreHorizontal, Copy, Trash2, ExternalLink, LogOut, FileText, Loader2, Settings, Pencil, Search, Eye, Mail, Inbox, Shield } from 'lucide-react';
+import { Plus, MoreHorizontal, Copy, Trash2, ExternalLink, LogOut, FileText, Loader2, Settings, Pencil, Search, Eye, Mail, Inbox, Shield, Image as ImageIcon } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
+import { useQueryClient } from '@tanstack/react-query';
 import { Page } from '@/types/editor';
 import { NewPageDialog } from '@/components/editor/NewPageDialog';
 import { formatDistanceToNow } from 'date-fns';
