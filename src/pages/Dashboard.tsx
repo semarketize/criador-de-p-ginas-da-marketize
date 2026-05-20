@@ -15,7 +15,9 @@ import {
 } from '@/components/ui/alert-dialog';
 import { Input } from '@/components/ui/input';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
-import { Plus, MoreHorizontal, Copy, Trash2, ExternalLink, LogOut, FileText, Loader2, Settings, Pencil, Search, Eye, Mail, Inbox, Shield } from 'lucide-react';
+import { Plus, MoreHorizontal, Copy, Trash2, ExternalLink, LogOut, FileText, Loader2, Settings, Pencil, Search, Eye, Mail, Inbox, Shield, Image as ImageIcon } from 'lucide-react';
+import { supabase } from '@/integrations/supabase/client';
+import { useQueryClient } from '@tanstack/react-query';
 import { Page } from '@/types/editor';
 import { NewPageDialog } from '@/components/editor/NewPageDialog';
 import { formatDistanceToNow } from 'date-fns';
@@ -77,6 +79,22 @@ export default function Dashboard() {
     if (deleteTarget) {
       deletePage.mutate(deleteTarget);
       setDeleteTarget(null);
+    }
+  };
+
+  const queryClient = useQueryClient();
+  const handleRegenerateThumbnail = async (pageId: string) => {
+    const t = toast.loading('A capturar miniatura...');
+    try {
+      const { data, error } = await supabase.functions.invoke('regenerate-thumbnail', {
+        body: { page_id: pageId },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      await queryClient.invalidateQueries({ queryKey: ['pages'] });
+      toast.success('Miniatura atualizada!', { id: t });
+    } catch (err: any) {
+      toast.error('Erro ao atualizar miniatura: ' + (err.message || 'desconhecido'), { id: t });
     }
   };
 
@@ -198,26 +216,35 @@ export default function Dashboard() {
                   >
                     <CardContent className="p-4">
                       {/* Thumbnail preview */}
-                      <div className="aspect-[16/10] rounded-lg bg-muted mb-3 flex items-center justify-center overflow-hidden relative">
-                        <div className="absolute inset-0 p-2 flex flex-col gap-1 pointer-events-none">
-                          {page.content.slice(0, 4).map((section, idx) => (
-                            <div
-                              key={idx}
-                              className="rounded bg-background/60 border border-border/30"
-                              style={{ height: idx === 0 ? '40%' : '20%', flexShrink: 0 }}
-                            >
-                              <div className="px-2 py-1">
-                                <div className="h-1.5 w-12 bg-muted-foreground/20 rounded-full" />
-                                {idx === 0 && <div className="h-1 w-20 bg-muted-foreground/10 rounded-full mt-1" />}
+                      <div className="aspect-[16/10] rounded-lg bg-muted mb-3 overflow-hidden relative">
+                        {page.thumbnail_url ? (
+                          <img
+                            src={page.thumbnail_url}
+                            alt={`Pré-visualização de ${page.title}`}
+                            loading="lazy"
+                            className="absolute inset-0 w-full h-full object-cover object-top"
+                          />
+                        ) : (
+                          <div className="absolute inset-0 p-2 flex flex-col gap-1 pointer-events-none">
+                            {page.content.slice(0, 4).map((section, idx) => (
+                              <div
+                                key={idx}
+                                className="rounded bg-background/60 border border-border/30"
+                                style={{ height: idx === 0 ? '40%' : '20%', flexShrink: 0 }}
+                              >
+                                <div className="px-2 py-1">
+                                  <div className="h-1.5 w-12 bg-muted-foreground/20 rounded-full" />
+                                  {idx === 0 && <div className="h-1 w-20 bg-muted-foreground/10 rounded-full mt-1" />}
+                                </div>
                               </div>
-                            </div>
-                          ))}
-                          {page.content.length === 0 && (
-                            <div className="flex-1 flex items-center justify-center">
-                              <FileText className="h-5 w-5 text-muted-foreground/40" />
-                            </div>
-                          )}
-                        </div>
+                            ))}
+                            {page.content.length === 0 && (
+                              <div className="flex-1 flex items-center justify-center">
+                                <FileText className="h-5 w-5 text-muted-foreground/40" />
+                              </div>
+                            )}
+                          </div>
+                        )}
                         <span className="absolute bottom-1.5 right-1.5 text-[10px] text-muted-foreground bg-background/80 rounded px-1.5 py-0.5">
                           {page.content.length} secções
                         </span>
@@ -291,6 +318,12 @@ export default function Dashboard() {
                               <Copy className="h-4 w-4 mr-2" />
                               Duplicar
                             </DropdownMenuItem>
+                            {page.status === 'published' && (
+                              <DropdownMenuItem onClick={() => handleRegenerateThumbnail(page.id)}>
+                                <ImageIcon className="h-4 w-4 mr-2" />
+                                Atualizar miniatura
+                              </DropdownMenuItem>
+                            )}
                             <DropdownMenuItem
                               className="text-destructive"
                               onClick={() => setDeleteTarget(page.id)}

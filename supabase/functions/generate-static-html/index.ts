@@ -233,6 +233,59 @@ ${pageId ? `<script>(function(){var k="pv_${pageId}_"+new Date().toISOString().s
 </html>`;
 }
 
+/**
+ * Captura screenshot da página publicada via microlink.io e guarda no Storage.
+ * Devolve o URL público, ou null se falhar.
+ */
+async function captureThumbnail(
+  supabase: ReturnType<typeof createClient>,
+  pageId: string,
+  slug: string,
+): Promise<string | null> {
+  const baseSite = Deno.env.get('PUBLIC_SITE_URL') || 'https://pages.semarketize.com';
+  const targetUrl = `${baseSite.replace(/\/$/, '')}/p/${slug}`;
+
+  const apiUrl =
+    `https://api.microlink.io/?url=${encodeURIComponent(targetUrl)}` +
+    `&screenshot=true&meta=false&embed=screenshot.url` +
+    `&viewport.width=1280&viewport.height=800&type=jpeg&waitUntil=networkidle0`;
+
+  const res = await fetch(apiUrl);
+  if (!res.ok) {
+    console.error('[thumbnail] microlink failed', res.status, await res.text().catch(() => ''));
+    return null;
+  }
+  const imgBlob = await res.blob();
+  const bytes = new Uint8Array(await imgBlob.arrayBuffer());
+  if (bytes.length < 500) {
+    console.error('[thumbnail] image too small, likely error');
+    return null;
+  }
+
+  const path = `thumbnails/${pageId}.jpg`;
+  const { error: upErr } = await supabase.storage
+    .from('page-assets')
+    .upload(path, bytes, { contentType: 'image/jpeg', upsert: true, cacheControl: '60' });
+  if (upErr) {
+    console.error('[thumbnail] upload failed', upErr.message);
+    return null;
+  }
+
+  const { data: pub } = supabase.storage.from('page-assets').getPublicUrl(path);
+  const publicUrl = `${pub.publicUrl}?v=${Date.now()}`;
+
+  const { error: updErr } = await supabase
+    .from('pages')
+    .update({ thumbnail_url: publicUrl, thumbnail_updated_at: new Date().toISOString() })
+    .eq('id', pageId);
+  if (updErr) console.error('[thumbnail] db update failed', updErr.message);
+
+  console.log(`[thumbnail] captured ${pageId} (${bytes.length} bytes)`);
+  return publicUrl;
+}
+
+
+
 Deno.serve(async (req) => {
   const corsHeaders = await getRestrictedCorsHeaders(req);
   if (req.method === 'OPTIONS') {
@@ -323,10 +376,21 @@ Deno.serve(async (req) => {
 
     console.log(`[generate-static-html] Generated for page ${page.id} (slug: ${page.slug}), size: ${htmlBytes.length} bytes`);
 
-    return new Response(JSON.stringify({ 
-      success: true, 
+    // Capture thumbnail (best-effort, non-blocking on failure)
+    let thumbnailUrl: string | null = null;
+    if (page.status === 'published') {
+      try {
+        thumbnailUrl = await captureThumbnail(supabase, page.id, page.slug);
+      } catch (thumbErr) {
+        console.error('[generate-static-html] thumbnail capture failed:', thumbErr);
+      }
+    }
+
+    return new Response(JSON.stringify({
+      success: true,
       size: htmlBytes.length,
       paths: [`static/${page.id}.html`, `static/slug-${page.slug}.html`],
+      thumbnail_url: thumbnailUrl,
     }), {
       status: 200,
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },

@@ -229,6 +229,8 @@ export type Database = {
           slug: string
           status: Database["public"]["Enums"]["page_status"]
           theme: Json
+          thumbnail_updated_at: string | null
+          thumbnail_url: string | null
           title: string
           updated_at: string
           user_id: string
@@ -241,6 +243,8 @@ export type Database = {
           slug: string
           status?: Database["public"]["Enums"]["page_status"]
           theme?: Json
+          thumbnail_updated_at?: string | null
+          thumbnail_url?: string | null
           title?: string
           updated_at?: string
           user_id: string
@@ -253,6 +257,8 @@ export type Database = {
           slug?: string
           status?: Database["public"]["Enums"]["page_status"]
           theme?: Json
+          thumbnail_updated_at?: string | null
+          thumbnail_url?: string | null
           title?: string
           updated_at?: string
           user_id?: string

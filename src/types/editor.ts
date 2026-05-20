@@ -452,6 +452,8 @@ export interface Page {
   published_at: string | null;
   created_at: string;
   updated_at: string;
+  thumbnail_url?: string | null;
+  thumbnail_updated_at?: string | null;
 }
 
 export const SECTION_LABELS: Record<SectionType, string> = {
