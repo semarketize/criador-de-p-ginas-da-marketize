@@ -247,8 +247,8 @@ async function captureThumbnail(
 
   const apiUrl =
     `https://api.microlink.io/?url=${encodeURIComponent(targetUrl)}` +
-    `&screenshot=true&meta=false&embed=screenshot.url` +
-    `&viewport.width=1280&viewport.height=800&type=jpeg&waitUntil=networkidle0`;
+    `&screenshot=true&meta=false&embed=screenshot.url&fullPage=false` +
+    `&viewport.width=1280&viewport.height=720&type=jpeg&waitUntil=networkidle0`;
 
   const res = await fetch(apiUrl);
   if (!res.ok) {
