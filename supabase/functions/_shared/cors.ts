@@ -3,8 +3,17 @@ import { createClient } from "https://esm.sh/@supabase/supabase-js@2";
 const STATIC_ORIGINS = [
   "https://page-pal-ai-25.lovable.app",
   "https://id-preview--f2c8d985-f78b-46cd-9702-b6f78ed087a1.lovable.app",
+  "https://pages.semarketize.com",
+  "https://www.pages.semarketize.com",
+  "https://semarketize.com",
+  "https://www.semarketize.com",
   "http://localhost:8080",
   "http://localhost:5173",
+];
+
+// Allow any Vercel preview deployment subdomain
+const ORIGIN_REGEXES = [
+  /^https:\/\/[a-z0-9-]+\.vercel\.app$/i,
 ];
 
 const ALLOWED_HEADERS =
@@ -47,6 +56,14 @@ export async function getRestrictedCorsHeaders(req: Request): Promise<Record<str
 
   // Fast path: check static origins first
   if (STATIC_ORIGINS.includes(origin)) {
+    return {
+      "Access-Control-Allow-Origin": origin,
+      "Access-Control-Allow-Headers": ALLOWED_HEADERS,
+    };
+  }
+
+  // Regex allowlist (e.g., Vercel preview subdomains)
+  if (origin && ORIGIN_REGEXES.some((re) => re.test(origin))) {
     return {
       "Access-Control-Allow-Origin": origin,
       "Access-Control-Allow-Headers": ALLOWED_HEADERS,

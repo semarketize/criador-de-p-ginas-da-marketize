@@ -28,4 +28,4 @@ Disallow: /settings
 Disallow: /submissions
 Disallow: /reset-password
 
-Sitemap: https://page-pal-ai-25.lovable.app/sitemap.xml
+Sitemap: https://pages.semarketize.com/sitemap.xml
