@@ -62,6 +62,14 @@ export async function getRestrictedCorsHeaders(req: Request): Promise<Record<str
     };
   }
 
+  // Regex allowlist (e.g., Vercel preview subdomains)
+  if (origin && ORIGIN_REGEXES.some((re) => re.test(origin))) {
+    return {
+      "Access-Control-Allow-Origin": origin,
+      "Access-Control-Allow-Headers": ALLOWED_HEADERS,
+    };
+  }
+
   // Check dynamic custom domains
   const dynamicOrigins = await fetchCustomDomains();
   const allowed = dynamicOrigins.includes(origin);
