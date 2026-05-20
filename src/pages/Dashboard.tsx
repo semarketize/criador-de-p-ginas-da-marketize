@@ -300,6 +300,12 @@ export default function Dashboard() {
                               <Copy className="h-4 w-4 mr-2" />
                               Duplicar
                             </DropdownMenuItem>
+                            {page.status === 'published' && (
+                              <DropdownMenuItem onClick={() => handleRegenerateThumbnail(page.id)}>
+                                <ImageIcon className="h-4 w-4 mr-2" />
+                                Atualizar miniatura
+                              </DropdownMenuItem>
+                            )}
                             <DropdownMenuItem
                               className="text-destructive"
                               onClick={() => setDeleteTarget(page.id)}
