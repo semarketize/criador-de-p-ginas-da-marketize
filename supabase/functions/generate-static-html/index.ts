@@ -110,12 +110,24 @@ function renderPricing(c: any, t: ThemeVars): string {
   return `<section style="padding:5rem 1.5rem;"><div style="max-width:72rem;margin:0 auto;"><div style="text-align:center;margin-bottom:3.5rem;"><h2 style="font-family:${t.fontDisplay};font-size:2rem;font-weight:700;margin:0;">${esc(c.title || '')}</h2><p style="font-family:${t.fontBody};font-size:1.125rem;color:#6b7280;margin-top:1rem;">${esc(c.subtitle || '')}</p></div><div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:2rem;align-items:start;">${plans}</div></div></section>`;
 }
 
+const ALLOWED_INPUT_TYPES = new Set(['text','email','tel','number','url','password','date','time','search']);
+function safeInputType(t: any): string {
+  return typeof t === 'string' && ALLOWED_INPUT_TYPES.has(t) ? t : 'text';
+}
+const SAFE_CSS_COLOR_RE = /^(#[0-9a-fA-F]{3,8}|rgba?\([\d\s.,%/]+\)|hsla?\([\d\s.,%/]+\)|[a-zA-Z]{1,32})$/;
+function safeCssColor(v: any): string | null {
+  if (typeof v !== 'string') return null;
+  const s = v.trim();
+  if (s.length > 64) return null;
+  return SAFE_CSS_COLOR_RE.test(s) ? s : null;
+}
+
 function renderContact(c: any, t: ThemeVars): string {
   const fields = (c.fields || []).map((f: any) => {
     if (f.type === 'textarea') {
       return `<div><label style="display:block;font-size:0.875rem;font-weight:500;margin-bottom:0.375rem;">${esc(f.label)}${f.required ? ' *' : ''}</label><textarea rows="4" style="width:100%;padding:0.75rem;border:1px solid #e5e7eb;border-radius:0.5rem;font-size:0.875rem;resize:none;" placeholder="${esc(f.label)}"></textarea></div>`;
     }
-    return `<div><label style="display:block;font-size:0.875rem;font-weight:500;margin-bottom:0.375rem;">${esc(f.label)}${f.required ? ' *' : ''}</label><input type="${f.type}" style="width:100%;padding:0.75rem;border:1px solid #e5e7eb;border-radius:0.5rem;font-size:0.875rem;" placeholder="${esc(f.label)}" /></div>`;
+    return `<div><label style="display:block;font-size:0.875rem;font-weight:500;margin-bottom:0.375rem;">${esc(f.label)}${f.required ? ' *' : ''}</label><input type="${esc(safeInputType(f.type))}" style="width:100%;padding:0.75rem;border:1px solid #e5e7eb;border-radius:0.5rem;font-size:0.875rem;" placeholder="${esc(f.label)}" /></div>`;
   }).join('\n');
   return `<section style="padding:5rem 1.5rem;"><div style="max-width:36rem;margin:0 auto;"><div style="text-align:center;margin-bottom:2.5rem;"><h2 style="font-family:${t.fontDisplay};font-size:2rem;font-weight:700;margin:0;">${esc(c.title || '')}</h2><p style="font-family:${t.fontBody};font-size:1.125rem;color:#6b7280;margin-top:1rem;">${esc(c.subtitle || '')}</p></div><form style="display:flex;flex-direction:column;gap:1rem;">${fields}<button type="submit" style="padding:0.75rem 2rem;background:${t.primary};color:${t.primaryFg};border:none;border-radius:0.5rem;font-weight:500;cursor:pointer;font-size:1rem;">${esc(c.buttonText || '')}</button></form></div></section>`;
 }
