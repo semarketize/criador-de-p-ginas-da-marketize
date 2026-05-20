@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/contexts/AuthContext';
 import { usePages, useDeletePage, useDuplicatePage, useUpdatePage } from '@/hooks/usePages';
@@ -97,6 +97,25 @@ export default function Dashboard() {
       toast.error('Erro ao atualizar miniatura: ' + (err.message || 'desconhecido'), { id: t });
     }
   };
+
+  // Backfill automático: para páginas publicadas sem miniatura, dispara captura uma vez por sessão
+  useEffect(() => {
+    if (!pages?.length) return;
+    pages.forEach((p) => {
+      if (p.status !== 'published' || p.thumbnail_url) return;
+      const key = `thumb_attempted_${p.id}`;
+      if (sessionStorage.getItem(key)) return;
+      sessionStorage.setItem(key, '1');
+      supabase.functions.invoke('regenerate-thumbnail', { body: { page_id: p.id } })
+        .then(({ data, error }) => {
+          if (error || data?.error) {
+            console.warn('[thumbnail] backfill failed for', p.slug, error || data?.error);
+            return;
+          }
+          queryClient.invalidateQueries({ queryKey: ['pages'] });
+        });
+    });
+  }, [pages, queryClient]);
 
   const filteredPages = pages?.filter((page) => {
     const matchesSearch = !searchQuery || page.title.toLowerCase().includes(searchQuery.toLowerCase()) || page.slug.toLowerCase().includes(searchQuery.toLowerCase());

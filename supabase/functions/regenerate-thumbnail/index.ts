@@ -2,6 +2,24 @@ import { getRestrictedCorsHeaders } from "../_shared/cors.ts";
 import { requireUser, rateLimit, tooManyRequests, dbRateLimit } from "../_shared/auth.ts";
 import { createClient } from 'https://esm.sh/@supabase/supabase-js@2';
 
+async function resolvePublicUrl(
+  supabase: ReturnType<typeof createClient>,
+  pageId: string,
+  slug: string,
+): Promise<string> {
+  const { data: dom } = await supabase
+    .from('custom_domains')
+    .select('domain, status')
+    .eq('page_id', pageId)
+    .in('status', ['active', 'verified'])
+    .maybeSingle();
+  if (dom?.domain) return `https://${dom.domain}/p/${slug}`;
+
+  const envBase = Deno.env.get('PUBLIC_SITE_URL');
+  const base = (envBase && envBase.trim()) || 'https://page-pal-ai-25.lovable.app';
+  return `${base.replace(/\/$/, '')}/p/${slug}`;
+}
+
 Deno.serve(async (req) => {
   const corsHeaders = await getRestrictedCorsHeaders(req);
   if (req.method === 'OPTIONS') return new Response('ok', { headers: corsHeaders });
@@ -52,8 +70,22 @@ Deno.serve(async (req) => {
       });
     }
 
-    const baseSite = Deno.env.get('PUBLIC_SITE_URL') || 'https://pages.semarketize.com';
-    const targetUrl = `${baseSite.replace(/\/$/, '')}/p/${page.slug}`;
+    const targetUrl = await resolvePublicUrl(supabase, page.id, page.slug);
+
+    // Pre-check: a URL pública tem de responder 200
+    try {
+      const head = await fetch(targetUrl, { method: 'GET', redirect: 'follow' });
+      if (!head.ok) {
+        return new Response(JSON.stringify({
+          error: `Página pública devolveu ${head.status} em ${targetUrl}. Verifica se está realmente acessível.`,
+        }), { status: 502, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+      }
+    } catch (e) {
+      return new Response(JSON.stringify({
+        error: `Não consegui aceder a ${targetUrl}: ${(e as Error).message}`,
+      }), { status: 502, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
+    }
+
     const apiUrl =
       `https://api.microlink.io/?url=${encodeURIComponent(targetUrl)}` +
       `&screenshot=true&meta=false&embed=screenshot.url&fullPage=false` +
@@ -61,13 +93,14 @@ Deno.serve(async (req) => {
 
     const res = await fetch(apiUrl);
     if (!res.ok) {
-      return new Response(JSON.stringify({ error: 'Falha ao capturar screenshot' }), {
-        status: 502, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
-      });
+      const body = await res.text().catch(() => '');
+      return new Response(JSON.stringify({
+        error: `microlink ${res.status}: ${body.slice(0, 200)}`,
+      }), { status: 502, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     }
     const bytes = new Uint8Array(await (await res.blob()).arrayBuffer());
     if (bytes.length < 500) {
-      return new Response(JSON.stringify({ error: 'Screenshot inválido' }), {
+      return new Response(JSON.stringify({ error: 'Microlink devolveu imagem inválida (< 500 bytes)' }), {
         status: 502, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
@@ -88,12 +121,13 @@ Deno.serve(async (req) => {
       .update({ thumbnail_url: publicUrl, thumbnail_updated_at: new Date().toISOString() })
       .eq('id', page.id);
 
-    return new Response(JSON.stringify({ success: true, thumbnail_url: publicUrl }), {
+    console.log(`[regenerate-thumbnail] ok ${page.id} from ${targetUrl}`);
+    return new Response(JSON.stringify({ success: true, thumbnail_url: publicUrl, source_url: targetUrl }), {
       status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   } catch (err) {
     console.error('[regenerate-thumbnail] error', err);
-    return new Response(JSON.stringify({ error: 'Internal server error' }), {
+    return new Response(JSON.stringify({ error: (err as Error).message || 'Internal server error' }), {
       status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }

@@ -234,16 +234,50 @@ ${pageId ? `<script>(function(){var k="pv_${pageId}_"+new Date().toISOString().s
 }
 
 /**
+ * Resolve o URL público da página: 1) domínio custom verificado, 2) PUBLIC_SITE_URL, 3) fallback Lovable.
+ */
+async function resolvePublicUrl(
+  supabase: ReturnType<typeof createClient>,
+  pageId: string,
+  slug: string,
+): Promise<string> {
+  const { data: dom } = await supabase
+    .from('custom_domains')
+    .select('domain, status')
+    .eq('page_id', pageId)
+    .in('status', ['active', 'verified'])
+    .maybeSingle();
+  if (dom?.domain) return `https://${dom.domain}/p/${slug}`;
+
+  const envBase = Deno.env.get('PUBLIC_SITE_URL');
+  const base = (envBase && envBase.trim()) || 'https://page-pal-ai-25.lovable.app';
+  return `${base.replace(/\/$/, '')}/p/${slug}`;
+}
+
+/**
  * Captura screenshot da página publicada via microlink.io e guarda no Storage.
- * Devolve o URL público, ou null se falhar.
+ * Devolve { url } em sucesso ou { error } em falha (sempre não-bloqueante).
  */
 async function captureThumbnail(
   supabase: ReturnType<typeof createClient>,
   pageId: string,
   slug: string,
-): Promise<string | null> {
-  const baseSite = Deno.env.get('PUBLIC_SITE_URL') || 'https://pages.semarketize.com';
-  const targetUrl = `${baseSite.replace(/\/$/, '')}/p/${slug}`;
+): Promise<{ url?: string; error?: string }> {
+  const targetUrl = await resolvePublicUrl(supabase, pageId, slug);
+
+  // Verifica acessibilidade antes de pedir screenshot
+  try {
+    const head = await fetch(targetUrl, { method: 'GET', redirect: 'follow' });
+    if (!head.ok) {
+      const msg = `Página pública devolveu ${head.status} em ${targetUrl}`;
+      console.error('[thumbnail]', msg);
+      return { error: msg };
+    }
+  } catch (e) {
+    const msg = `Não consegui aceder a ${targetUrl}: ${(e as Error).message}`;
+    console.error('[thumbnail]', msg);
+    return { error: msg };
+  }
 
   const apiUrl =
     `https://api.microlink.io/?url=${encodeURIComponent(targetUrl)}` +
@@ -252,14 +286,14 @@ async function captureThumbnail(
 
   const res = await fetch(apiUrl);
   if (!res.ok) {
-    console.error('[thumbnail] microlink failed', res.status, await res.text().catch(() => ''));
-    return null;
+    const body = await res.text().catch(() => '');
+    const msg = `microlink ${res.status}: ${body.slice(0, 200)}`;
+    console.error('[thumbnail]', msg);
+    return { error: msg };
   }
-  const imgBlob = await res.blob();
-  const bytes = new Uint8Array(await imgBlob.arrayBuffer());
+  const bytes = new Uint8Array(await (await res.blob()).arrayBuffer());
   if (bytes.length < 500) {
-    console.error('[thumbnail] image too small, likely error');
-    return null;
+    return { error: 'Screenshot inválido (resposta < 500 bytes)' };
   }
 
   const path = `thumbnails/${pageId}.jpg`;
@@ -268,7 +302,7 @@ async function captureThumbnail(
     .upload(path, bytes, { contentType: 'image/jpeg', upsert: true, cacheControl: '60' });
   if (upErr) {
     console.error('[thumbnail] upload failed', upErr.message);
-    return null;
+    return { error: upErr.message };
   }
 
   const { data: pub } = supabase.storage.from('page-assets').getPublicUrl(path);
@@ -280,8 +314,8 @@ async function captureThumbnail(
     .eq('id', pageId);
   if (updErr) console.error('[thumbnail] db update failed', updErr.message);
 
-  console.log(`[thumbnail] captured ${pageId} (${bytes.length} bytes)`);
-  return publicUrl;
+  console.log(`[thumbnail] captured ${pageId} (${bytes.length} bytes) from ${targetUrl}`);
+  return { url: publicUrl };
 }
 
 
@@ -380,7 +414,8 @@ Deno.serve(async (req) => {
     let thumbnailUrl: string | null = null;
     if (page.status === 'published') {
       try {
-        thumbnailUrl = await captureThumbnail(supabase, page.id, page.slug);
+        const result = await captureThumbnail(supabase, page.id, page.slug);
+        thumbnailUrl = result.url ?? null;
       } catch (thumbErr) {
         console.error('[generate-static-html] thumbnail capture failed:', thumbErr);
       }
