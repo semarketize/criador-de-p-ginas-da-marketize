@@ -15,11 +15,12 @@ export function useFormSubmissions(pageId?: string) {
   const { user } = useAuth();
 
   return useQuery({
-    queryKey: ['form-submissions', pageId],
+    queryKey: ['form-submissions', user?.id, pageId],
     queryFn: async () => {
       let query = supabase
         .from('form_submissions')
-        .select('*')
+        .select('*, pages!inner(user_id)')
+        .eq('pages.user_id', user!.id)
         .order('created_at', { ascending: false });
 
       if (pageId) {
@@ -28,7 +29,7 @@ export function useFormSubmissions(pageId?: string) {
 
       const { data, error } = await query;
       if (error) throw error;
-      return (data || []) as FormSubmission[];
+      return (data || []) as unknown as FormSubmission[];
     },
     enabled: !!user,
   });
@@ -38,15 +39,16 @@ export function useAllSubmissions() {
   const { user } = useAuth();
 
   return useQuery({
-    queryKey: ['all-form-submissions'],
+    queryKey: ['all-form-submissions', user?.id],
     queryFn: async () => {
       const { data, error } = await supabase
         .from('form_submissions')
-        .select('*')
+        .select('*, pages!inner(user_id)')
+        .eq('pages.user_id', user!.id)
         .order('created_at', { ascending: false })
         .limit(100);
       if (error) throw error;
-      return (data || []) as FormSubmission[];
+      return (data || []) as unknown as FormSubmission[];
     },
     enabled: !!user,
   });
