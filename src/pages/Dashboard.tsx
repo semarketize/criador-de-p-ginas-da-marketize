@@ -82,6 +82,22 @@ export default function Dashboard() {
     }
   };
 
+  const queryClient = useQueryClient();
+  const handleRegenerateThumbnail = async (pageId: string) => {
+    const t = toast.loading('A capturar miniatura...');
+    try {
+      const { data, error } = await supabase.functions.invoke('regenerate-thumbnail', {
+        body: { page_id: pageId },
+      });
+      if (error) throw error;
+      if (data?.error) throw new Error(data.error);
+      await queryClient.invalidateQueries({ queryKey: ['pages'] });
+      toast.success('Miniatura atualizada!', { id: t });
+    } catch (err: any) {
+      toast.error('Erro ao atualizar miniatura: ' + (err.message || 'desconhecido'), { id: t });
+    }
+  };
+
   const filteredPages = pages?.filter((page) => {
     const matchesSearch = !searchQuery || page.title.toLowerCase().includes(searchQuery.toLowerCase()) || page.slug.toLowerCase().includes(searchQuery.toLowerCase());
     const matchesStatus = statusFilter === 'all' || page.status === statusFilter;
