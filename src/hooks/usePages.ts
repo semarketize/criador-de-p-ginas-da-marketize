@@ -101,6 +101,13 @@ export function useUpdatePage() {
 
   return useMutation({
     mutationFn: async ({ id, ...updates }: Partial<Page> & { id: string }) => {
+      // Snapshot do status anterior para detectar despublicação
+      const { data: prev } = await supabase
+        .from('pages')
+        .select('status, slug')
+        .eq('id', id)
+        .maybeSingle();
+
       const payload: any = {};
       if (updates.title !== undefined) payload.title = updates.title;
       if (updates.slug !== undefined) payload.slug = updates.slug;
@@ -121,7 +128,6 @@ export function useUpdatePage() {
 
       // Trigger static HTML generation on publish
       if (updates.status === 'published' || (updates.content !== undefined && payload.status === undefined)) {
-        // Generate static HTML in background (fire-and-forget)
         const pageData = parsePageRow(data);
         if (pageData.status === 'published') {
           supabase.functions.invoke('generate-static-html', {
@@ -131,6 +137,19 @@ export function useUpdatePage() {
             else console.log('[static-html] Generated successfully');
           }).catch(err => console.error('[static-html] Error:', err));
         }
+      }
+
+      // 🔒 Despublicação → remove HTML estático e thumbnail do bucket público
+      if (
+        updates.status !== undefined &&
+        updates.status !== 'published' &&
+        prev?.status === 'published'
+      ) {
+        supabase.functions.invoke('cleanup-page-assets', {
+          body: { page_id: id, slug: prev.slug },
+        }).then(res => {
+          if (res.error) console.error('[cleanup-page-assets] failed:', res.error);
+        }).catch(err => console.error('[cleanup-page-assets] error:', err));
       }
 
       return parsePageRow(data);
@@ -150,8 +169,23 @@ export function useDeletePage() {
 
   return useMutation({
     mutationFn: async (id: string) => {
+      // Vai buscar o slug antes de apagar — necessário para limpar ficheiros estáticos
+      const { data: pageRow } = await supabase
+        .from('pages')
+        .select('slug')
+        .eq('id', id)
+        .maybeSingle();
+
       const { error } = await supabase.from('pages').delete().eq('id', id);
       if (error) throw error;
+
+      // 🔒 Remove HTML estático + thumbnail do bucket público (ON DELETE CASCADE
+      // só afecta linhas DB, não objectos do Storage)
+      supabase.functions.invoke('cleanup-page-assets', {
+        body: { page_id: id, slug: pageRow?.slug ?? null },
+      }).then(res => {
+        if (res.error) console.error('[cleanup-page-assets] failed:', res.error);
+      }).catch(err => console.error('[cleanup-page-assets] error:', err));
     },
     onSuccess: () => {
       queryClient.invalidateQueries({ queryKey: ['pages'] });
