@@ -41,17 +41,37 @@ Deno.serve(async (req) => {
       Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')!
     );
 
+    // 🔒 SEGURANÇA: verifica que a página existe e está publicada antes de inserir
+    // — evita poluição de analytics com page_ids arbitrários (draft / inexistentes).
+    const { data: page, error: pageError } = await supabase
+      .from('pages')
+      .select('id')
+      .eq('id', page_id)
+      .eq('status', 'published')
+      .maybeSingle();
+
+    if (pageError || !page) {
+      // Resposta silenciosa — não revela existência da página
+      return new Response(JSON.stringify({ ok: true }), {
+        headers: { ...corsHeaders, 'Content-Type': 'application/json' },
+      });
+    }
+
     const country = req.headers.get('cf-ipcountry') || req.headers.get('x-country') || null;
     const safeCountry = country && country.length <= 4 ? country : null;
     const safeReferrer = typeof referrer === 'string' ? referrer.slice(0, 500) : null;
 
-    await supabase
+    const { error: insertError } = await supabase
       .from('page_views')
       .insert({
         page_id,
         referrer: safeReferrer,
         country: safeCountry,
       });
+
+    if (insertError) {
+      console.error('[track-view] insert failed:', insertError.message);
+    }
 
     return new Response(JSON.stringify({ ok: true }), {
       headers: { ...corsHeaders, 'Content-Type': 'application/json' },

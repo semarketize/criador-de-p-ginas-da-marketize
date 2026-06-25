@@ -76,13 +76,15 @@ Deno.serve(async (req) => {
     try {
       const head = await fetch(targetUrl, { method: 'GET', redirect: 'follow' });
       if (!head.ok) {
+        console.error(`[regenerate-thumbnail] target unreachable ${head.status} for ${page.id} at ${targetUrl}`);
         return new Response(JSON.stringify({
-          error: `Página pública devolveu ${head.status} em ${targetUrl}. Verifica se está realmente acessível.`,
+          error: 'Página pública não acessível. Verifica se está publicada.',
         }), { status: 502, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
       }
     } catch (e) {
+      console.error(`[regenerate-thumbnail] fetch error for ${page.id}:`, (e as Error).message);
       return new Response(JSON.stringify({
-        error: `Não consegui aceder a ${targetUrl}: ${(e as Error).message}`,
+        error: 'Não foi possível aceder à página pública.',
       }), { status: 502, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     }
 
@@ -94,13 +96,15 @@ Deno.serve(async (req) => {
     const res = await fetch(apiUrl);
     if (!res.ok) {
       const body = await res.text().catch(() => '');
+      console.error(`[regenerate-thumbnail] microlink ${res.status} for ${page.id}: ${body.slice(0, 200)}`);
       return new Response(JSON.stringify({
-        error: `microlink ${res.status}: ${body.slice(0, 200)}`,
+        error: 'Serviço de screenshot indisponível.',
       }), { status: 502, headers: { ...corsHeaders, 'Content-Type': 'application/json' } });
     }
     const bytes = new Uint8Array(await (await res.blob()).arrayBuffer());
     if (bytes.length < 500) {
-      return new Response(JSON.stringify({ error: 'Microlink devolveu imagem inválida (< 500 bytes)' }), {
+      console.error(`[regenerate-thumbnail] invalid image (${bytes.length} bytes) for ${page.id}`);
+      return new Response(JSON.stringify({ error: 'Screenshot inválido recebido.' }), {
         status: 502, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
@@ -110,7 +114,8 @@ Deno.serve(async (req) => {
       .from('page-assets')
       .upload(path, bytes, { contentType: 'image/jpeg', upsert: true, cacheControl: '60' });
     if (upErr) {
-      return new Response(JSON.stringify({ error: upErr.message }), {
+      console.error(`[regenerate-thumbnail] upload failed for ${page.id}:`, upErr.message);
+      return new Response(JSON.stringify({ error: 'Falha ao guardar screenshot.' }), {
         status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
       });
     }
@@ -122,12 +127,12 @@ Deno.serve(async (req) => {
       .eq('id', page.id);
 
     console.log(`[regenerate-thumbnail] ok ${page.id} from ${targetUrl}`);
-    return new Response(JSON.stringify({ success: true, thumbnail_url: publicUrl, source_url: targetUrl }), {
+    return new Response(JSON.stringify({ success: true, thumbnail_url: publicUrl }), {
       status: 200, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   } catch (err) {
     console.error('[regenerate-thumbnail] error', err);
-    return new Response(JSON.stringify({ error: (err as Error).message || 'Internal server error' }), {
+    return new Response(JSON.stringify({ error: 'Internal server error' }), {
       status: 500, headers: { ...corsHeaders, 'Content-Type': 'application/json' },
     });
   }
