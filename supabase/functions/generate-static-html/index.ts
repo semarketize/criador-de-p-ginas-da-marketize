@@ -170,7 +170,7 @@ function renderSection(section: any, t: ThemeVars, pageId?: string): string {
     case 'faq': html = renderFaq(section.content, t); break;
     case 'footer': html = renderFooter(section.content, t); break;
     case 'pricing': html = renderPricing(section.content, t); break;
-    case 'contact': html = renderContact(section.content, t); break;
+    case 'contact': html = renderContact(section.content, t, pageId); break;
     case 'stats': html = renderStats(section.content, t); break;
     case 'logobar': html = renderLogoBar(section.content, t); break;
     default: return '';
