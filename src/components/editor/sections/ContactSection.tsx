@@ -1,13 +1,17 @@
 import { ContactContent } from '@/types/editor';
 import { Mail, Send } from 'lucide-react';
 import { InlineEditable } from '../InlineEditable';
-import { CSSProperties } from 'react';
+import { CSSProperties, useState, FormEvent } from 'react';
 import { sectionBgStyle } from '@/lib/sectionBg';
+import { usePublicPageId } from '@/contexts/PublicPageContext';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
 
 interface Props {
   content: ContactContent;
   onUpdate?: (content: ContactContent) => void;
 }
+
 
 export function ContactSection({ content, onUpdate }: Props) {
   const set = <K extends keyof ContactContent>(key: K, value: ContactContent[K]) =>
