@@ -122,15 +122,26 @@ function safeCssColor(v: any): string | null {
   return SAFE_CSS_COLOR_RE.test(s) ? s : null;
 }
 
-function renderContact(c: any, t: ThemeVars): string {
-  const fields = (c.fields || []).map((f: any) => {
+function renderContact(c: any, t: ThemeVars, pageId?: string): string {
+  const fieldsHtml = (c.fields || []).map((f: any, i: number) => {
+    const rawName = (f.label || `field_${i}`).toString().toLowerCase().replace(/[^a-z0-9_]+/g, '_').slice(0, 60) || `field_${i}`;
+    const name = esc(rawName);
+    const req = f.required ? ' required' : '';
     if (f.type === 'textarea') {
-      return `<div><label style="display:block;font-size:0.875rem;font-weight:500;margin-bottom:0.375rem;">${esc(f.label)}${f.required ? ' *' : ''}</label><textarea rows="4" style="width:100%;padding:0.75rem;border:1px solid #e5e7eb;border-radius:0.5rem;font-size:0.875rem;resize:none;" placeholder="${esc(f.label)}"></textarea></div>`;
+      return `<div><label style="display:block;font-size:0.875rem;font-weight:500;margin-bottom:0.375rem;">${esc(f.label)}${f.required ? ' *' : ''}</label><textarea name="${name}" rows="4"${req} style="width:100%;padding:0.75rem;border:1px solid #e5e7eb;border-radius:0.5rem;font-size:0.875rem;resize:none;" placeholder="${esc(f.label)}"></textarea></div>`;
     }
-    return `<div><label style="display:block;font-size:0.875rem;font-weight:500;margin-bottom:0.375rem;">${esc(f.label)}${f.required ? ' *' : ''}</label><input type="${esc(safeInputType(f.type))}" style="width:100%;padding:0.75rem;border:1px solid #e5e7eb;border-radius:0.5rem;font-size:0.875rem;" placeholder="${esc(f.label)}" /></div>`;
+    return `<div><label style="display:block;font-size:0.875rem;font-weight:500;margin-bottom:0.375rem;">${esc(f.label)}${f.required ? ' *' : ''}</label><input name="${name}" type="${esc(safeInputType(f.type))}"${req} style="width:100%;padding:0.75rem;border:1px solid #e5e7eb;border-radius:0.5rem;font-size:0.875rem;" placeholder="${esc(f.label)}" /></div>`;
   }).join('\n');
-  return `<section style="padding:5rem 1.5rem;"><div style="max-width:36rem;margin:0 auto;"><div style="text-align:center;margin-bottom:2.5rem;"><h2 style="font-family:${t.fontDisplay};font-size:2rem;font-weight:700;margin:0;">${esc(c.title || '')}</h2><p style="font-family:${t.fontBody};font-size:1.125rem;color:#6b7280;margin-top:1rem;">${esc(c.subtitle || '')}</p></div><form style="display:flex;flex-direction:column;gap:1rem;">${fields}<button type="submit" style="padding:0.75rem 2rem;background:${t.primary};color:${t.primaryFg};border:none;border-radius:0.5rem;font-weight:500;cursor:pointer;font-size:1rem;">${esc(c.buttonText || '')}</button></form></div></section>`;
+
+  const formId = `mkz-form-${pageId || 'x'}`;
+  const submitUrl = `${Deno.env.get('SUPABASE_URL')}/functions/v1/submit-form`;
+  const anonKey = Deno.env.get('SUPABASE_ANON_KEY') || Deno.env.get('SUPABASE_PUBLISHABLE_KEY') || '';
+
+  const inlineScript = pageId ? `<script>(function(){var f=document.getElementById(${JSON.stringify(formId)});if(!f)return;var btn=f.querySelector('button[type=submit]');var origBtn=btn?btn.textContent:'';var msg=document.getElementById(${JSON.stringify(formId + '-msg')});f.addEventListener('submit',function(ev){ev.preventDefault();if(f.dataset.sent==='1')return;var data={};new FormData(f).forEach(function(v,k){if(typeof v==='string')data[k]=v;});if(btn){btn.disabled=true;btn.textContent='A enviar…';}fetch(${JSON.stringify(submitUrl)},{method:'POST',headers:{'Content-Type':'application/json','apikey':${JSON.stringify(anonKey)},'Authorization':'Bearer '+${JSON.stringify(anonKey)}},body:JSON.stringify({page_id:${JSON.stringify(pageId)},data:data,referrer:document.referrer||null})}).then(function(r){if(!r.ok)throw 0;f.dataset.sent='1';if(msg){msg.textContent='Mensagem enviada. Obrigado!';msg.style.color='#059669';}f.reset();if(btn){btn.textContent='Enviado';}}).catch(function(){if(msg){msg.textContent='Não foi possível enviar. Tente novamente.';msg.style.color='#dc2626';}if(btn){btn.disabled=false;btn.textContent=origBtn;}});});})();</script>` : '';
+
+  return `<section style="padding:5rem 1.5rem;"><div style="max-width:36rem;margin:0 auto;"><div style="text-align:center;margin-bottom:2.5rem;"><h2 style="font-family:${t.fontDisplay};font-size:2rem;font-weight:700;margin:0;">${esc(c.title || '')}</h2><p style="font-family:${t.fontBody};font-size:1.125rem;color:#6b7280;margin-top:1rem;">${esc(c.subtitle || '')}</p></div><form id="${formId}" style="display:flex;flex-direction:column;gap:1rem;" novalidate>${fieldsHtml}<input type="text" name="_hp_field" tabindex="-1" autocomplete="off" aria-hidden="true" style="position:absolute;left:-9999px;width:1px;height:1px;opacity:0" /><button type="submit" style="padding:0.75rem 2rem;background:${t.primary};color:${t.primaryFg};border:none;border-radius:0.5rem;font-weight:500;cursor:pointer;font-size:1rem;">${esc(c.buttonText || '')}</button><p id="${formId}-msg" style="font-size:0.875rem;margin:0;min-height:1.25rem;" aria-live="polite"></p></form>${inlineScript}</div></section>`;
 }
+
 
 function renderStats(c: any, t: ThemeVars): string {
   const items = (c.items || []).map((item: any) => `<div style="text-align:center;"><div style="font-family:${t.fontDisplay};font-size:2.5rem;font-weight:700;color:${t.primary};">${esc(item.prefix || '')}${esc(item.value || '')}${esc(item.suffix || '')}</div><div style="font-size:0.875rem;color:#6b7280;margin-top:0.5rem;">${esc(item.label || '')}</div></div>`).join('\n');
