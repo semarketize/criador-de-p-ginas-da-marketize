@@ -158,7 +158,7 @@ function renderLogoBar(c: any, t: ThemeVars): string {
   return `<section style="padding:3rem 1.5rem;background:#fafafa;"><div style="max-width:64rem;margin:0 auto;">${c.title ? `<p style="text-align:center;font-size:0.875rem;color:#9ca3af;margin-bottom:2rem;text-transform:uppercase;letter-spacing:0.05em;font-weight:500;">${esc(c.title)}</p>` : ''}<div style="display:flex;flex-wrap:wrap;justify-content:center;align-items:center;gap:2rem;">${logos}</div></div></section>`;
 }
 
-function renderSection(section: any, t: ThemeVars): string {
+function renderSection(section: any, t: ThemeVars, pageId?: string): string {
   if (!section.visible) return '';
   let html = '';
   switch (section.type) {
