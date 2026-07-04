@@ -1,15 +1,24 @@
 import { ContactContent } from '@/types/editor';
 import { Mail, Send } from 'lucide-react';
 import { InlineEditable } from '../InlineEditable';
-import { CSSProperties } from 'react';
+import { CSSProperties, useState, FormEvent } from 'react';
 import { sectionBgStyle } from '@/lib/sectionBg';
+import { usePublicPageId } from '@/contexts/PublicPageContext';
+import { supabase } from '@/integrations/supabase/client';
+import { toast } from 'sonner';
 
 interface Props {
   content: ContactContent;
   onUpdate?: (content: ContactContent) => void;
 }
 
+
 export function ContactSection({ content, onUpdate }: Props) {
+  const pageId = usePublicPageId();
+  const isEditor = !!onUpdate;
+  const [submitting, setSubmitting] = useState(false);
+  const [submitted, setSubmitted] = useState(false);
+
   const set = <K extends keyof ContactContent>(key: K, value: ContactContent[K]) =>
     onUpdate?.({ ...content, [key]: value });
 
@@ -49,26 +58,55 @@ export function ContactSection({ content, onUpdate }: Props) {
     <InlineEditable value={content.buttonText} onChange={(v) => set('buttonText', v)} as="span" />
   ) : <>{content.buttonText}</>;
 
+  const handleSubmit = async (e: FormEvent<HTMLFormElement>) => {
+    e.preventDefault();
+    if (isEditor || submitting || !pageId) return;
+    const formEl = e.currentTarget;
+    const fd = new FormData(formEl);
+    const data: Record<string, string> = {};
+    fd.forEach((v, k) => { if (typeof v === 'string') data[k] = v; });
+    setSubmitting(true);
+    try {
+      const { error } = await supabase.functions.invoke('submit-form', {
+        body: { page_id: pageId, data, referrer: document.referrer || null },
+      });
+      if (error) throw error;
+      setSubmitted(true);
+      formEl.reset();
+      toast.success('Mensagem enviada!');
+    } catch (err) {
+      toast.error('Não foi possível enviar. Tente novamente.');
+    } finally {
+      setSubmitting(false);
+    }
+  };
+
   const renderFields = () => (
-    <div className="space-y-4">
-      {content.fields.map((field, i) => (
-        <div key={i}>
-          <label className="block text-sm font-medium mb-1.5" style={{ fontFamily: 'var(--theme-font-body, inherit)' }}>
-            {field.label} {field.required && <span style={{ color: 'hsl(var(--theme-primary))' }}>*</span>}
-          </label>
-          {field.type === 'textarea' ? (
-            <textarea className="w-full px-4 py-3 border border-border rounded-lg bg-background text-sm resize-none focus:outline-none focus:ring-2 focus:ring-primary/20" rows={4} placeholder={field.label} />
-          ) : (
-            <input type={field.type} className="w-full px-4 py-3 border border-border rounded-lg bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/20" placeholder={field.label} />
-          )}
-        </div>
-      ))}
-      <button className="inline-flex items-center justify-center gap-2 h-11 px-8 text-sm font-medium rounded-lg transition-colors hover:opacity-90 w-full" style={btnStyle}>
+    <form className="space-y-4" onSubmit={handleSubmit} noValidate>
+      {content.fields.map((field, i) => {
+        const name = (field.label || `field_${i}`).toLowerCase().replace(/[^a-z0-9_]+/g, '_').slice(0, 60) || `field_${i}`;
+        return (
+          <div key={i}>
+            <label className="block text-sm font-medium mb-1.5" style={{ fontFamily: 'var(--theme-font-body, inherit)' }}>
+              {field.label} {field.required && <span style={{ color: 'hsl(var(--theme-primary))' }}>*</span>}
+            </label>
+            {field.type === 'textarea' ? (
+              <textarea name={name} required={field.required} className="w-full px-4 py-3 border border-border rounded-lg bg-background text-sm resize-none focus:outline-none focus:ring-2 focus:ring-primary/20" rows={4} placeholder={field.label} />
+            ) : (
+              <input name={name} type={field.type} required={field.required} className="w-full px-4 py-3 border border-border rounded-lg bg-background text-sm focus:outline-none focus:ring-2 focus:ring-primary/20" placeholder={field.label} />
+            )}
+          </div>
+        );
+      })}
+      {/* Honeypot */}
+      <input type="text" name="_hp_field" tabIndex={-1} autoComplete="off" style={{ position: 'absolute', left: '-9999px', width: 1, height: 1, opacity: 0 }} aria-hidden="true" />
+      <button type="submit" disabled={submitting || submitted} className="inline-flex items-center justify-center gap-2 h-11 px-8 text-sm font-medium rounded-lg transition-colors hover:opacity-90 w-full disabled:opacity-60" style={btnStyle}>
         <Send className="h-4 w-4" />
-        {btnText}
+        {submitted ? 'Enviado' : submitting ? 'A enviar…' : btnText}
       </button>
-    </div>
+    </form>
   );
+
 
   switch (content.variant) {
     case 'split':
