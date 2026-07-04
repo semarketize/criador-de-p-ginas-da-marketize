@@ -237,7 +237,7 @@ function PublicPageSPA({ slug }: { slug: string | undefined }) {
   return (
     <div className="min-h-screen bg-card" style={getThemeCSSVars(page.theme)}>
       {page.content.map((section) => (
-        <SectionRenderer key={section.id} section={section} pageId={page.id} />
+        <SectionRenderer key={section.id} section={section} />
       ))}
     </div>
   );
