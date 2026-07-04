@@ -5,6 +5,8 @@ import { getThemeCSSVars } from '@/components/editor/ThemeSelector';
 import { Loader2 } from 'lucide-react';
 import { useEffect, useState, useRef } from 'react';
 import { supabase } from '@/integrations/supabase/client';
+import { PublicPageProvider } from '@/contexts/PublicPageContext';
+
 
 function trackPageView(pageId: string) {
   const key = `pv_${pageId}_${new Date().toISOString().slice(0, 13)}`;
