@@ -395,12 +395,14 @@ Deno.serve(async (req) => {
     const html = buildFullHtml(page.title, page.content as any[], page.theme as PageTheme, page.id);
     const htmlBytes = new TextEncoder().encode(html);
 
-    // Upload by page ID
+    // Upload by page ID — short cache so republishes propagate quickly;
+    // the client also cache-busts with ?v=updated_at.
     const { error: uploadErr1 } = await supabase.storage
       .from('page-assets')
       .upload(`static/${page.id}.html`, htmlBytes, {
         contentType: 'text/html; charset=utf-8',
         upsert: true,
+        cacheControl: '60',
       });
 
     if (uploadErr1) {
@@ -413,7 +415,9 @@ Deno.serve(async (req) => {
       .upload(`static/slug-${page.slug}.html`, htmlBytes, {
         contentType: 'text/html; charset=utf-8',
         upsert: true,
+        cacheControl: '60',
       });
+
 
     if (uploadErr2) {
       console.error('Upload by slug failed:', uploadErr2.message);
