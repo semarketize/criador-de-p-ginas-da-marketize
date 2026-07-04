@@ -8,12 +8,12 @@ import { supabase } from '@/integrations/supabase/client';
 
 function trackPageView(pageId: string) {
   const key = `pv_${pageId}_${new Date().toISOString().slice(0, 13)}`;
-  if (sessionStorage.getItem(key)) return; // debounce: 1 per page per hour per session
+  if (sessionStorage.getItem(key)) return;
   sessionStorage.setItem(key, '1');
-  
+
   const url = `${import.meta.env.VITE_SUPABASE_URL}/functions/v1/track-view`;
   const body = JSON.stringify({ page_id: pageId, referrer: document.referrer || null });
-  
+
   if (navigator.sendBeacon) {
     navigator.sendBeacon(url, new Blob([body], { type: 'application/json' }));
   } else {
@@ -42,65 +42,74 @@ function injectExternalScript(id: string, src: string): HTMLScriptElement {
 
 export default function PublicPage() {
   const { slug } = useParams<{ slug: string }>();
-  const [staticHtml, setStaticHtml] = useState<string | null>(null);
   const [staticChecked, setStaticChecked] = useState(false);
+  const [staticFound, setStaticFound] = useState(false);
+  const wroteRef = useRef(false);
 
-  // Track page view for static HTML path (we need the page_id from DB)
   useEffect(() => {
-    if (!slug) return;
-    // Look up page_id by slug to track view
-    supabase
-      .from('pages')
-      .select('id')
-      .eq('slug', slug)
-      .eq('status', 'published')
-      .maybeSingle()
-      .then(({ data }) => {
-        if (data?.id) {
-          trackPageView(data.id);
-        }
-      });
+    if (!slug || wroteRef.current) return;
+
+    let cancelled = false;
+
+    (async () => {
+      // Fetch page metadata to get id + updated_at for cache-busting and view tracking
+      const { data: pageMeta } = await supabase
+        .from('pages')
+        .select('id, updated_at')
+        .eq('slug', slug)
+        .eq('status', 'published')
+        .maybeSingle();
+
+      if (cancelled) return;
+
+      if (pageMeta?.id) {
+        trackPageView(pageMeta.id);
+      }
+
+      const { data: urlData } = supabase.storage
+        .from('page-assets')
+        .getPublicUrl(`static/slug-${slug}.html`);
+
+      if (!urlData?.publicUrl) {
+        if (!cancelled) setStaticChecked(true);
+        return;
+      }
+
+      // Cache-buster: version by updated_at so republished HTML always wins
+      const version = pageMeta?.updated_at
+        ? encodeURIComponent(pageMeta.updated_at)
+        : Date.now().toString();
+      const versionedUrl = `${urlData.publicUrl}?v=${version}`;
+
+      try {
+        const res = await fetch(versionedUrl, { cache: 'no-store' });
+        if (!res.ok) throw new Error('not found');
+        const html = await res.text();
+        if (cancelled || wroteRef.current) return;
+
+        // Replace the entire document with the static HTML so:
+        // - the browser URL bar updates as the visitor scrolls
+        // - position: sticky navbars stick to the viewport
+        // - <title>/<meta>/og:*/twitter:* tags take effect natively
+        // - anchor links and mobile viewport chrome behave normally
+        wroteRef.current = true;
+        setStaticFound(true);
+        document.open();
+        document.write(html);
+        document.close();
+      } catch {
+        if (!cancelled) setStaticChecked(true);
+      }
+    })();
+
+    return () => {
+      cancelled = true;
+    };
   }, [slug]);
 
-  // Try to load static HTML first
-  useEffect(() => {
-    if (!slug) { setStaticChecked(true); return; }
+  // Once we've called document.write, React's tree is gone. Return null to be safe.
+  if (staticFound) return null;
 
-    const { data: urlData } = supabase.storage
-      .from('page-assets')
-      .getPublicUrl(`static/slug-${slug}.html`);
-
-    if (urlData?.publicUrl) {
-      fetch(urlData.publicUrl, { cache: 'force-cache' })
-        .then(res => {
-          if (res.ok) return res.text();
-          throw new Error('not found');
-        })
-        .then(html => {
-          setStaticHtml(html);
-          setStaticChecked(true);
-        })
-        .catch(() => {
-          setStaticChecked(true);
-        });
-    } else {
-      setStaticChecked(true);
-    }
-  }, [slug]);
-
-  // If we have static HTML, render it directly
-  if (staticHtml) {
-    return (
-      <iframe
-        srcDoc={staticHtml}
-        style={{ width: '100%', height: '100vh', border: 'none' }}
-        title="Página"
-        sandbox="allow-scripts allow-same-origin allow-popups allow-forms"
-      />
-    );
-  }
-
-  // If still checking, show loader
   if (!staticChecked) {
     return (
       <div className="flex items-center justify-center min-h-screen">
@@ -109,7 +118,6 @@ export default function PublicPage() {
     );
   }
 
-  // Fallback to SPA rendering
   return <PublicPageSPA slug={slug} />;
 }
 
@@ -229,7 +237,7 @@ function PublicPageSPA({ slug }: { slug: string | undefined }) {
   return (
     <div className="min-h-screen bg-card" style={getThemeCSSVars(page.theme)}>
       {page.content.map((section) => (
-        <SectionRenderer key={section.id} section={section} />
+        <SectionRenderer key={section.id} section={section} pageId={page.id} />
       ))}
     </div>
   );
