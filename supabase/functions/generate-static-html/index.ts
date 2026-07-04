@@ -192,7 +192,7 @@ function renderSection(section: any, t: ThemeVars, pageId?: string): string {
 
 function buildFullHtml(title: string, sections: any[], theme: PageTheme, pageId?: string): string {
   const t = getThemeVars(theme);
-  const body = sections.map((s: any) => renderSection(s, t)).filter(Boolean).join('\n');
+  const body = sections.map((s: any) => renderSection(s, t, pageId)).filter(Boolean).join('\n');
 
   const fontLinks: string[] = [];
   if (theme.fonts === 'modern' || theme.fonts === 'classic') {
